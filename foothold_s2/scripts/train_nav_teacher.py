@@ -81,6 +81,26 @@ def _register_stack_dump() -> None:
             pass
 
 
+def lower_swap(old_receipt_path, new_ident: str, resume) -> dict | None:
+    """하위 교체 이어 학습 (lead 2026-11-29 21:02 · 기본 꺼짐). None = 꺼짐 (옛 대조 그대로). 켜면: --resume 이 있어야 하고, 옛 영수증
+    (출발 저장본을 만든 실행의 start_receipt.json 글) 과 지금 영수증이 lower 칸 하나만 다르고 하위 sha 가 달라야 한다. 돌려주는 값의
+    old_receipt_sha256 은 그 글의 sha256 (= 저장본 안 receipt_sha256 과 같아야 hl_train 이 받는다)."""
+    if not old_receipt_path:
+        return None
+    if not resume:
+        raise ValueError("--lower-swap-from needs --resume")
+    old_text = Path(old_receipt_path).read_text(encoding="utf-8").strip()
+    old, new = json.loads(old_text), json.loads(new_ident)
+    diff = sorted(k for k in set(old) | set(new) if k != "lower" and old.get(k) != new.get(k))
+    if diff:
+        raise ValueError(f"--lower-swap-from: receipts differ beyond the lower cell: {diff}")
+    if old["lower"]["sha256"] == new["lower"]["sha256"]:
+        raise ValueError("--lower-swap-from: the lower sha256 is the same (no swap; drop the flag)")
+    return {"old_receipt_sha256": hashlib.sha256(old_text.encode("utf-8")).hexdigest(),
+            "new_receipt_sha256": hashlib.sha256(new_ident.encode("utf-8")).hexdigest(),
+            "old_lower_sha256": old["lower"]["sha256"], "new_lower_sha256": new["lower"]["sha256"], "resume": str(resume)}
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--print", dest="dry", action="store_true", help="print the start receipt and exit (the only mode so far)")
@@ -98,6 +118,7 @@ def main(argv=None) -> int:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--noise-std-min", type=float, default=None, help="policy std floor (default off; env HIPAN_NOISE_STD_MIN when the flag is absent). Not part of the PPO identity: a resume may change it")
     p.add_argument("--receipt-out", default=None, help="also write the receipt here (never overwritten)")
+    p.add_argument("--lower-swap-from", default=None, help="lower swap resume (default off; env HIPAN_LOWER_SWAP_FROM when the flag is absent): the start_receipt.json of the run that wrote --resume. Accepted only when it differs from this receipt in the lower cell alone (other lower sha)")
     a = p.parse_args(argv)
     if not a.dry:
         _register_stack_dump()
@@ -129,6 +150,11 @@ def main(argv=None) -> int:
         with open(out / "resume_log.jsonl", "a", encoding="utf-8") as stream:
             stream.write(json.dumps(receipt["resume"], ensure_ascii=False) + "\n")
     receipt["receipt_sha256"] = hashlib.sha256(ident.encode("utf-8")).hexdigest()
+    swap = lower_swap(a.lower_swap_from or os.environ.get("HIPAN_LOWER_SWAP_FROM") or None, ident, a.resume)
+    if swap is not None:
+        print("LOWER_SWAP " + json.dumps(swap, sort_keys=True), flush=True)
+        with open(out / "lower_swap.jsonl", "a", encoding="utf-8") as stream:
+            stream.write(json.dumps(swap, sort_keys=True) + "\n")
     rc = 0
     try:
         mod, _, fn = a.env_factory.partition(":")
@@ -138,7 +164,8 @@ def main(argv=None) -> int:
         env.heading_selfcheck()                          # 쿼터니언 순서 · 몸 틀 속도 해석이 틀리면 여기서 멈춘다 (Pod 돈 아낌)
         floor = a.noise_std_min if a.noise_std_min is not None else (float(os.environ["HIPAN_NOISE_STD_MIN"]) if os.environ.get("HIPAN_NOISE_STD_MIN") else None)
         last, saved = hl_train.train(env, ppo, out_dir=out, iterations=a.iterations, receipt=receipt, resume=a.resume, seed=a.seed,
-                                     device=env.device, noise_std_min=floor)
+                                     device=env.device, noise_std_min=floor,
+                                     resume_receipt_sha256=None if swap is None else swap["old_receipt_sha256"])
         print(json.dumps({"last_iteration": last, "saved": saved}), flush=True)
     except BaseException:
         import traceback
