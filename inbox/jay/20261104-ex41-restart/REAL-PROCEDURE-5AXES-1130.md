@@ -52,6 +52,6 @@
 
 ## 5. 아직 비어 있는 칸
 
-- Classic · Sport 기록 원본 경로: app-lx 에 물음 (11/29 17:0x).
-- 정본 ONNX sha 두 값: app-lx 교체 기록에서 받아 lead 가 재측.
+- Classic · Sport 기록 원본 (app-lx 17:03 · lead 파일 수 재셈): /home/jay/data/overnight-1122/jetson-logs/trace-pull-1125/ 의 factory-*.jsonl 87 개 (factory-auto 86 · 11/23 11:50~11/25 21:47 + factory-outdoor-1123 1) · 순정 Sport · Classic 걸음 약 18.6 시간 · 같은 폴더 start-*.jsonl 42 개는 START. 옛 기록에는 사용 ONNX sha · 3 초 넘는 옆 0.1 유지가 없어 내일 새로 잰다.
+- 정본 ONNX 묶음 /home/jay/data/foothold/app_freeze_F_1126/start-F-Gamp3s2-m250-app · map_on b1437db3f03f · map_off d2b1c4ed775d (lead 17:03 재측). Jetson 쪽은 전원 뒤 이 두 값과 대조.
 - 축 2 · 3 의 현장 바닥 · 계단 위치: 팀장.
