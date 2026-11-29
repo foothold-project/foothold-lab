@@ -681,6 +681,11 @@ class StartRunner(OnPolicyRunner):
         print("EX42_COMMAND_CELLS it=%d low_side_fraction=%g low_forward_fraction=%g slow_hold_range_s=%s" % (
             it, float(getattr(stage, "low_side_fraction", 0.0)), float(stage.low_forward_fraction),
             "off" if not hold else "%g-%g" % (hold[0], hold[1])), flush=True)
+        from foothold_s2.commands import mixed_core as _mc
+        if os.environ.get(_mc.LOW_SIDE_VY_MIN_ENV, ""):      # only when set: the off line set stays as before
+            print("EX42_LOW_SIDE_VY_MIN it=%d min=%g slow_side_band=%g-0.3 low_side_fraction=%g side_vy_abs=%g-%g" % (
+                it, _mc.low_side_vy_min(), _mc.low_side_vy_min(), float(getattr(stage, "low_side_fraction", 0.0)),
+                stage.ranges["side_vy_abs"][0], stage.ranges["side_vy_abs"][1]), flush=True)
 
     def _flag_turn_log(self, it: int) -> None:
         """Record only: `EX42_FLAG_TURN_FIRST where=start rad=<value|off>` once at the first update, then every 50 updates `flag_turn_fraction`

@@ -17,7 +17,7 @@ from pathlib import Path
 import torch
 import yaml
 
-from foothold_s2.commands.mixed_core import EX39_SLOTS
+from foothold_s2.commands.mixed_core import EX39_SLOTS, low_side_vy_min
 from foothold_s2.commands import ex42_cmd_wide
 from foothold_s2.runners.contracts import start_contract_bad
 
@@ -831,7 +831,11 @@ def command_bad(command: torch.Tensor, slot: torch.Tensor, heading: torch.Tensor
             elif name == "reverse":
                 good = bounded(x, "reverse_vx") & zero(y) & turned(w) & ~h
             elif name.startswith("side_"):
-                good = zero(x) & absolute(y, "side_vy_abs") & turned(w) & ~h
+                side_ok = absolute(y, "side_vy_abs")
+                side_min = low_side_vy_min()   # EX42_LOW_SIDE_VY_MIN (default 0.1: never below a B1c range, so this branch does not run)
+                if side_min < stage.ranges["side_vy_abs"][0]:   # not tied to low_side_fraction: a live move to 0 leaves drawn commands in force
+                    side_ok = side_ok | ((y.abs() >= side_min - tol) & (y.abs() <= stage.ranges["side_vy_abs"][0] + tol))
+                good = zero(x) & side_ok & turned(w) & ~h
                 good &= y > 0 if name.endswith("left") else y < 0
             else:
                 wide_diag = (x.abs() >= ex42_cmd_wide.DIAG_VX_ABS[0] - tol) & (x.abs() <= ex42_cmd_wide.DIAG_VX_ABS[1] + tol)

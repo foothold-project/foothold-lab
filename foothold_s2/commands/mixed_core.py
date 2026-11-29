@@ -13,11 +13,30 @@ JEPLO 는 GPLv3 라 코드를 복사하지 않았다. 식과 값만 14 문서에
 """
 
 import math
+import os
 from dataclasses import dataclass, field
 
 import torch
 
 TWO_PI = 2.0 * math.pi
+
+# lead 2026-11-29 18:00 (planner 처방 ②): 저속 옆 명령 (low_side_fraction 몫) U[하한, 0.3] 의 하한. 기본 0.1 = 바뀜 없음.
+LOW_SIDE_VY_MIN_ENV = "EX42_LOW_SIDE_VY_MIN"
+LOW_SIDE_VY_MIN_DEFAULT = 0.1
+
+
+def low_side_vy_min() -> float:
+    """EX42_LOW_SIDE_VY_MIN: unset or "0.1" -> 0.1 (the old constant); else 0 < value < 0.3, or ValueError."""
+    raw = os.environ.get(LOW_SIDE_VY_MIN_ENV, "")
+    if raw in ("", "0.1"):
+        return LOW_SIDE_VY_MIN_DEFAULT
+    try:
+        value = float(raw)
+    except ValueError:
+        raise ValueError(f"{LOW_SIDE_VY_MIN_ENV} invalid number {raw!r}") from None
+    if not math.isfinite(value) or not 0.0 < value < 0.3:
+        raise ValueError(f"{LOW_SIDE_VY_MIN_ENV} needs 0 < value < 0.3 (got {raw!r})")
+    return value
 
 
 @dataclass
@@ -296,7 +315,7 @@ def resample_stage(gen, n, stage, yaw, stone_mask=None):
     side_vy = _u(gen, (n,), *r["side_vy_abs"])
     if getattr(stage, "low_side_fraction", 0.0):        # same shape as low_forward_fraction: no draw at all while it is 0
         low_side = _u(gen, (n,)) < stage.low_side_fraction
-        side_vy = torch.where(low_side, _u(gen, (n,), 0.1, 0.3), _u(gen, (n,), 0.3, r["side_vy_abs"][1]))
+        side_vy = torch.where(low_side, _u(gen, (n,), low_side_vy_min(), 0.3), _u(gen, (n,), 0.3, r["side_vy_abs"][1]))
     diag_vy = _u(gen, (n,), *(r.get("diag_vy_abs") or (0.2, 0.5)))
     walk_wz = _u(gen, (n,), *r["walk_wz_abs"])
     spin_wz = _u(gen, (n,), *r["spin_wz_abs"])
