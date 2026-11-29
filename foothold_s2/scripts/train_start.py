@@ -1081,6 +1081,8 @@ def main(env_cfg, agent_cfg):
         _ex42_amp_style.register(env_cfg)        # lead 11/26 02:05 (team lead main branch): EX42_AMP style reward (real Go2 reference), off by default
         from foothold_s2.curriculum import ex42_front_load_dr as _ex42_front_load_dr
         _ex42_front_load_dr.register(env_cfg)    # F1 (lead 11/25 20:23): EX42_FRONT_LOAD_DR, off by default (after the EX-40 DR events)
+        from foothold_s2.curriculum import ex42_obs_noise_scale as _ex42_obs_noise_scale
+        _ex42_obs_noise_scale.register(env_cfg)  # candidate T (lead 11/29 12:3x): EX42_OBS_NOISE_SCALE, unset or 1.0 = no change
         if EX42_STAGE_ZERO_PLAN is not None:
             _stage_row = next((row for row in EX42_STAGE_ZERO_PLAN.document["stages"]
                                if row["id"] == EX42_STAGE_ID), {})
