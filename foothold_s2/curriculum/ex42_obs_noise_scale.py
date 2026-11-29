@@ -4,13 +4,14 @@ Off by default. Unset or exactly "1.0" / "1" registers nothing, so the env confi
 (no line is printed either). Any other value in (0, 1.0] multiplies the width of every observation term noise in every
 observation group, before gym.make:
 
-    AdditiveUniformNoiseCfg (operation "add"): n_min, n_max  -> x scale
-    GaussianNoiseCfg        (operation "add"): mean, std     -> x scale
+    UniformNoiseCfg (= AdditiveUniformNoiseCfg, operation "add"): n_min, n_max  -> x scale
+    GaussianNoiseCfg (= AdditiveGaussianNoiseCfg, operation "add"): mean, std  -> x scale
 
 Other noise types or operations are refused (ValueError), so no term is left at the old width silently. The plan's
 EX-40 observation_noise record stays {"mode": "fixed", "multiplier": 1.0}; this knob does not touch the plan.
 Line (once, at start): EX42_OBS_NOISE_SCALE scale=<s> terms=<group.term:old->new,...> corrupted_groups=<...>
-No Kit import at module level (the noise classes are read by name).
+No Kit import at module level (the noise classes are read by name: Isaac Lab's Additive* names are aliases, so the
+object's class name is UniformNoiseCfg / GaussianNoiseCfg; the first Kit probe 11/29 12:38 refused UniformNoiseCfg).
 """
 from __future__ import annotations
 
@@ -53,10 +54,10 @@ def _scaled(noise, s: float, where: str):
     if op != "add":
         raise ValueError(f"{ENV_SWITCH}: {where} noise {kind} operation {op!r} is not 'add'; refusing")
     new = copy.deepcopy(noise)
-    if kind == "AdditiveUniformNoiseCfg":
+    if kind in ("UniformNoiseCfg", "AdditiveUniformNoiseCfg"):
         new.n_min, new.n_max = noise.n_min * s, noise.n_max * s
         return new, f"{noise.n_max:g}->{new.n_max:g}"
-    if kind == "GaussianNoiseCfg":
+    if kind in ("GaussianNoiseCfg", "AdditiveGaussianNoiseCfg"):
         new.mean, new.std = noise.mean * s, noise.std * s
         return new, f"std{noise.std:g}->{new.std:g}"
     raise ValueError(f"{ENV_SWITCH}: {where} noise type {kind} is not handled; refusing")

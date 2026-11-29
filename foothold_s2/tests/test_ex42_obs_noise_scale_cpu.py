@@ -1,6 +1,7 @@
 """EX42_OBS_NOISE_SCALE (lead 2026-11-29 12:3x · candidate T): unset / 1 / 1.0 leave the env config untouched; 0.5 halves every
 additive noise width in every observation group; other noise kinds are refused. The real train_start line sits in the E stage
-branch next to the other EX42 env registrations. CPU only (Isaac Lab noise classes are stood in by name: they import pxr)."""
+branch next to the other EX42 env registrations. CPU only (Isaac Lab noise classes are stood in by name: they import pxr). The stand-in is named UniformNoiseCfg, the real
+class name behind the UniformNoiseCfg alias (the first stand-in used the alias name and passed while Kit refused)."""
 from __future__ import annotations
 
 import ast
@@ -14,7 +15,7 @@ from foothold_s2.curriculum import ex42_obs_noise_scale as ons
 
 
 @dataclass
-class AdditiveUniformNoiseCfg:
+class UniformNoiseCfg:
     n_min: float = -1.0
     n_max: float = 1.0
     operation: str = "add"
@@ -41,11 +42,11 @@ class Term:
 
 @dataclass
 class Policy:   # the s1_env_cfg policy widths
-    base_ang_vel: Term = field(default_factory=lambda: Term(noise=AdditiveUniformNoiseCfg(-0.2, 0.2)))
-    projected_gravity: Term = field(default_factory=lambda: Term(noise=AdditiveUniformNoiseCfg(-0.05, 0.05)))
+    base_ang_vel: Term = field(default_factory=lambda: Term(noise=UniformNoiseCfg(-0.2, 0.2)))
+    projected_gravity: Term = field(default_factory=lambda: Term(noise=UniformNoiseCfg(-0.05, 0.05)))
     velocity_commands: Term = field(default_factory=Term)
-    joint_pos: Term = field(default_factory=lambda: Term(noise=AdditiveUniformNoiseCfg(-0.01, 0.01)))
-    joint_vel: Term = field(default_factory=lambda: Term(noise=AdditiveUniformNoiseCfg(-1.5, 1.5)))
+    joint_pos: Term = field(default_factory=lambda: Term(noise=UniformNoiseCfg(-0.01, 0.01)))
+    joint_vel: Term = field(default_factory=lambda: Term(noise=UniformNoiseCfg(-1.5, 1.5)))
     actions: Term = field(default_factory=Term)
     height_scan: object = None
     enable_corruption: bool = True
@@ -105,7 +106,7 @@ def test_half_scales_every_width_and_prints_the_line(monkeypatch, capsys):
 def test_shared_noise_object_is_not_scaled_twice(monkeypatch):
     monkeypatch.setenv(ons.ENV_SWITCH, "0.5")
     cfg = EnvCfg()
-    shared = AdditiveUniformNoiseCfg(-0.2, 0.2)
+    shared = UniformNoiseCfg(-0.2, 0.2)
     cfg.observations.policy.base_ang_vel.noise = shared
     cfg.observations.policy.projected_gravity.noise = shared
     ons.register(cfg)
@@ -121,7 +122,7 @@ def test_bad_values_are_refused(monkeypatch, raw):
         ons.register(EnvCfg())
 
 
-@pytest.mark.parametrize("noise", [ConstantNoiseCfg(), AdditiveUniformNoiseCfg(-1, 1, operation="scale")])
+@pytest.mark.parametrize("noise", [ConstantNoiseCfg(), UniformNoiseCfg(-1, 1, operation="scale")])
 def test_unhandled_noise_is_refused(monkeypatch, noise):
     monkeypatch.setenv(ons.ENV_SWITCH, "0.5")
     cfg = EnvCfg()
@@ -140,3 +141,13 @@ def test_train_start_registers_it_in_the_stage_branch_after_front_load():
     make = next(i for i, l in enumerate(lines) if "env = gym.make(args_cli.task, cfg=env_cfg)" in l)
     assert front + 2 < make
     ast.parse(src)
+
+
+def test_stand_in_names_are_the_real_isaac_lab_class_names():
+    src = Path("/home/jay/mai/projects/IsaacLab/source/isaaclab/isaaclab/utils/noise")
+    if not src.is_dir():
+        pytest.skip("Isaac Lab source not on this machine")
+    cfg = (src / "noise_cfg.py").read_text(encoding="utf-8")
+    init = (src / "__init__.py").read_text(encoding="utf-8")
+    assert "class UniformNoiseCfg(NoiseCfg)" in cfg and "class GaussianNoiseCfg(NoiseCfg)" in cfg
+    assert "AdditiveUniformNoiseCfg = UniformNoiseCfg" in init and "AdditiveGaussianNoiseCfg = GaussianNoiseCfg" in init
