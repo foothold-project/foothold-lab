@@ -76,7 +76,10 @@ def foot_edge_term(env, sensor_cfg, asset_cfg):
         force = env.scene.sensors[sensor_cfg.name].data.net_forces_w[:, sensor_cfg.body_ids]
         contact = torch.linalg.norm(force, dim=-1) > 1.0
         terrain = env.scene.terrain
-        return record(env, "foot_edge", mesh.penalty(feet, contact, terrain.terrain_levels, terrain.terrain_types))
+        value = mesh.penalty(feet, contact, terrain.terrain_levels, terrain.terrain_types)
+        from foothold_s2.rewards import ex42_edge_column_log           # EX42_EDGE_COLUMN_LOG (기본 꺼짐 · 읽기만 · 값 안 바꿈)
+        ex42_edge_column_log.observe(env, mesh, value, terrain.terrain_types)
+        return record(env, "foot_edge", value)
 
     feet = env.scene[asset_cfg.name].data.body_pos_w[:, asset_cfg.body_ids, :2]
     force = env.scene.sensors[sensor_cfg.name].data.net_forces_w[:, sensor_cfg.body_ids]
