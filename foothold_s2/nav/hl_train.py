@@ -165,7 +165,8 @@ def dump_tasks(env, out, it: int, log=print) -> None:
         log(f"TASK_DUMP_FAILED it={it} {type(exc).__name__}: {exc}")
 
 
-def train(env, ppo, *, out_dir, iterations, receipt: dict, resume=None, device="cpu", seed=0, log=print, noise_std_min=None, resume_levels=None):
+def train(env, ppo, *, out_dir, iterations, receipt: dict, resume=None, device="cpu", seed=0, log=print, noise_std_min=None, resume_levels=None,
+          resume_receipt_sha256=None):
     """`iterations` = 이 호출에서 돌 회 수. 돌려주는 값: 마지막 회 번호 · 저장 경로 목록."""
     import torch
 
@@ -195,7 +196,9 @@ def train(env, ppo, *, out_dir, iterations, receipt: dict, resume=None, device="
             raise ValueError("resume file is not a teacher checkpoint")
         if ck["ppo"] != ppo.as_dict():
             raise ValueError("resume checkpoint was trained with a different PPO configuration")
-        if ck["receipt_sha256"] != receipt["receipt_sha256"]:
+        # 하위 교체 이어 학습 (lead 2026-11-29 21:02 · 기본 꺼짐): resume_receipt_sha256 은 진입점이 「옛 영수증과 lower 칸만 다름」 을 확인한 뒤에만 넘긴다
+        want = receipt["receipt_sha256"] if resume_receipt_sha256 is None else resume_receipt_sha256
+        if ck["receipt_sha256"] != want:
             raise ValueError("resume checkpoint belongs to a different start receipt (lower policy, rooms or plan differ)")
         actor.load_state_dict(ck["actor"]); critic.load_state_dict(ck["critic"]); log_std.data.copy_(ck["log_std"]); opt.load_state_dict(ck["optimizer"])
         it0, lr = int(ck["iteration"]), float(ck["lr"])
