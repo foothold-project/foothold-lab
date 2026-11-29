@@ -8,6 +8,7 @@ from pathlib import Path
 import copy
 import json
 import math
+import os
 import torch
 from foothold_s2.rewards import w86
 
@@ -17,6 +18,23 @@ KNEES=('FL_calf_joint','FR_calf_joint','RL_calf_joint','RR_calf_joint')
 # Terrain-relative distances keep valid high world elevations unaffected.
 MAX_FOOT_HEIGHT_ERROR_M=5.
 MAX_SWING_COST_M2=4*MAX_FOOT_HEIGHT_ERROR_M**2
+MOVING_MIN_ENV = "EX42_W86_MOVING_MIN"   # lead 2026-11-29 18:22 (처방 ③): |command| edge for feet_air_time / swing. Default 0.1 = unchanged.
+
+
+def moving_min() -> float:
+    """EX42_W86_MOVING_MIN: unset or "0.1" -> 0.1 (the old edge); else 0 < value < 0.3, or ValueError."""
+    raw = os.environ.get(MOVING_MIN_ENV, "")
+    if raw in ("", "0.1"):
+        return 0.1
+    try:
+        value = float(raw)
+    except ValueError:
+        raise ValueError(f"{MOVING_MIN_ENV} invalid number {raw!r}") from None
+    if not math.isfinite(value) or not 0.0 < value < 0.3:
+        raise ValueError(f"{MOVING_MIN_ENV} needs 0 < value < 0.3 (got {raw!r})")
+    return value
+
+
 MAX_BODY_YAW_RATE_RAD_S=100.  # Corruption guard, far above commanded 1.5 rad/s.
 
 
@@ -245,7 +263,7 @@ class W86Runtime:
         ray_valid &= ~bad[:,None]
         # decisions.tsv 2026-11-14 01:11: the edge is inside (>= 0.1), like the slow_track band [0.1, 0.3) and the lower end of
         # the command sampler. With > 0.1 a command of exactly 0.1 switched feet_air_time and swing off.
-        cmd=_safe(d['command']); moving=(torch.linalg.vector_norm(cmd,dim=-1)>=.1) & ~bad
+        cmd=_safe(d['command']); moving=(torch.linalg.vector_norm(cmd,dim=-1)>=moving_min()) & ~bad
         contact=torch.linalg.vector_norm(_safe(d['forces']),dim=-1)>1.
         liftoff=self.observed & self.last_contact & ~contact & ~bad[:,None]
         touchdown=self.in_swing & contact & ~bad[:,None]

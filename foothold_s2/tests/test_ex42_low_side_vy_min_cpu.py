@@ -113,4 +113,5 @@ def test_start_line_only_when_set(monkeypatch, capsys, raw):
     if raw is None:
         assert knob == []
     else:
-        assert knob == ["EX42_LOW_SIDE_VY_MIN it=1 min=0.05 slow_side_band=0.05-0.3 low_side_fraction=0.4 side_vy_abs=0.1-0.8"]
+        assert knob == ["EX42_LOW_SIDE_VY_MIN it=1 min=0.05 slow_side_band=0.05-0.3 low_side_fraction=0.4 side_vy_abs=0.1-0.8"
+                        " slow_track_speed_min=none slow_progress_speed_min=none w86_moving_min=0.1"]   # 처방 ③: three values appended (no env here)

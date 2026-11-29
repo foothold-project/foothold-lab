@@ -682,10 +682,16 @@ class StartRunner(OnPolicyRunner):
             it, float(getattr(stage, "low_side_fraction", 0.0)), float(stage.low_forward_fraction),
             "off" if not hold else "%g-%g" % (hold[0], hold[1])), flush=True)
         from foothold_s2.commands import mixed_core as _mc
-        if os.environ.get(_mc.LOW_SIDE_VY_MIN_ENV, ""):      # only when set: the off line set stays as before
-            print("EX42_LOW_SIDE_VY_MIN it=%d min=%g slow_side_band=%g-0.3 low_side_fraction=%g side_vy_abs=%g-%g" % (
+        from foothold_s2.rewards import w86_runtime as _w86rt
+        if os.environ.get(_mc.LOW_SIDE_VY_MIN_ENV, "") or os.environ.get(_w86rt.MOVING_MIN_ENV, ""):   # only when set: the off line set stays as before
+            rewards = getattr(getattr(getattr(getattr(self, "env", None), "unwrapped", None), "cfg", None), "rewards", None)
+            def _band(term):   # [처방 ③] the reward band as the env config carries it (plan row cell slow_track_speed_min)
+                cfg = getattr(rewards, term, None) if rewards is not None else None
+                return "none" if cfg is None or "speed_min" not in (cfg.params or {}) else "%g" % float(cfg.params["speed_min"])
+            print("EX42_LOW_SIDE_VY_MIN it=%d min=%g slow_side_band=%g-0.3 low_side_fraction=%g side_vy_abs=%g-%g slow_track_speed_min=%s slow_progress_speed_min=%s w86_moving_min=%g" % (
                 it, _mc.low_side_vy_min(), _mc.low_side_vy_min(), float(getattr(stage, "low_side_fraction", 0.0)),
-                stage.ranges["side_vy_abs"][0], stage.ranges["side_vy_abs"][1]), flush=True)
+                stage.ranges["side_vy_abs"][0], stage.ranges["side_vy_abs"][1], _band("ex42_slow_track"), _band("ex42_slow_progress"),
+                _w86rt.moving_min()), flush=True)
 
     def _flag_turn_log(self, it: int) -> None:
         """Record only: `EX42_FLAG_TURN_FIRST where=start rad=<value|off>` once at the first update, then every 50 updates `flag_turn_fraction`
