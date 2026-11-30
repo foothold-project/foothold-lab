@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>FOOTHOLD 작업 분해 구조 (WBS)</title>
+<style>
+/* =====================================================================
+   조정 칸 · 여기 숫자만 바꾸고 render.sh 를 다시 돌리면 PDF 가 바뀐다
+   ===================================================================== */
+:root {
+  /* 글씨 */
+  --font-body: 8.5pt;        /* 본문 */
+  --font-table: 7.9pt;       /* 표 안 */
+  --font-small: 7.9pt;       /* 주석 · 부제 */
+  --font-h1: 16.5pt;         /* 제목 */
+  --font-h2: 11.2pt;         /* 절 제목 */
+  --font-h3: 9.4pt;          /* 소제목 */
+  --line-height: 1.38;       /* 줄 간격 */
+  /* 표 */
+  --table-line: 0.5pt;       /* 표 선 굵기 */
+  --cell-pad-y: 0.85mm;      /* 칸 안 위아래 여백 */
+  --cell-pad-x: 1mm;       /* 칸 안 좌우 여백 */
+  --key-col: 22mm;           /* 표 왼쪽 이름 칸 폭 */
+  /* 팀 표 열 폭 */
+  --team-name-col: 16mm;     /* 이름 */
+  --team-pos-col: 50mm;      /* 포지션 */
+  /* 산출물 1 성능 표 열 폭 */
+  --perf-axis-col: 32mm;     /* 축 */
+  --perf-result-col: 68mm;   /* 결과 */
+  /* 간격 */
+  --cover-gap: 5.5mm;        /* 제목 묶음과 목차 사이 */
+  --toc-gap: 5.5mm;          /* 목차와 1. 팀 소개 사이 */
+  --section-gap: 4.9mm;      /* 절 사이 */
+  --table-gap: 3.2mm;        /* 표와 표 사이 */
+  --h3-gap: 6mm;           /* 소제목 위 간격 */
+  --page-margin: 11mm 12mm 12mm 12mm;  /* 쪽 여백 (위 오른쪽 아래 왼쪽) · @page 줄도 같이 고칠 것 */
+  /* 색 */
+  --ink: #1c2329; --sub: #56616b; --line: #c9d0d6; --soft: #eef2f4; --key: #f6f8f9; --accent: #1f5a6e; --warn: #a3412c;
+}
+@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+@page { size: A4; margin: 11mm 12mm 12mm 12mm;
+  @bottom-left { content: "FOOTHOLD · 작업 분해 구조 (WBS)"; font-family: Pretendard; font-size: 7.2pt; color: #56616b; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-family: Pretendard; font-size: 7.2pt; color: #56616b; } }
+/* ===================================================================== */
+
+@font-face { font-family: "Pretendard"; src: url("PretendardVariable.woff2") format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html { background: #fff; }
+body { margin: 0; font-family: "Pretendard", "Noto Sans CJK KR", sans-serif; color: var(--ink); font-size: var(--font-body); line-height: var(--line-height); font-variant-numeric: tabular-nums; }
+a { color: var(--accent); text-decoration: none; border-bottom: 0.4pt solid var(--accent); }
+.page { break-after: page; }
+.page:last-child { break-after: auto; }
+h1 { font-size: var(--font-h1); font-weight: 760; margin: 0 0 1.2mm; letter-spacing: -0.01em; line-height: 1.28; }
+.kicker { font-size: 8pt; color: var(--accent); font-weight: 680; letter-spacing: 0.08em; margin-bottom: 1mm; }
+.cover { border-top: 2.4pt solid var(--accent); padding-top: 3.2mm; margin-bottom: var(--cover-gap); }
+.toc-title { font-size: var(--font-h2); font-weight: 730; margin: 0 0 1.2mm; padding-bottom: 1.1mm; border-bottom: 0.7pt solid var(--accent); }
+.lede { color: var(--sub); font-size: var(--font-body); margin: 0; }
+h2 { font-size: var(--font-h2); font-weight: 730; margin: 0 0 2mm; padding-bottom: 1.1mm; border-bottom: 0.7pt solid var(--accent); }
+h2 .no { color: var(--accent); margin-right: 2mm; }
+.sec { break-inside: avoid; }
+.sec + .sec { margin-top: var(--section-gap); }
+h3 { font-size: var(--font-h3); font-weight: 690; margin: var(--h3-gap) 0 1.2mm; }
+p { margin: 0 0 1.5mm; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 var(--table-gap); font-size: var(--font-table); }
+
+/* ---------- 화면 미리보기 (인쇄 · PDF 에는 안 나옴) ---------- */
+@media screen {
+  html { background: #8f979e; }
+  body { padding: 8mm 360px 8mm 8mm; }
+  .page { width: 210mm; height: 297mm; padding: 11mm 12mm 12mm 12mm; margin: 0 auto 8mm; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); position: relative; overflow: hidden; }
+  .page::after { content: attr(data-label); position: absolute; right: 12mm; bottom: 5mm; font-size: 7.2pt; color: #56616b; }
+  .page.over { outline: 2.5pt solid #d1342f; }
+  .page.over::before { content: "이 쪽 넘침 · 아래가 다음 쪽으로 밀림"; position: absolute; left: 12mm; bottom: 4.5mm; color: #fff; background: #d1342f; font-size: 8pt; padding: 0.6mm 2mm; z-index: 2; }
+  .fill { position: absolute; left: 0; top: 0; width: 4px; background: #1f5a6e; opacity: .55; }
+  #panel { position: fixed; top: 10px; right: 10px; width: 330px; max-height: calc(100vh - 20px); overflow: auto; background: #fff; border: 1px solid #c9d0d6; border-radius: 6px; padding: 10px 12px; font: 12px/1.4 Pretendard, sans-serif; box-shadow: 0 2px 12px rgba(0,0,0,.3); z-index: 10; }
+  #panel h4 { margin: 8px 0 4px; font-size: 12px; color: #1f5a6e; }
+  #panel label { display: grid; grid-template-columns: 112px 1fr 58px; gap: 6px; align-items: center; margin: 2px 0; }
+  #panel input[type=range] { width: 100%; }
+  #panel .v { text-align: right; font-variant-numeric: tabular-nums; color: #1c2329; }
+  #panel button { margin: 6px 4px 0 0; padding: 4px 8px; font: inherit; border: 1px solid #1f5a6e; background: #1f5a6e; color: #fff; border-radius: 4px; cursor: pointer; }
+  #panel button.alt { background: #fff; color: #1f5a6e; }
+  #panel .hint { color: #56616b; font-size: 11px; margin-top: 6px; }
+  #pages { font-weight: 700; }
+}
+@media print { #panel { display: none; } .fill { display: none; } }
+th, td { border: var(--table-line) solid var(--line); padding: var(--cell-pad-y) var(--cell-pad-x); vertical-align: top; text-align: left; }
+thead th { background: var(--soft); font-weight: 660; }
+td.k { width: var(--key-col); background: var(--key); color: var(--sub); font-weight: 620; }
+code, .mono { font-family: "DejaVu Sans Mono", "Pretendard", monospace; font-size: 7.6pt; }
+.hash { font-family: "DejaVu Sans Mono", monospace; font-size: 7.3pt; word-break: break-all; }
+pre { background: var(--soft); border: var(--table-line) solid var(--line); padding: 1.8mm 2.6mm; font-family: "DejaVu Sans Mono", "Pretendard", monospace; font-size: 7.2pt; line-height: 1.35; margin: 1mm 0 1.4mm; white-space: pre-wrap; }
+.note { color: var(--sub); font-size: var(--font-small); margin-bottom: 0; }
+ol.steps { padding-left: 4.5mm; margin: 0; }
+ol.steps > li { margin-bottom: 1.2mm; }
+ul.tight { margin: 0; padding-left: 3.6mm; }
+ul.tight li { margin: 0; }
+.toc { width: 100%; border-collapse: collapse; margin-bottom: 0; }
+.toc td { border: none; border-bottom: var(--table-line) solid var(--line); padding: 0.55mm 1mm; }
+.toc td.n { width: 10mm; color: var(--accent); font-weight: 720; font-size: 10pt; }
+.toc td.t { width: 48mm; font-weight: 680; }
+.toc td.d { color: var(--sub); }
+.toc td.p { width: 11mm; text-align: right; color: var(--sub); }
+.team th, .team td { vertical-align: middle; }
+.team .nm { width: var(--team-name-col); font-weight: 700; white-space: nowrap; }
+.team .pos { width: var(--team-pos-col); }
+.team .pos b { display: block; }
+.team .pos span { color: var(--sub); font-size: var(--font-small); white-space: nowrap; }
+.perf td.k { width: var(--perf-axis-col); }
+.axis td { background: var(--soft); padding-top: 1.1mm; padding-bottom: 1.1mm; }
+.axis .tag { display: inline-block; min-width: 26mm; font-weight: 740; color: var(--accent); }
+.axis .desc { color: var(--ink); }
+.terr th, .terr td { text-align: center; padding: 1mm 0.6mm; }
+.terr th { font-size: 7.2pt; }
+.low { color: var(--warn); font-weight: 680; }
+/* 보고서 · 책 꼴 */
+.cover-page { display: flex; flex-direction: column; justify-content: space-between; }
+@media print { .cover-page { height: 272mm; } }
+.cv-top { border-top: 2.4pt solid var(--accent); padding-top: 6mm; margin-top: 38mm; }
+.cv-title { font-size: 24pt; line-height: 1.22; margin: 2mm 0 4mm; }
+.cv-sub { color: var(--sub); font-size: 10pt; max-width: 150mm; margin: 0; }
+.cv-meta td { padding: 1.6mm 2mm; font-size: 8.6pt; }
+.cv-meta td.k { width: 26mm; }
+.cv-team { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8mm 6mm; }
+.lof td.t { width: 22mm; }
+h3.first { margin-top: 0; }
+caption { caption-side: top; text-align: left; font-weight: 660; font-size: var(--font-table); color: var(--ink); padding-bottom: 1mm; }
+figure { margin: 1mm 0 var(--table-gap); }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: var(--font-table); font-weight: 600; margin-top: 1mm; }
+figcaption .note { font-weight: 400; }
+table.sum td { padding: 1.6mm 2mm; }
+.steps-t td { font-size: 7.6pt; }
+.plan td { font-size: 7.6pt; }
+
+.flow .sec { break-inside: auto; }
+.flow table, figure { break-inside: avoid; }
+@media screen { .page.flow { height: auto; min-height: 297mm; overflow: visible; } }
+th.r, td.r { text-align: right; }
+.wbs td { font-size: 7.6pt; }
+</style>
+</head>
+<body>
+<!-- 1 쪽: 표지 -->
+<section class="page cover-page">
+  <div class="cv-top">
+    <div class="kicker">팀 공식 산출물 · 작업 분해 구조 (WBS)</div>
+    <h1 class="cv-title">FOOTHOLD 작업 분해 구조<br>최종 정리 (WBS)</h1>
+    <p class="cv-sub">8월 착수부터 12월 최종 발표까지, 세 저장소의 이슈 · 풀 리퀘스트 · 인계 기록으로 모은 작업 범위 · 담당 · 기간 · 상태</p>
+  </div>
+  <table class="cv-meta">
+    <tr><td class="k">프로젝트명</td><td><b>FOOTHOLD: Sim-to-Field, Terrain-Adaptive Mission Platform for Legged Robots</b><br>시뮬에서 현장까지, 미경험 험지 사족보행 로봇 임무 플랫폼</td></tr>
+    <tr><td class="k">과정명</td><td>인공지능사관학교 7기 AI 도약과정</td></tr>
+    <tr><td class="k">팀명</td><td>FOOTHOLD (실증-02)</td></tr>
+    <tr><td class="k">팀원</td><td>
+      <div class="cv-team">
+        <div><b>오흥재</b> 팀장 · Physical AI Robotics Lead</div>
+        <div><b>임석헌</b> Robot Learning Engineer</div>
+        <div><b>오현민</b> Robot Operations Engineer</div>
+        <div><b>이민우</b> Autonomous Navigation Engineer</div>
+      </div></td></tr>
+    <tr><td class="k">제출</td><td>최종 산출물 제출 · 2026-12-01</td></tr>
+    <tr><td class="k">판</td><td>v1.0 (2026-12-01) · 이슈 조회 2026-12-01</td></tr>
+    <tr><td class="k">저장소</td><td><a href="https://github.com/foothold-project">github.com/foothold-project</a> (foothold-lab · foothold-go2 · foothold-app)</td></tr>
+  </table>
+</section>
+
+<!-- 2 쪽: 목차 -->
+<section class="page">
+  <div class="toc-title">목차</div>
+  <table class="toc">
+    <tr><td class="n">1</td><td class="t">WBS 구조와 집계 기준</td><td class="d">1.1 네 층 · 1.2 작업 영역 여덟 갈래 · 1.3 무엇을 세었나</td><td class="p">3 쪽</td></tr>
+    <tr><td class="n">2</td><td class="t">관문과 일정</td><td class="d">2.1 관문 여섯 · 2.2 단계별 흐름</td><td class="p">4 쪽</td></tr>
+    <tr><td class="n">3</td><td class="t">저장소별 작업</td><td class="d">3.1 foothold-lab (실험 · 문서 · 운영) · 3.2 foothold-go2 (실기 배포) · 3.3 foothold-app (관제 앱)</td><td class="p">5 쪽</td></tr>
+    <tr><td class="n">4</td><td class="t">팀원별 담당</td><td class="d">4.1 사람별 작업과 근거 · 4.2 배정 수를 읽을 때 주의</td><td class="p">7 쪽</td></tr>
+    <tr><td class="n">5</td><td class="t">남은 작업</td><td class="d">최종 관문까지 열린 작업</td><td class="p">7 쪽</td></tr>
+    <tr><td class="n">부록</td><td class="t">집계 원자료 · 판 이력</td><td class="d">조회 명령 · 수치 한계</td><td class="p">7 쪽</td></tr>
+  </table>
+</section>
+
+<!-- 3 쪽 ~ : 본문 -->
+<section class="page flow">
+  <div class="sec">
+    <h2><span class="no">1.</span>WBS 구조와 집계 기준</h2>
+    <h3 class="first">1.1 네 층</h3>
+    <p>WBS 는 「누가 · 언제까지 · 무엇을 · 어떤 순서로」 에 답합니다. 위 세 층은 사람이 정하고, 4층 세부 작업은 GitHub 이슈와 풀 리퀘스트에서 모읍니다 (2026-09-03 WBS 설계 v1.2).</p>
+    <table>
+      <thead><tr><th style="width:12mm">층</th><th style="width:26mm">무엇</th><th>정하는 곳</th><th style="width:60mm">이 문서에서</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="k">작업 영역</td><td>역할 배치 문서 (<code>docs/ROLES.md</code>) 의 여덟 갈래</td><td>3.1 절 표의 행</td></tr>
+        <tr><td>2</td><td class="k">관문</td><td>제출 · 발표 일정 (이슈의 마일스톤)</td><td>2 절</td></tr>
+        <tr><td>3</td><td class="k">구현 단계</td><td>트랙마다 순서 (예: 기준선 → 실패 지형 → 일반화)</td><td>2.2 절 (단계 라벨은 이슈에 붙이지 않아 손으로 묶음)</td></tr>
+        <tr><td>4</td><td class="k">세부 작업</td><td>이슈 · 풀 리퀘스트 · 인계 댓글</td><td>3 절 표의 「대표 작업」 과 근거 번호</td></tr>
+      </tbody>
+    </table>
+
+    <h3>1.2 작업 영역 여덟 갈래</h3>
+    <table>
+      <thead><tr><th style="width:26mm">영역</th><th>무엇을 하나</th></tr></thead>
+      <tbody>
+        <tr><td class="k">A/정책학습</td><td>보행 정책 학습 · 보상 · 관측 · 파인튜닝</td></tr>
+        <tr><td class="k">A/지형씬제작</td><td>학습 · 평가 지형과 씬 에셋</td></tr>
+        <tr><td class="k">A/평가</td><td>일반화 벤치마크 · 지표 · 판정 기준</td></tr>
+        <tr><td class="k">A/트윈렌더</td><td>실공간 복원 · 3DGS · 렌더</td></tr>
+        <tr><td class="k">B/항법</td><td>ROS 2 · SLAM · Nav2 · 시스템 구조</td></tr>
+        <tr><td class="k">B/인지</td><td>라이다 · 카메라 · 실기 Go2 X 연결</td></tr>
+        <tr><td class="k">C/기록</td><td>문서 · 제출물 · 발표</td></tr>
+        <tr><td class="k">C/운영</td><td>이슈 자동화 · 웹 · 배포 · 인프라</td></tr>
+      </tbody>
+    </table>
+
+    <h3>1.3 무엇을 세었나</h3>
+    <table>
+      <thead><tr><th style="width:30mm">저장소</th><th style="width:16mm" class="r">이슈</th><th style="width:14mm" class="r">열림</th><th style="width:14mm" class="r">닫힘</th><th>풀 리퀘스트 (병합)</th></tr></thead>
+      <tbody>
+        <tr><td class="k">foothold-lab</td><td class="r">362</td><td class="r">93</td><td class="r">269</td><td>574 (491) · 8월 13 · 9월 187 · 10월 31 · 11월 343</td></tr>
+        <tr><td class="k">foothold-go2</td><td class="r">4</td><td class="r">0</td><td class="r">4</td><td>4 (3) · 11/18 ~ 11/19</td></tr>
+        <tr><td class="k">foothold-app</td><td class="r">25</td><td class="r">25</td><td class="r">0</td><td>621 (565) · 10/19 ~ 11/28</td></tr>
+      </tbody>
+    </table>
+    <p class="note">조회: 2026-12-01 · <code>gh issue list --state all</code> · <code>gh pr list --state all</code>. 10 ~ 11 월 실험 기록은 이슈보다 실험 계획 이슈 #555 의 인계 댓글 (1,207 개 중 인계 422 개) 과 풀 리퀘스트에 있으므로 둘을 함께 근거로 씁니다.</p>
+  </div>
+
+  <div class="sec">
+    <h2 style="break-before:page"><span class="no">2.</span>관문과 일정</h2>
+    <h3 class="first">2.1 관문 여섯</h3>
+    <table>
+      <thead><tr><th style="width:34mm">관문</th><th style="width:30mm">날짜</th><th>내용</th><th style="width:30mm" class="r">lab 이슈 (열림)</th></tr></thead>
+      <tbody>
+        <tr><td class="k">기획발표</td><td>2026-09-04</td><td>기획서 · 발표 자료 · WBS · 역할 정의서 제출</td><td class="r">31 (0)</td></tr>
+        <tr><td class="k">A-정책</td><td>2026-09-12</td><td>평지 기준선 · 실패 지형 진단</td><td class="r">58 (9)</td></tr>
+        <tr><td class="k">MVP · 중간발표</td><td>2026-09-30</td><td>MVP 후보 판정 · 중간 보고</td><td class="r">93 (12)</td></tr>
+        <tr><td class="k">SIM · 시뮬 · 트윈 · 앱</td><td>2026-11-07</td><td>시뮬 정책 · 트윈 · 앱 연결 1 차</td><td class="r">4 (2)</td></tr>
+        <tr><td class="k">NAV · 실기 항법</td><td>2026-11-30</td><td>실기 SLAM · Nav2 · 실기 보행 이관</td><td class="r">7 (5)</td></tr>
+        <tr><td class="k">FINAL · 최종</td><td>산출물 12/01 13:00 · 발표 자료 12/08 13:00 · 발표 12/10</td><td>데이터 산출물 · 보고서 · 최종 발표 (12 분 + 질의 5 분)</td><td class="r">20 (17)</td></tr>
+      </tbody>
+    </table>
+    <p class="note">FINAL 날짜는 2026-11-20 공유된 확정 일정을 따랐습니다. WBS 설계 문서 (v1.2) 에는 12/11, 생성기 <code>tools/build_wbs.py</code> 에는 12/07 로 남아 있습니다. 마일스톤이 없는 lab 이슈는 149 건 (열림 48) 입니다.</p>
+
+    <h3>2.2 단계별 흐름</h3>
+    <table>
+      <thead><tr><th style="width:30mm">기간</th><th>시뮬 정책 (A)</th><th>실기 · 항법 · 앱 (B)</th><th style="width:36mm">문서 · 운영 (C)</th></tr></thead>
+      <tbody>
+        <tr><td class="k">8월 ~ 9/04</td><td>기준선 측정 · 평가 지표 셋 · 실패 지형 5 종 1 인 1 지형 진단</td><td>ROS 2 학습 자료 · 인지 계획</td><td>협업 규칙 · 기획 제출물 · 웹 v2</td></tr>
+        <tr><td class="k">9/05 ~ 9/30</td><td>실패 지형 레시피 · 명령 능력 복원 · 처음부터 학습으로 전환 · MVP 후보 판정</td><td>시뮬 planner · ㄱ자 맵 Nav 검증 · 3DGS 실공간 복원</td><td>MVP 보고서 · 멘토링 정리</td></tr>
+        <tr><td class="k">10/01 ~ 11/07</td><td>논문 충실 구현 (START · AME-2 · HiPAN) · EX-40 · EX-41 · 정책 앱 전달</td><td>앱 통합 기획 · 관제 웹 · MuJoCo 앱 시뮬</td><td>계보 문서 · 주간 정리</td></tr>
+        <tr><td class="k">11/08 ~ 11/30</td><td>EX-42 기본 보행 → 지형 학습 → 채택 (누적 20,900 회) · AME-2 student · HiPAN</td><td>실기 Go2 X 입구 · 저수준 실행기 · 조종권 · 안전 정지 · 설치형 앱</td><td>데이터 산출물 명세서 · 역할 정의서 v2</td></tr>
+        <tr><td class="k">12/01 ~ 12/10</td><td>실기 다섯 축 비교 (진행 중)</td><td>실기 시연 준비 (진행 중)</td><td>최종 보고서 · 발표 자료 · 리허설</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec">
+    <h2 style="break-before:page"><span class="no">3.</span>저장소별 작업</h2>
+    <h3 class="first">3.1 foothold-lab · 실험 · 문서 · 운영</h3>
+    <p>영역마다 이슈 여럿을 대표 작업으로 묶었습니다. 기간은 첫 이슈를 연 날부터 마지막으로 닫은 날까지입니다.</p>
+    <table class="wbs">
+      <thead><tr><th style="width:22mm">영역</th><th>대표 작업 (근거 이슈)</th><th style="width:30mm">담당</th><th style="width:30mm">기간</th><th style="width:16mm">상태</th></tr></thead>
+      <tbody>
+        <tr><td class="k" rowspan="6">A/정책학습<br><span class="note">37 건 · 열림 11</span></td><td>실패 지형 5 종 1 인 1 지형 진단과 레시피 (#59 #65 #66 #67 #68 #69)</td><td>전원</td><td>08-26 ~ 10-07</td><td>완료</td></tr>
+        <tr><td>NVIDIA 저장본 분석 · 틈 · 레일 추가 학습 (#151 #217 #392 #409)</td><td>임석헌</td><td>09-03 ~ 10-08</td><td>일부 완료</td></tr>
+        <tr><td>발 높이 · 보상 재설계 조사 (#90 #194 #275 #287 #385)</td><td>오흥재 · 맹라현</td><td>08-30 ~ 10-07</td><td>대부분 완료</td></tr>
+        <tr><td>명령 능력 복원 · 비교 영상 · 계보 기록 (#426 #428 #441 #452 #454 #482)</td><td>오흥재</td><td>09-15 ~ 10-07</td><td>완료</td></tr>
+        <tr><td>논문 충실 구현 (AME-2 · START · HiPAN) 과 EX-40 ~ 42 실험 (#512 #554 #555 #557 #559 #560)</td><td>오흥재 · 임석헌</td><td>10-06 ~</td><td>진행 중</td></tr>
+        <tr><td>정책 앱 전달 (AME-2 ONNX · START 묶음 교체) (#569 #591)</td><td>오흥재 · 임석헌 · 오현민</td><td>11-03 ~</td><td>진행 중</td></tr>
+        <tr><td class="k" rowspan="2">A/지형씬제작<br><span class="note">9 건 · 열림 6</span></td><td>파인튜닝 지형 조사 · MuJoCo 와 Isaac 관측 차원 대조 (#61 #101)</td><td>오흥재 · 맹라현</td><td>08-27 ~ 10-07</td><td>완료</td></tr>
+        <tr><td>EX-42 평가 전용 지형 메시 (계단참 · 경사 · 깃발 좌표) 와 결정성 (#635 #641 #645 #648 #665 #706 #714)</td><td>오흥재</td><td>11-11 ~</td><td>진행 중</td></tr>
+        <tr><td class="k" rowspan="6">A/평가<br><span class="note">51 건 · 열림 18</span></td><td>기준선 측정 · 평가 지표 셋 · 판정 기준 정본화 (#26 #98 #99 #100 #117 #154 #157)</td><td>오흥재 · 맹라현</td><td>08-12 ~ 10-07</td><td>완료</td></tr>
+        <tr><td>평가 하네스 확장 · 재현성 · 종료 코드 계약 (#125 #138 #293 #297 ~ #300 #350 #363 #364)</td><td>오흥재 · 오현민</td><td>09-02 ~</td><td>일부 완료</td></tr>
+        <tr><td>지형 혼합 학습 비교 · 보폭 · 미세 틈 · 징검다리 접촉 실측 (#290 #291 #292 #332)</td><td>오현민</td><td>09-08 ~ 09-29</td><td>완료</td></tr>
+        <tr><td>공개 정책 대조 (RoboGauge) (#28 #367)</td><td>오흥재 · 오현민</td><td>08-12 ~</td><td>일부 완료</td></tr>
+        <tr><td>MVP 후보 판정과 독립 감사 (#462 ~ #469 #471)</td><td>오흥재</td><td>09-23 ~ 10-07</td><td>대부분 완료</td></tr>
+        <tr><td>EX-42 단계별 판정 (경계 · 메시 · 지도 모드) (#673 #725 #729 #734 #765 #766 #926 #928)</td><td>오흥재</td><td>11-11 ~</td><td>진행 중</td></tr>
+        <tr><td class="k" rowspan="3">A/트윈렌더<br><span class="note">7 건 · 열림 2</span></td><td>에셋 팩 · HDRI 렌더 · 트윈 렌더 결함 수정 (#29 #438)</td><td>오흥재</td><td>08-12 ~ 10-07</td><td>완료</td></tr>
+        <tr><td>3DGS 실공간 복원과 Isaac Go2 보행 검증 (#430 #439 #551)</td><td>오흥재 · 맹라현</td><td>09-16 ~ 10-13</td><td>완료</td></tr>
+        <tr><td>디지털 트윈 실제 적용 · 배포 화면 분석 (#514 #545)</td><td>오흥재</td><td>10-06 ~</td><td>진행 중</td></tr>
+        <tr><td class="k" rowspan="3">B/항법<br><span class="note">7 건 · 열림 3</span></td><td>ROS 2 학습 자료 세 편 (개발 환경 · Python · TF) (#52 #53 #54 #64)</td><td>오현민</td><td>08-26 ~ 08-28</td><td>완료</td></tr>
+        <tr><td>시뮬 planner 목표 속도 실측 · ㄱ자 센서 Nav 검증 (#432 #434)</td><td>오현민</td><td>09-16 ~</td><td>진행 중</td></tr>
+        <tr><td>앱과 전체 시스템 구조 (ROS 2 · SLAM · Nav2 · 임무 앱) (#513)</td><td>오흥재</td><td>10-06 ~</td><td>진행 중</td></tr>
+        <tr><td class="k" rowspan="2">B/인지<br><span class="note">4 건 · 열림 3</span></td><td>CV 단계별 계획 · 사람 검출 모델 재선정 (#55 #431)</td><td>오현민</td><td>08-26 ~ 09-29</td><td>일부 완료</td></tr>
+        <tr><td>실기 Go2 X 연속 작업 입구 · 제조사 앱 분석과 앱 인계 (#861 #923)</td><td>오흥재</td><td>11-18 ~</td><td>진행 중</td></tr>
+        <tr><td class="k" rowspan="5">C/기록<br><span class="note">53 건 · 열림 3</span></td><td>협업 규칙 · 결정 기록 · 도구 백과 · 기술 허브 (#2 #3 #4 #6 #71 #72 #97)</td><td>오흥재 · 오현민</td><td>08-08 ~ 10-07</td><td>완료</td></tr>
+        <tr><td>기획발표 제출물 (기획서 · 발표 자료 · WBS · 역할 정의서) (#70 #116 #118 #162 #163 #171 #174 #188)</td><td>오흥재 · 임석헌 · 이민우</td><td>08-28 ~ 10-07</td><td>완료</td></tr>
+        <tr><td>멘토링 · 심사 의견 정리 (#105 #134 #219 #507 #518)</td><td>맹라현</td><td>09-01 ~ 10-07</td><td>완료</td></tr>
+        <tr><td>MVP 종합 보고서 · 발표 서사 (#484 #486 #490)</td><td>오흥재</td><td>09-29 ~ 10-07</td><td>완료</td></tr>
+        <tr><td>발표 자료 보강 · 팀원 진행 보고 · 브랜드 영상 (#505 #515 #520)</td><td>오흥재</td><td>09-30 ~</td><td>진행 중</td></tr>
+        <tr><td class="k" rowspan="5">C/운영<br><span class="note">83 건 · 열림 15</span></td><td>이슈 자동화 · 주간 목표 이슈 (#1 #7 #8 #24 #56 #57 #78 ~ #84)</td><td>오흥재 (주간 목표는 각자)</td><td>08-07 ~ 10-07</td><td>완료</td></tr>
+        <tr><td>프로젝트 웹 · 일정 시스템 · WBS 웹 (#74 #77 #89 #93 #120 #122)</td><td>오흥재</td><td>08-28 ~ 10-07</td><td>완료</td></tr>
+        <tr><td>빌드 · 배포 결함 수정 (#137 #346 #354 #408 #411 #412 #419 #421 #890 #893)</td><td>오흥재</td><td>09-03 ~ 11-19</td><td>완료</td></tr>
+        <tr><td>인프라 (비밀값 저장소 · NAS · 원격 GPU 볼륨 · 우분투 다중 GPU) (#30 #31 #94 #108)</td><td>오흥재</td><td>08-12 ~</td><td>일부 완료</td></tr>
+        <tr><td>MVP 이후 구조 설계 · 작업 목록 · 영상 이전 · GPU 작업판 (#511 #516 #546 #547 #550 #604)</td><td>오흥재</td><td>10-06 ~</td><td>진행 중</td></tr>
+        <tr><td class="k" rowspan="2">영역 없음<br><span class="note">111 건 · 열림 32</span></td><td>팀원 제출물 승격 검토 97 건 (예: 임석헌 #144 #493 #885 #957 · 이민우 #308 #582 #951 · 오현민 #331 #583)</td><td>제출자 각자 · 검토 오흥재</td><td>09-03 ~</td><td>67 닫힘 · 30 열림</td></tr>
+        <tr><td>런칭 영상 · 사운드 · 키 비주얼 (#221 #227 #233 #236 #239)</td><td>오흥재</td><td>09-04</td><td>완료</td></tr>
+      </tbody>
+    </table>
+    <p class="note">기간의 연도는 모두 2026. 「~」 뒤가 비면 열린 이슈가 남아 있다는 뜻입니다. lab 이슈 116 건은 2026-10-07 하루에 정리하며 닫혀, 그 날짜는 실제 완료일이 아닐 수 있습니다.</p>
+
+    <h3>3.2 foothold-go2 · 실기 배포</h3>
+    <table class="wbs">
+      <thead><tr><th style="width:22mm">영역</th><th>대표 작업 (근거)</th><th style="width:30mm">담당</th><th style="width:30mm">기간</th><th style="width:16mm">상태</th></tr></thead>
+      <tbody>
+        <tr><td class="k">C/운영</td><td>자동화 배선 시험 · 운영 상위 이슈 (#1 #11)</td><td>오흥재</td><td>08-07 ~ 09-01</td><td>완료</td></tr>
+        <tr><td class="k">A/정책 · 평가</td><td>정책 학습 · 평가 체계 상위 이슈 (#8 #9)</td><td>오흥재</td><td>08-12 ~ 09-01</td><td>완료</td></tr>
+        <tr><td class="k">실기 배포</td><td>저장소 역할 갱신 (실기 · 저수준 · 최종 배포) · 정책 묶음 m15500 · AME-2 m27001 · 실기 측정 절차서 (PR #13 #15 #16)</td><td>오흥재</td><td>11-18 ~ 11-19</td><td>완료</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3.3 foothold-app · 관제 앱</h3>
+    <p>앱 저장소의 이슈 25 건은 모두 열려 있고, 실제 작업은 병합된 풀 리퀘스트 565 건 (10/19 ~ 11/28) 에 있습니다. 이슈 담당 칸은 #259 (오현민) 하나만 채워져 있어, 담당은 풀 리퀘스트 작성자로 적었습니다 (오현민 506 · 오흥재 115).</p>
+    <table class="wbs">
+      <thead><tr><th style="width:22mm">영역</th><th>대표 작업 (근거)</th><th style="width:30mm">풀 리퀘스트 (병합 · 제목 기준)</th><th style="width:16mm">상태</th></tr></thead>
+      <tbody>
+        <tr><td class="k">관제 웹 · 모바일</td><td>시연 판 기능 실제 앱 구현 체크리스트 (#526) · 시뮬 손 조종 (#624)</td><td>240</td><td>진행 중</td></tr>
+        <tr><td class="k">앱 시뮬 (MuJoCo)</td><td>정책 모드 넷 (NVIDIA · START · AME-2 · 순정) · 상태 끊김 · 뒷발 서기 동작 (#259 #553 #640 #641 #644)</td><td>155</td><td>진행 중</td></tr>
+        <tr><td class="k">지도 · SLAM · 라이다</td><td>이동 중 2D 지도 · GLIM 미리보기 (#645)</td><td>123</td><td>진행 중</td></tr>
+        <tr><td class="k">에이전트 · Jetson</td><td>START C++ 실행기 동등성 · 정지 수신 표시 · 실기 에이전트 CPU 와 라이다 10 Hz (#473 #608 #614 #619 #628 #636 #637 #646)</td><td>89</td><td>진행 중</td></tr>
+        <tr><td class="k">조종권 · 안전 정지</td><td>조종권 · 출입증 · 서버 정지 안전 · 사용자 세션 요약 (#604 ~ #606 #609 #630 #635 #638 #643)</td><td>53</td><td>진행 중</td></tr>
+        <tr><td class="k">설치 · 배포</td><td>설치형 앱 (PC · Android · iOS) (#639)</td><td>40</td><td>진행 중</td></tr>
+        <tr><td class="k">정책 연결</td><td>START · AME-2 ONNX 적용</td><td>36</td><td>진행 중</td></tr>
+      </tbody>
+    </table>
+    <p class="note">풀 리퀘스트 수는 제목 키워드로 센 것이라 영역 사이에 겹칩니다.</p>
+  </div>
+
+  <div class="sec">
+    <h2 style="break-before:page"><span class="no">4.</span>팀원별 담당</h2>
+    <h3 class="first">4.1 사람별 작업과 근거</h3>
+    <table>
+      <thead><tr><th style="width:34mm">이름 · 포지션</th><th>맡은 작업 (역할 정의서 v2.0)</th><th style="width:56mm">근거</th></tr></thead>
+      <tbody>
+        <tr><td class="k"><b>오흥재</b> 팀장<br>Physical AI Robotics Lead</td><td>팀 총괄 · START 기반 보행 정책 학습 (EX-40 ~ 42) · HiPAN 상위 경로 정책 · 실기 Go2 X 통합 · 문서 · 운영</td><td>lab 이슈 배정 306 · lab PR 512 · app PR 115 · 실험 인계 댓글 422</td></tr>
+        <tr><td class="k"><b>임석헌</b><br>Robot Learning Engineer</td><td>AME-2 사족보행 이식 · teacher (누적 27,001 회 · 12 지형 89.39 %) · 실기용 student 와 지도 추정기</td><td>lab #65 #151 #217 #392 #393 #409 #569 · 제출물 검토 #577 #885 #957 · lab PR 15</td></tr>
+        <tr><td class="k"><b>오현민</b><br>Robot Operations Engineer</td><td>관제 웹 · 모바일 · Jetson 에이전트 · 앱 내 MuJoCo 시뮬 · 안전 · 배포</td><td>lab #52 ~ #55 #67 #290 ~ #300 #431 #432 #434 · app PR 506 · lab PR 17</td></tr>
+        <tr><td class="k"><b>이민우</b><br>Autonomous Navigation Engineer</td><td>L2 라이다 Point-LIO 위치 추정 · SLAM · Nav2 와 A* 경로 계획 · 시뮬 주행 검증 · 실기 SLAM 시험</td><td>lab #68 #70 #84 · 제출물 검토 #308 #582 #585 #951 · lab PR 6</td></tr>
+      </tbody>
+    </table>
+    <h3>4.2 배정 수를 읽을 때 주의</h3>
+    <ul class="tight">
+      <li>팀원 제출물도 팀장이 검토 이슈를 열고 자기에게 배정한 경우가 많아, 이슈 배정 수 (오흥재 306 · 오현민 26 · 임석헌 11 · 이민우 5) 는 개인 기여를 그대로 나타내지 않습니다. 앱 작업은 풀 리퀘스트, 실험 작업은 인계 댓글을 함께 봐야 합니다.</li>
+      <li>9 월까지 함께한 팀원 한 명 (중도 퇴소) 의 배정 22 건은 위 표에서 「맹라현」 으로 적었습니다.</li>
+    </ul>
+  </div>
+
+  <div class="sec">
+    <h2><span class="no">5.</span>남은 작업</h2>
+    <table>
+      <thead><tr><th style="width:34mm">작업</th><th>내용</th><th style="width:30mm">관문</th></tr></thead>
+      <tbody>
+        <tr><td class="k">실기 다섯 축 비교</td><td>채택 정책 · m15500 · Classic · Sport 를 같은 셈으로 실기에서 측정 (실험 종합 보고서 5.2 절)</td><td>FINAL (발표 12/10)</td></tr>
+        <tr><td class="k">AME-2 student Orin 검증</td><td>시험 벡터 Orin 실행 · 매퍼 + 정책 지연</td><td>FINAL</td></tr>
+        <tr><td class="k">앱 체크리스트</td><td>시연 판 기능 실제 앱 구현 (app #526) · 설치형 앱 (#639)</td><td>FINAL</td></tr>
+        <tr><td class="k">최종 발표</td><td>발표 자료 12/08 13:00 · 리허설 · 발표 12/10</td><td>FINAL</td></tr>
+        <tr><td class="k">기록 정리</td><td>열린 lab 이슈 93 건 중 마감 뒤에도 남길 것과 닫을 것 구분</td><td>12/11 수료 전</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec">
+    <h2 style="margin-top:6mm"><span class="no">부록</span></h2>
+    <h3 class="first">집계 원자료와 한계</h3>
+    <ul class="tight">
+      <li>이슈 · 풀 리퀘스트는 2026-12-01 에 <code>gh issue list --state all --limit 1000</code> · <code>gh pr list --state all</code> 로 세 저장소에서 읽었습니다.</li>
+      <li>영역은 이슈 라벨 여덟 개 중 처음 맞는 하나, 관문은 마일스톤 이름으로 정했습니다 (<code>tools/build_wbs.py</code> 와 같은 규칙). 생성기는 앱 저장소를 읽지 않아 3.3 절은 앱 라벨과 풀 리퀘스트 제목으로 따로 묶었습니다.</li>
+      <li>3층 구현 단계는 이슈 라벨로 붙이지 않았으므로 2.2 절은 손으로 묶은 것입니다.</li>
+      <li>주간 자동 생성본은 <code>deliverables/plan/wbs.xlsx</code> (2026-11-30 갱신) 이고, WBS 설계 원본은 <code>deliverables/plan/wbs-official.md</code> (v1.2) 입니다.</li>
+    </ul>
+    <h3>판 이력</h3>
+    <table><tbody><tr><td class="k">v1.0 · 2026-12-01</td><td>첫 판. 세 저장소 이슈 · 풀 리퀘스트 · 인계 기록을 모아 최종 정리</td></tr></tbody></table>
+  </div>
+</section>
+
+<!-- 조정 패널: 화면에서만 보이고 PDF 에는 안 나온다 -->
+<div id="panel">
+  <b>조정 칸</b> · 쪽 <span id="pages"></span>
+  <div id="ctl"></div>
+  <button id="bPrint">PDF 로 저장 (인쇄)</button><button class="alt" id="bCopy">지금 값 복사</button><button class="alt" id="bReset">처음 값</button>
+  <div class="hint">슬라이더를 움직이면 바로 바뀝니다. 왼쪽 파란 막대는 쪽이 얼마나 찼는지, 빨간 테두리는 그 쪽이 넘쳐 다음 쪽으로 밀린다는 뜻입니다.<br>
+  저장: 「PDF 로 저장」 → 대상 PDF · 여백 기본 · 「배경 그래픽」 켬. 또는 「지금 값 복사」 로 복사한 줄을 이 파일 맨 위 <code>:root { … }</code> 에 덮어쓰고 <code>bash render.sh</code>.</div>
+</div>
+<script>
+(function () {
+  if (window.matchMedia && window.matchMedia("print").matches) return;
+  var V = [
+    ["글씨", null],
+    ["--font-body", "본문", 7, 10.5, 0.1, "pt"],
+    ["--font-table", "표 안", 7, 10, 0.1, "pt"],
+    ["--font-small", "주석 · 부제", 6.5, 9.5, 0.1, "pt"],
+    ["--font-h1", "제목", 12, 22, 0.5, "pt"],
+    ["--font-h2", "절 제목", 9, 14, 0.2, "pt"],
+    ["--font-h3", "소제목", 8, 12, 0.2, "pt"],
+    ["--line-height", "줄 간격", 1.1, 1.8, 0.02, ""],
+    ["표", null],
+    ["--table-line", "표 선 굵기", 0.2, 1.5, 0.05, "pt"],
+    ["--cell-pad-y", "칸 위아래 여백", 0.3, 2.5, 0.05, "mm"],
+    ["--cell-pad-x", "칸 좌우 여백", 0.5, 3.5, 0.1, "mm"],
+    ["--key-col", "왼쪽 이름 칸 폭", 18, 40, 0.5, "mm"],
+    ["--table-gap", "표와 표 사이", 0, 6, 0.1, "mm"],
+    ["성능 표 (표 4-1)", null],
+    ["--perf-axis-col", "축 열 폭", 20, 45, 0.5, "mm"],
+    ["--perf-result-col", "결과 열 폭", 40, 95, 0.5, "mm"],
+    ["간격", null],
+        ["--section-gap", "절 사이", 0, 10, 0.1, "mm"],
+    ["--h3-gap", "소제목 위", 0, 10, 0.1, "mm"]
+  ];
+  var root = document.documentElement, cs = getComputedStyle(root), init = {}, ctl = document.getElementById("ctl");
+  V.forEach(function (d) {
+    if (!d[1]) { var h = document.createElement("h4"); h.textContent = d[0]; ctl.appendChild(h); return; }
+    var name = d[0], cur = parseFloat(cs.getPropertyValue(name)); init[name] = cur;
+    var lab = document.createElement("label"), t = document.createElement("span"), r = document.createElement("input"), v = document.createElement("span");
+    t.textContent = d[1]; r.type = "range"; r.min = d[2]; r.max = d[3]; r.step = d[4]; r.value = cur; v.className = "v";
+    var show = function () { v.textContent = (+r.value).toFixed(d[4] < 0.1 ? 2 : 1) + d[5]; };
+    r.oninput = function () { root.style.setProperty(name, r.value + d[5]); show(); check(); };
+    r.dataset.name = name; r.dataset.unit = d[5]; show();
+    lab.appendChild(t); lab.appendChild(r); lab.appendChild(v); ctl.appendChild(lab);
+  });
+  function check() {
+    var pages = document.querySelectorAll(".page"), over = 0;
+    pages.forEach(function (p, i) {
+      p.dataset.label = (i + 1) + " / " + pages.length;
+      var last = p.lastElementChild; while (last && (last.className === "fill")) last = last.previousElementSibling;
+      var used = last ? (last.offsetTop + last.offsetHeight) : 0;
+      var cap = p.clientHeight - parseFloat(getComputedStyle(p).paddingBottom);
+      var f = p.querySelector(".fill"); if (!f) { f = document.createElement("div"); f.className = "fill"; p.appendChild(f); }
+      f.style.height = Math.min(100, used / cap * 100) + "%";
+      var isOver = used > cap + 1; p.classList.toggle("over", isOver); if (isOver) over++;
+    });
+    document.getElementById("pages").textContent = pages.length + " 쪽" + (over ? " · 넘침 " + over + " 쪽" : " · 넘침 없음");
+  }
+  document.getElementById("bPrint").onclick = function () { window.print(); };
+  document.getElementById("bReset").onclick = function () {
+    ctl.querySelectorAll("input").forEach(function (r) { r.value = init[r.dataset.name]; root.style.setProperty(r.dataset.name, init[r.dataset.name] + r.dataset.unit); r.oninput(); });
+  };
+  document.getElementById("bCopy").onclick = function () {
+    var lines = [];
+    ctl.querySelectorAll("input").forEach(function (r) { lines.push("  " + r.dataset.name + ": " + r.value + r.dataset.unit + ";"); });
+    var txt = lines.join("\n");
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { alert("복사했습니다. report.html 맨 위 :root 안 같은 이름 줄을 이 값으로 바꾸세요.\n\n" + txt); }, function () { prompt("아래를 복사하세요", txt); });
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(check); else check();
+  window.addEventListener("load", check);
+})();
+</script>
+</body>
+</html>
+
