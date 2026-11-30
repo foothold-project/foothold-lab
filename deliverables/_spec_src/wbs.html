@@ -140,12 +140,34 @@ th.r, td.r { text-align: right; }
 </style>
 </head>
 <body>
+<!--
+분류: 산출물 (최종 제출 · 작업 분해 구조)
+작성: Claude 세션 (오흥재 지시, lead-lx) · 2026-12-01
+근거: deliverables/plan/wbs-official.md (WBS 설계 v1.2 의 틀) · docs/ROLES.md 0 절 (v2.0) · docs/research 계보 0 ~ 8 · 실험 보고서 (report.html) · 세 저장소 이슈 · 풀 리퀘스트 조회 (2026-12-01) · inbox/lee 경과 보고 (10/29 · 11/26)
+요지: 8월 착수부터 12/10 최종 발표까지 실제로 한 일을 네 층 (작업 영역 · 관문 · 구현 단계 · 세부 작업) 으로 정리한 최종판. 시뮬 보행 정책이 ONNX 로 실기 Go2 X 와 관제 앱으로 이어지는 하나의 흐름으로 묶었다
+상태: 제출본 (v2.0)
+-->
+<style>
+/* 이 문서에만 쓰는 보조 꼴 (머리의 공통 꼴은 그대로 둔다) */
+tr { break-inside: avoid; }
+.flow table.split { break-inside: auto; }
+.st { white-space: nowrap; font-weight: 640; }
+.st.d { color: var(--accent); }
+.st.p { color: var(--warn); }
+.st.o { color: var(--sub); }
+td.c, th.c { text-align: center; }
+.ans td { vertical-align: middle; }
+.lead { margin-bottom: 2mm; }
+.small { font-size: 7.4pt; }
+td code { word-break: break-all; }
+</style>
+
 <!-- 1 쪽: 표지 -->
 <section class="page cover-page">
   <div class="cv-top">
     <div class="kicker">팀 공식 산출물 · 작업 분해 구조 (WBS)</div>
-    <h1 class="cv-title">FOOTHOLD 작업 분해 구조<br>최종 정리 (WBS)</h1>
-    <p class="cv-sub">8월 착수부터 12월 최종 발표까지, 세 저장소의 이슈 · 풀 리퀘스트 · 인계 기록으로 모은 작업 범위 · 담당 · 기간 · 상태</p>
+    <h1 class="cv-title">FOOTHOLD 작업 분해 구조<br>최종판 (WBS)</h1>
+    <p class="cv-sub">시뮬레이션에서 학습한 사족보행 정책이 실기 Go2 X 와 관제 앱으로 이어지기까지, 8월 착수부터 12월 최종 발표까지 팀이 한 일을 작업 영역 · 관문 · 구현 단계 · 세부 작업의 네 층으로 정리했습니다.</p>
   </div>
   <table class="cv-meta">
     <tr><td class="k">프로젝트명</td><td><b>FOOTHOLD: Sim-to-Field, Terrain-Adaptive Mission Platform for Legged Robots</b><br>시뮬에서 현장까지, 미경험 험지 사족보행 로봇 임무 플랫폼</td></tr>
@@ -158,8 +180,8 @@ th.r, td.r { text-align: right; }
         <div><b>오현민</b> Robot Operations Engineer</div>
         <div><b>이민우</b> Autonomous Navigation Engineer</div>
       </div></td></tr>
-    <tr><td class="k">제출</td><td>최종 산출물 제출 · 2026-12-01</td></tr>
-    <tr><td class="k">판</td><td>v1.0 (2026-12-01) · 이슈 조회 2026-12-01</td></tr>
+    <tr><td class="k">일정</td><td>산출물 제출 2026-12-01 13:00 · 발표 자료 2026-12-08 13:00 · 최종 발표 2026-12-10</td></tr>
+    <tr><td class="k">판</td><td>v2.0 (2026-12-01) · 이슈 · 풀 리퀘스트 조회 2026-12-01</td></tr>
     <tr><td class="k">저장소</td><td><a href="https://github.com/foothold-project">github.com/foothold-project</a> (foothold-lab · foothold-go2 · foothold-app)</td></tr>
   </table>
 </section>
@@ -168,201 +190,538 @@ th.r, td.r { text-align: right; }
 <section class="page">
   <div class="toc-title">목차</div>
   <table class="toc">
-    <tr><td class="n">1</td><td class="t">WBS 구조와 집계 기준</td><td class="d">1.1 네 층 · 1.2 작업 영역 여덟 갈래 · 1.3 무엇을 세었나</td><td class="p">3 쪽</td></tr>
-    <tr><td class="n">2</td><td class="t">관문과 일정</td><td class="d">2.1 관문 여섯 · 2.2 단계별 흐름</td><td class="p">4 쪽</td></tr>
-    <tr><td class="n">3</td><td class="t">저장소별 작업</td><td class="d">3.1 foothold-lab (실험 · 문서 · 운영) · 3.2 foothold-go2 (실기 배포) · 3.3 foothold-app (관제 앱)</td><td class="p">5 쪽</td></tr>
-    <tr><td class="n">4</td><td class="t">팀원별 담당</td><td class="d">4.1 사람별 작업과 근거 · 4.2 배정 수를 읽을 때 주의</td><td class="p">7 쪽</td></tr>
-    <tr><td class="n">5</td><td class="t">남은 작업</td><td class="d">최종 관문까지 열린 작업</td><td class="p">7 쪽</td></tr>
-    <tr><td class="n">부록</td><td class="t">집계 원자료 · 판 이력</td><td class="d">조회 명령 · 수치 한계</td><td class="p">7 쪽</td></tr>
+    <tr><td class="n">1</td><td class="t">이 문서가 답하는 것</td><td class="d">질문과 층의 대응 · 최종 상태</td><td class="p">3 쪽</td></tr>
+    <tr><td class="n">2</td><td class="t">WBS 의 층 구조</td><td class="d">네 층과 각 층의 최종 내용</td><td class="p">3 쪽</td></tr>
+    <tr><td class="n">3</td><td class="t">1층 · 작업 영역</td><td class="d">여덟 갈래와 앱 저장소 · 주담당 · 부담당 · 최종 상태</td><td class="p">3 쪽</td></tr>
+    <tr><td class="n">4</td><td class="t">2층 · 관문 여섯</td><td class="d">관문별 산출물 · 착수 조건 · 결과 · 그림 1 일정</td><td class="p">4 쪽</td></tr>
+    <tr><td class="n">5</td><td class="t">3층 · 구현 단계</td><td class="d">그림 2 트랙과 단계 · 5.1 두 트랙이 만나는 자리 · 5.2 단계 · 5.3 완료 판정과 결과</td><td class="p">5 쪽</td></tr>
+    <tr><td class="n">6</td><td class="t">4층 · 작업 분해</td><td class="d">6.1 Track A · 6.2 Track B · 6.3 공통</td><td class="p">8 쪽</td></tr>
+    <tr><td class="n">7</td><td class="t">지형별 최종 상태</td><td class="d">START 기반 채택 정책 · AME-2 기반 teacher</td><td class="p">10 쪽</td></tr>
+    <tr><td class="n">8</td><td class="t">월별 진행</td><td class="d">기간별 Track A · Track B · 공통</td><td class="p">10 쪽</td></tr>
+    <tr><td class="n">9</td><td class="t">사람별 기여</td><td class="d">포지션 · 맡은 작업 · 근거</td><td class="p">11 쪽</td></tr>
+    <tr><td class="n">10</td><td class="t">진척과 완료를 어디서 읽나</td><td class="d">집계 범위 · 원자료 · 읽을 때 주의</td><td class="p">11 쪽</td></tr>
+    <tr><td class="n">11</td><td class="t">남은 작업</td><td class="d">최종 발표 12/10 까지</td><td class="p">12 쪽</td></tr>
+    <tr><td class="n">부록</td><td class="t">처음 계획과 최종 · 판 이력</td><td class="d"></td><td class="p">12 쪽</td></tr>
+  </table>
+  <h3>그림</h3>
+  <table class="toc lof">
+    <tr><td class="t">그림 1</td><td class="d">관문과 작업 갈래 일정 (8월 ~ 12월)</td><td class="p">4 쪽</td></tr>
+    <tr><td class="t">그림 2</td><td class="d">트랙과 단계의 흐름 · ONNX 전달 지점</td><td class="p">5 쪽</td></tr>
   </table>
 </section>
 
 <!-- 3 쪽 ~ : 본문 -->
 <section class="page flow">
+
   <div class="sec">
-    <h2><span class="no">1.</span>WBS 구조와 집계 기준</h2>
-    <h3 class="first">1.1 네 층</h3>
-    <p>WBS 는 「누가 · 언제까지 · 무엇을 · 어떤 순서로」 에 답합니다. 위 세 층은 사람이 정하고, 4층 세부 작업은 GitHub 이슈와 풀 리퀘스트에서 모읍니다 (2026-09-03 WBS 설계 v1.2).</p>
-    <table>
-      <thead><tr><th style="width:12mm">층</th><th style="width:26mm">무엇</th><th>정하는 곳</th><th style="width:60mm">이 문서에서</th></tr></thead>
+    <h2 id="s1"><span class="no">1.</span>이 문서가 답하는 것</h2>
+    <p>WBS 는 「누가 · 언제까지 · 무엇을 · 어떤 순서로」 에 답합니다. 이 문서는 2026-09 의 WBS 설계 (v1.2) 가 세운 네 층의 틀을 그대로 쓰고, 그 칸을 실제로 한 일과 최종 결과로 채웠습니다.</p>
+    <p class="lead">프로젝트는 하나의 흐름입니다. Track A 가 Isaac Lab 에서 보행 정책을 학습하고, 그 정책을 ONNX 로 내보내면 Track B 가 실기 Go2 X 의 Jetson 과 관제 앱에서 받아 씁니다. 팀원과 작업 세션이 나눠 한 일은 모두 이 흐름의 한 단계에 놓입니다 (5 절 그림 2).</p>
+    <table class="ans">
+      <thead><tr><th style="width:44mm">질문</th><th style="width:44mm">어느 층이 답하나</th><th style="width:20mm">이 문서</th><th>최종 상태 (2026-12-01)</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td class="k">작업 영역</td><td>역할 배치 문서 (<code>docs/ROLES.md</code>) 의 여덟 갈래</td><td>3.1 절 표의 행</td></tr>
-        <tr><td>2</td><td class="k">관문</td><td>제출 · 발표 일정 (이슈의 마일스톤)</td><td>2 절</td></tr>
-        <tr><td>3</td><td class="k">구현 단계</td><td>트랙마다 순서 (예: 기준선 → 실패 지형 → 일반화)</td><td>2.2 절 (단계 라벨은 이슈에 붙이지 않아 손으로 묶음)</td></tr>
-        <tr><td>4</td><td class="k">세부 작업</td><td>이슈 · 풀 리퀘스트 · 인계 댓글</td><td>3 절 표의 「대표 작업」 과 근거 번호</td></tr>
+        <tr><td>누가 어디를 맡았나</td><td class="k">1층 · 작업 영역</td><td>3 절</td><td>네 명 · 두 축 배치 확정 (역할 정의서 v2.0, 11/20)</td></tr>
+        <tr><td>언제까지였나</td><td class="k">2층 · 관문 여섯</td><td>4 절</td><td>다섯 관문 통과 · 최종 관문 (12/01 ~ 12/10) 진행 중</td></tr>
+        <tr><td>무엇을 어떤 순서로 했나</td><td class="k">3층 · 구현 단계</td><td>5 절</td><td>Track A 다섯 단계 완료 · Track B 실기 단계 진행 중</td></tr>
+        <tr><td>실제로 무엇을 했나</td><td class="k">4층 · 세부 작업</td><td>6 절</td><td>작업 항목 47 건 · 근거는 이슈 · 풀 리퀘스트 번호</td></tr>
+        <tr><td>나는 무엇을 얼마나 맡았나</td><td class="k">4층을 사람 축으로</td><td>9 절</td><td>포지션별 작업과 근거 수</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec">
+    <h2 id="s2"><span class="no">2.</span>WBS 의 층 구조</h2>
+    <table>
+      <thead><tr><th style="width:12mm">층</th><th style="width:24mm">무엇</th><th>최종 내용</th><th style="width:52mm">근거 자리</th></tr></thead>
+      <tbody>
+        <tr><td class="c">1</td><td class="k">작업 영역</td><td>여덟 갈래 (A 정책학습 · 지형씬제작 · 평가 · 트윈렌더 · B 항법 · 인지 · C 기록 · 운영) 와 앱 저장소 갈래</td><td>역할 정의서 v2.0 (<code>docs/ROLES.md</code>) · 이슈 라벨</td></tr>
+        <tr><td class="c">2</td><td class="k">관문</td><td>여섯 · 기획발표 9/04 · A-정책 9/12 · MVP 9/30 · SIM 11/07 · NAV 11/30 · FINAL 12/01 ~ 12/10</td><td>이슈 마일스톤 · 2026-11-20 공유된 최종 일정</td></tr>
+        <tr><td class="c">3</td><td class="k">구현 단계</td><td>Track A 다섯 단계 · 병렬 갈래 넷 (AME-2 teacher · AME-2 student · HiPAN · 디지털 트윈) · Track B 다섯 단계</td><td>이 문서 5 절 · 실험 계보 문서 0 ~ 8 (<code>docs/research/</code>)</td></tr>
+        <tr><td class="c">4</td><td class="k">세부 작업</td><td>이슈 391 건 · 풀 리퀘스트 1,199 건 (병합 1,059) · 실험 인계 기록</td><td>이 문서 6 절 · 세 저장소 이슈와 풀 리퀘스트</td></tr>
+      </tbody>
+    </table>
+    <p>1층은 「누가 책임지나」 라는 책임 구분이고, 3층은 「무엇 다음에 무엇인가」 라는 시간 축입니다. 한 작업 영역이 여러 단계에 걸치고, 한 단계에 여러 영역이 함께 들어갑니다. 예를 들어 Track A 4 단계 (지형 학습과 채택) 에는 A/정책학습 · A/지형씬제작 · A/평가 세 갈래가 함께 들어갑니다.</p>
+  </div>
+
+  <div class="sec">
+    <h2 id="s3"><span class="no">3.</span>1층 · 작업 영역</h2>
+    <p>배치는 역할 정의서 v2.0 의 두 축을 따릅니다. RL 축 (시뮬에서 지형에 적응하는 보행 정책 학습) 은 오흥재 · 임석헌, 운용 · 항법 축 (학습한 로봇을 관제하고 스스로 경로를 찾아 이동하게 함) 은 오현민 · 이민우가 맡았고, 프로젝트 총괄은 팀장 오흥재입니다. 주담당은 그 영역의 결과와 인계를 책임지고, 부담당은 검토와 대체를 맡습니다.</p>
+    <table>
+      <thead><tr><th style="width:24mm">갈래</th><th>최종적으로 무엇을 했나</th><th style="width:30mm">주담당</th><th style="width:30mm">부담당</th><th style="width:24mm">최종 상태</th></tr></thead>
+      <tbody>
+        <tr><td class="k">A/정책학습</td><td>START 기반 보행 정책 (EX-40 → 42, 채택 정책 누적 20,900 회) · AME-2 기반 teacher · student · HiPAN 상위 경로 정책</td><td>오흥재 (START · HiPAN)<br>임석헌 (AME-2)</td><td>오현민 (앱 시뮬 적용)</td><td><span class="st d">채택 완료</span> · student Orin 진행</td></tr>
+        <tr><td class="k">A/지형씬제작</td><td>행동 묶음별 학습 지형 (틈 · 넓은 문 · 빔 · 평균대 · 상자 · 이어진 지형) · 평가 전용 메시</td><td>오흥재</td><td>임석헌 (AME-2 12 지형)</td><td><span class="st d">완료</span></td></tr>
+        <tr><td class="k">A/평가</td><td>평가 하네스 · 지표 셋 · 판정 줄 · 단계 경계 판정 · 실기 조건 평가 (지연 · 지도 끊김)</td><td>오흥재</td><td>오현민 (하네스 확장)<br>임석헌 (AME-2 평가)</td><td><span class="st d">완료</span></td></tr>
+        <tr><td class="k">A/트윈렌더</td><td>3DGS 실공간 복원 · Isaac 에서 Go2 보행 검증 · 렌더 자산</td><td>오흥재</td><td>이민우</td><td><span class="st d">PoC 완료</span></td></tr>
+        <tr><td class="k">B/항법</td><td>라이다 위치 추정 (Point-LIO) · SLAM · Nav2 · A* 경로 계획 · 시뮬 주행 검증 · 실기 L2 라이다 SLAM 시험</td><td>이민우</td><td>오흥재 (시스템 구조)<br>오현민 (앱 지도)</td><td><span class="st p">실기 시험 진행</span></td></tr>
+        <tr><td class="k">B/인지</td><td>실기 Go2 X 연결 · Jetson 센서 · 통신 환경 · 깊이 카메라 위치와 지도 정합 · 라이다 · 카메라 전송</td><td>오흥재</td><td>오현민 (Jetson 에이전트)</td><td><span class="st p">실기 반영 확인</span></td></tr>
+        <tr><td class="k">app/* (앱)</td><td>웹 · 모바일 관제 · 앱 내 MuJoCo 시뮬 · Jetson 에이전트 · 조종권 · 안전 정지 · 설치형 앱 (foothold-app)</td><td>오현민 (작업)<br>오흥재 (총괄)</td><td>이민우 (음성 명령)</td><td><span class="st p">시연 기능 진행</span></td></tr>
+        <tr><td class="k">C/기록</td><td>협업 규칙 · 결정 기록 · 실험 계보 문서 · 기획 · 중간 · 최종 제출물 · 발표 자료</td><td>오흥재</td><td>전원 (자기 산출물)</td><td><span class="st p">최종 제출 중</span></td></tr>
+        <tr><td class="k">C/운영</td><td>이슈 자동화 · 프로젝트 웹 · 빌드와 배포 · 인프라 (NAS · 원격 GPU) · 일정 관리</td><td>오흥재</td><td>오현민 (서버 자동 배포)</td><td><span class="st d">운영 중</span></td></tr>
+      </tbody>
+    </table>
+    <p class="note">여덟 갈래 이름은 GitHub 이슈 라벨과 같습니다. 앱 저장소의 이슈는 <code>app/sim · app/agent · app/server · app/contracts · app/web</code> 라벨을 쓰므로 한 줄로 따로 두었습니다.</p>
+  </div>
+
+  <div class="sec">
+    <h2 id="s4" style="break-before:page"><span class="no">4.</span>2층 · 관문 여섯</h2>
+    <p>관문 통과는 날짜가 아니라 다음 단계 착수 조건을 채웠는지로 판정했습니다. 관문 문서 경로는 모두 <code>deliverables/</code> 아래입니다.</p>
+    <table>
+      <thead><tr><th style="width:22mm">관문</th><th style="width:15mm">일자</th><th>핵심 산출물 (실제)</th><th style="width:38mm">다음 단계 착수 조건</th><th style="width:34mm">관문 문서</th><th style="width:20mm">결과</th></tr></thead>
+      <tbody>
+        <tr><td class="k">기획발표</td><td>09/04</td><td>기획서 · 발표 자료 · WBS 설계 · 역할 정의서</td><td>평가 용어와 담당 확정</td><td><code>plan/proposal.pdf</code> · <code>plan/wbs-official.pdf</code></td><td><span class="st d">통과</span></td></tr>
+        <tr><td class="k">A-정책</td><td>09/12</td><td>평가 하네스 확장 · 지표 셋과 판정 기준 · 실패 지형 5 종 진단</td><td>같은 조건 비교가 가능해짐</td><td><code>midterm/policy-metrics.md</code></td><td><span class="st d">통과</span></td></tr>
+        <tr><td class="k">MVP · 중간발표</td><td>09/30</td><td>MVP 후보 판정과 독립 감사 · 중간 보고 · 3DGS 복원 PoC · 출발점 결정 (처음부터 학습, 9/28)</td><td>재현 가능한 학습 출발점</td><td><code>midterm/mvp-submission.pdf</code> · <code>midterm/generalization-report.md</code></td><td><span class="st d">통과</span></td></tr>
+        <tr><td class="k">SIM · 시뮬 · 트윈 · 앱</td><td>11/07</td><td>EX-41 m12000 채택 (기본 명령 보행 · 연속 지형 L5) · 앱 시뮬용 정책 ONNX 전달 · 관제 앱 첫 판</td><td>기본 보행 유지 판정 통과 · 지형 학습 착수</td><td><code>docs/research/</code> 계보 3</td><td><span class="st d">통과</span></td></tr>
+        <tr><td class="k">NAV · 실기 항법</td><td>11/30</td><td>채택 정책 Gamp3s2 m250 (11/29) · 실기 Go2 X 입구 · Jetson 전달 · 실기 조건 평가 · 시뮬 라이다 항법</td><td>실기에서 같은 셈으로 다섯 축 비교 가능</td><td><code>final/FOOTHOLD_RL_Experiment_Report.pdf</code> 4.3 · 5 절</td><td><span class="st p">실기 반영 확인 중</span></td></tr>
+        <tr><td class="k">FINAL · 최종</td><td>12/01 · 12/08 · 12/10</td><td>데이터 산출물 · 실험 보고서 · WBS · 역할 정의서 (12/01) · 발표 자료 (12/08) · 최종 발표 (12/10)</td><td>공개 배포용 최종 자료</td><td><code>final/</code> · <code>FOOTHOLD_UnitreeGo2_RL_Data_Deliverable/</code></td><td><span class="st p">진행 중</span></td></tr>
+      </tbody>
+    </table>
+    <figure>
+<svg viewBox="0 0 980 401" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, Noto Sans CJK KR, sans-serif" role="img" aria-label="8월부터 12월까지 관문과 작업 갈래 일정">
+<rect x="0" y="0" width="980" height="401" fill="#fff"/>
+<line x1="200.0" y1="52" x2="200.0" y2="355" stroke="#c9d0d6" stroke-width="1"/>
+<text x="204.0" y="371.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">8월</text>
+<line x1="375.1" y1="52" x2="375.1" y2="355" stroke="#c9d0d6" stroke-width="1"/>
+<text x="379.1" y="371.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">9월</text>
+<line x1="544.5" y1="52" x2="544.5" y2="355" stroke="#c9d0d6" stroke-width="1"/>
+<text x="548.5" y="371.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">10월</text>
+<line x1="719.5" y1="52" x2="719.5" y2="355" stroke="#c9d0d6" stroke-width="1"/>
+<text x="723.5" y="371.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">11월</text>
+<line x1="888.9" y1="52" x2="888.9" y2="355" stroke="#c9d0d6" stroke-width="1"/>
+<text x="892.9" y="371.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">12월</text>
+<rect x="888.9" y="52" width="50.8" height="303" fill="#eef2f4"/>
+<line x1="392.0" y1="44" x2="392.0" y2="355" stroke="#1f5a6e" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="392.0" y="16.0" font-size="12" text-anchor="middle" fill="#1f5a6e" font-weight="650">기획발표 9/04</text>
+<line x1="437.2" y1="44" x2="437.2" y2="355" stroke="#1f5a6e" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="437.2" y="33.0" font-size="12" text-anchor="middle" fill="#1f5a6e" font-weight="650">A-정책 9/12</text>
+<line x1="538.8" y1="44" x2="538.8" y2="355" stroke="#1f5a6e" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="538.8" y="16.0" font-size="12" text-anchor="middle" fill="#1f5a6e" font-weight="650">MVP 9/30</text>
+<line x1="753.4" y1="44" x2="753.4" y2="355" stroke="#1f5a6e" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="753.4" y="33.0" font-size="12" text-anchor="middle" fill="#1f5a6e" font-weight="650">SIM 11/07</text>
+<line x1="883.3" y1="44" x2="883.3" y2="355" stroke="#1f5a6e" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="883.3" y="33.0" font-size="12" text-anchor="middle" fill="#1f5a6e" font-weight="650">NAV 11/30</text>
+<line x1="888.9" y1="44" x2="888.9" y2="355" stroke="#1f5a6e" stroke-width="1.2" stroke-dasharray="4 3"/>
+<line x1="928.5" y1="44" x2="928.5" y2="355" stroke="#1f5a6e" stroke-width="1.2" stroke-dasharray="4 3"/>
+<line x1="939.8" y1="44" x2="939.8" y2="355" stroke="#1f5a6e" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="941.8" y="16.0" font-size="12" text-anchor="end" fill="#1f5a6e" font-weight="650">FINAL 12/01 · 12/08 · 12/10</text>
+<text x="6.0" y="76.0" font-size="12.5" text-anchor="start" fill="#1c2329" font-weight="600">기준선과 평가 체계</text>
+<rect x="262.1" y="64.0" width="180.7" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<text x="447.8" y="75.5" font-size="11.5" text-anchor="start" fill="#56616b" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">하네스 · 지표 셋 · 실패 지형 진단</text>
+<text x="6.0" y="103.0" font-size="12.5" text-anchor="start" fill="#1c2329" font-weight="600">출발점 전환</text>
+<rect x="437.2" y="91.0" width="96.0" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<rect x="544.5" y="91.0" width="169.4" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<text x="432.2" y="102.5" font-size="11.5" text-anchor="end" fill="#56616b" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">이어 학습 → 처음부터 학습</text>
+<text x="6.0" y="130.0" font-size="12.5" text-anchor="start" fill="#1c2329" font-weight="600">START 기반 사슬</text>
+<rect x="713.9" y="118.0" width="16.9" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<rect x="725.2" y="118.0" width="33.9" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<rect x="753.4" y="118.0" width="62.1" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<rect x="809.9" y="118.0" width="45.2" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<rect x="860.7" y="118.0" width="22.6" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<rect x="883.3" y="118.0" width="5.6" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<text x="708.9" y="129.5" font-size="11.5" text-anchor="end" fill="#56616b" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">EX-40 → 41 → 42 → 채택 m250</text>
+<text x="6.0" y="157.0" font-size="12.5" text-anchor="start" fill="#1c2329" font-weight="600">AME-2 기반 (임석헌)</text>
+<rect x="578.4" y="145.0" width="310.6" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<rect x="888.9" y="145.0" width="56.5" height="15" rx="2" fill="#fbefeb" stroke="#a3412c" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="573.4" y="156.5" font-size="11.5" text-anchor="end" fill="#56616b" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">teacher → student ONNX</text>
+<text x="6.0" y="184.0" font-size="12.5" text-anchor="start" fill="#1c2329" font-weight="600">HiPAN 상위 경로</text>
+<rect x="877.6" y="172.0" width="5.6" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<text x="872.6" y="183.5" font-size="11.5" text-anchor="end" fill="#56616b" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">m2200 재측정 11/29</text>
+<text x="6.0" y="211.0" font-size="12.5" text-anchor="start" fill="#1c2329" font-weight="600">디지털 트윈 PoC</text>
+<rect x="459.8" y="199.0" width="158.1" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<text x="454.8" y="210.5" font-size="11.5" text-anchor="end" fill="#56616b" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">3DGS 복원 · Isaac 보행</text>
+<line x1="0" y1="220.0" x2="968" y2="220.0" stroke="#56616b" stroke-width="0.8"/>
+<text x="6.0" y="238.0" font-size="12.5" text-anchor="start" fill="#1c2329" font-weight="600">ROS 2 · 인지 기반</text>
+<rect x="341.2" y="226.0" width="197.6" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<text x="543.8" y="237.5" font-size="11.5" text-anchor="start" fill="#56616b" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">ROS 2 자료 · CV 계획</text>
+<text x="6.0" y="265.0" font-size="12.5" text-anchor="start" fill="#1c2329" font-weight="600">라이다 항법 (이민우)</text>
+<rect x="629.2" y="253.0" width="79.1" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<rect x="708.2" y="253.0" width="237.2" height="15" rx="2" fill="#fbefeb" stroke="#a3412c" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="624.2" y="264.5" font-size="11.5" text-anchor="end" fill="#56616b" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">Point-LIO · SLAM · Nav2</text>
+<text x="6.0" y="292.0" font-size="12.5" text-anchor="start" fill="#1c2329" font-weight="600">관제 앱 (오현민)</text>
+<rect x="612.2" y="280.0" width="265.4" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<rect x="877.6" y="280.0" width="67.8" height="15" rx="2" fill="#fbefeb" stroke="#a3412c" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="607.2" y="291.5" font-size="11.5" text-anchor="end" fill="#56616b" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">관제 · 앱 시뮬 · 안전</text>
+<text x="6.0" y="319.0" font-size="12.5" text-anchor="start" fill="#1c2329" font-weight="600">실기 Go2 X</text>
+<rect x="815.5" y="307.0" width="67.8" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<rect x="883.3" y="307.0" width="62.1" height="15" rx="2" fill="#fbefeb" stroke="#a3412c" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="810.5" y="318.5" font-size="11.5" text-anchor="end" fill="#56616b" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">입구 · 저수준 실행기</text>
+<line x1="0" y1="328.0" x2="968" y2="328.0" stroke="#56616b" stroke-width="0.8"/>
+<text x="6.0" y="346.0" font-size="12.5" text-anchor="start" fill="#1c2329" font-weight="600">문서 · 운영</text>
+<rect x="233.9" y="334.0" width="660.7" height="15" rx="2" fill="#1f5a6e" stroke="#fff" stroke-width="0.8"/>
+<rect x="894.6" y="334.0" width="50.8" height="15" rx="2" fill="#fbefeb" stroke="#a3412c" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="241.9" y="345.5" font-size="11.5" text-anchor="start" fill="#fff" font-weight="600">협업 규칙 · 웹 · 산출물</text>
+<rect x="6" y="379" width="22" height="11" rx="2" fill="#1f5a6e"/>
+<text x="34.0" y="389.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">끝난 작업</text>
+<rect x="120" y="379" width="22" height="11" rx="2" fill="#fbefeb" stroke="#a3412c" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="148.0" y="389.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">진행 중 (12/10 최종 발표까지)</text>
+<line x1="350" y1="384" x2="372" y2="384" stroke="#1f5a6e" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="378.0" y="389.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">관문</text>
+<rect x="430" y="379" width="22" height="11" fill="#eef2f4"/>
+<text x="458.0" y="389.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">최종 관문 구간</text>
+<text x="968.0" y="389.0" font-size="12" text-anchor="end" fill="#56616b" font-weight="400">위부터 Track A 여섯 · Track B 넷 · 공통 하나</text>
+</svg>
+      <figcaption>그림 1. 관문과 작업 갈래 일정 (2026-08 ~ 2026-12). <span class="note">막대는 각 갈래의 첫 기록부터 마지막 기록까지입니다 (이슈 · 풀 리퀘스트 · 계보 문서 날짜). HiPAN 은 채택 하위 보행과 짝지은 재측정 시점만 표시했습니다. START 기반 사슬의 마디는 EX-40 · EX-41 · EX-42 기본 보행 · 지형 학습 · 보완 · 실기 조건 평가 순서입니다.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="sec">
+    <h2 id="s5" style="break-before:page"><span class="no">5.</span>3층 · 구현 단계</h2>
+    <p>두 트랙은 따로 출발해 ONNX 전달에서 만납니다. Track A 는 평가 체계를 먼저 세우고 (1 단계), 출발점을 처음부터 학습으로 바꾼 뒤 (2 단계), 기본 보행 (3 단계) 과 지형 학습 (4 단계) 을 한 줄기 사슬로 쌓았습니다. 채택 정책은 실기 조건 (지연 · 지도 끊김) 에서 다시 재고 (5 단계) ONNX 로 실기 Go2 X 의 Jetson 에 넘겼습니다. Track B 는 ROS 2 와 인지 기반에서 시작해 라이다 항법과 관제 앱을 세우고, 넘겨받은 정책을 실기 저수준 실행기와 앱에서 돌립니다.</p>
+    <figure>
+<svg viewBox="0 0 980 500" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, Noto Sans CJK KR, sans-serif" role="img" aria-label="Track A 시뮬 강화학습과 Track B 실기 앱의 단계 흐름과 ONNX 전달 지점">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f5a6e"/></marker></defs>
+<rect x="0" y="0" width="980" height="500" fill="#fff"/>
+<text x="211.0" y="14.0" font-size="11.5" text-anchor="middle" fill="#56616b" font-weight="400">8월 ~ 9월 중순</text>
+<text x="381.0" y="14.0" font-size="11.5" text-anchor="middle" fill="#56616b" font-weight="400">9월 말 ~ 10월</text>
+<text x="551.0" y="14.0" font-size="11.5" text-anchor="middle" fill="#56616b" font-weight="400">10월 말 ~ 11월 중순</text>
+<text x="721.0" y="14.0" font-size="11.5" text-anchor="middle" fill="#56616b" font-weight="400">11월 중순 ~ 11월 말</text>
+<text x="891.0" y="14.0" font-size="11.5" text-anchor="middle" fill="#56616b" font-weight="400">11월 말 ~ 12월</text>
+<rect x="2" y="22" width="122" height="196" rx="3" fill="#eef2f4"/>
+<text x="12.0" y="118.0" font-size="13.5" text-anchor="start" fill="#1f5a6e" font-weight="750">Track A</text>
+<text x="12.0" y="134.0" font-size="11.5" text-anchor="start" fill="#56616b" font-weight="400">시뮬 강화학습</text>
+<rect x="2" y="262" width="122" height="54" rx="3" fill="#eef2f4"/>
+<text x="12.0" y="287.0" font-size="13.5" text-anchor="start" fill="#1f5a6e" font-weight="750">연결</text>
+<text x="12.0" y="303.0" font-size="11.5" text-anchor="start" fill="#56616b" font-weight="400">ONNX 전달</text>
+<rect x="2" y="326" width="122" height="108" rx="3" fill="#eef2f4"/>
+<text x="12.0" y="378.0" font-size="13.5" text-anchor="start" fill="#1f5a6e" font-weight="750">Track B</text>
+<text x="12.0" y="394.0" font-size="11.5" text-anchor="start" fill="#56616b" font-weight="400">실기 · 항법 · 앱</text>
+<rect x="132.0" y="24.0" width="158.0" height="62.0" rx="4" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="140.0" y="41.0" font-size="13" text-anchor="start" fill="#1f5a6e" font-weight="700">디지털 트윈 PoC</text>
+<text x="140.0" y="57.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">3DGS 실공간 복원</text>
+<text x="140.0" y="71.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">Isaac Go2 보행 검증</text>
+<rect x="302.0" y="24.0" width="328.0" height="62.0" rx="4" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="310.0" y="41.0" font-size="13" text-anchor="start" fill="#1f5a6e" font-weight="700">AME-2 기반 teacher (임석헌)</text>
+<text x="310.0" y="57.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">목표 지점 명령 · 이족 구조를 사족 Go2 로 이식</text>
+<text x="310.0" y="71.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">누적 27,001 회 · 12 지형 목표 도달 89.39 %</text>
+<rect x="642.0" y="24.0" width="158.0" height="62.0" rx="4" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="650.0" y="41.0" font-size="13" text-anchor="start" fill="#1f5a6e" font-weight="700">AME-2 student</text>
+<text x="650.0" y="57.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">student + Mapper ONNX</text>
+<text x="650.0" y="71.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">x86 출력 일치 통과</text>
+<rect x="812.0" y="24.0" width="158.0" height="62.0" rx="4" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="820.0" y="41.0" font-size="13" text-anchor="start" fill="#1f5a6e" font-weight="700">HiPAN 상위 경로</text>
+<text x="820.0" y="57.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">m2200 + 채택 하위 보행</text>
+<text x="820.0" y="71.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">1,200 과제 중 611 성공</text>
+<rect x="132.0" y="98.0" width="158.0" height="116.0" rx="4" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="140.0" y="115.0" font-size="13" text-anchor="start" fill="#1f5a6e" font-weight="700">1 · 기준선과 평가</text>
+<text x="140.0" y="131.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">평가 하네스 · 지표 셋</text>
+<text x="140.0" y="145.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">실패 지형 5 종 진단</text>
+<text x="140.0" y="160.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">8/12 ~ 9/12</text>
+<rect x="302.0" y="98.0" width="158.0" height="116.0" rx="4" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="310.0" y="115.0" font-size="13" text-anchor="start" fill="#1f5a6e" font-weight="700">2 · 출발점 전환</text>
+<text x="310.0" y="131.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">이어 학습 → 처음부터</text>
+<text x="310.0" y="145.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">논문 충실 구현 (10/18)</text>
+<text x="310.0" y="160.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">9/12 ~ 10/30</text>
+<rect x="472.0" y="98.0" width="158.0" height="116.0" rx="4" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="480.0" y="115.0" font-size="13" text-anchor="start" fill="#1f5a6e" font-weight="700">3 · 기본 보행</text>
+<text x="480.0" y="131.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">EX-40 → EX-41 → EX-42</text>
+<text x="480.0" y="145.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">기본 보행 기준 정책</text>
+<text x="480.0" y="160.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">m15500 · 15,500 회</text>
+<text x="480.0" y="174.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">10/31 ~ 11/17</text>
+<rect x="642.0" y="98.0" width="158.0" height="116.0" rx="4" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="650.0" y="115.0" font-size="13" text-anchor="start" fill="#1f5a6e" font-weight="700">4 · 지형 학습과 채택</text>
+<text x="650.0" y="131.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">행동 묶음별 지형 · 보완</text>
+<text x="650.0" y="145.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">채택 정책 Gamp3s2 m250</text>
+<text x="650.0" y="160.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">누적 20,900 회</text>
+<text x="650.0" y="174.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">11/17 ~ 11/29</text>
+<rect x="812.0" y="98.0" width="158.0" height="116.0" rx="4" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="820.0" y="115.0" font-size="13" text-anchor="start" fill="#1f5a6e" font-weight="700">5 · 실기 조건 평가</text>
+<text x="820.0" y="131.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">행동 지연 0 ~ 20 ms</text>
+<text x="820.0" y="145.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">지도 켬 · 끔 전환</text>
+<text x="820.0" y="160.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">11/30</text>
+<line x1="290.0" y1="156.0" x2="301.0" y2="156.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="460.0" y1="156.0" x2="471.0" y2="156.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="630.0" y1="156.0" x2="641.0" y2="156.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="800.0" y1="156.0" x2="811.0" y2="156.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="472.0" y="264" width="498.0" height="50" rx="4" fill="#fff" stroke="#1f5a6e" stroke-width="1.6"/>
+<text x="482.0" y="284.0" font-size="12" text-anchor="start" fill="#1c2329" font-weight="600">m15500 · AME-2 teacher ONNX → 앱 시뮬 (11/03 ~)</text>
+<text x="482.0" y="302.0" font-size="12" text-anchor="start" fill="#1c2329" font-weight="600">채택 정책 m250 ONNX (지도 켬 · 끔) → 실기 Go2 X Jetson (11/29 ~)</text>
+<text x="456.0" y="294.0" font-size="12" text-anchor="end" fill="#1f5a6e" font-weight="700">두 트랙이 만나는 자리</text>
+<line x1="551.0" y1="214.0" x2="551.0" y2="263.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="721.0" y1="214.0" x2="721.0" y2="263.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M800.0,55.0 H806.0 V263.0" fill="none" stroke="#a3412c" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+<rect x="132.0" y="328.0" width="158.0" height="104.0" rx="4" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="140.0" y="345.0" font-size="13" text-anchor="start" fill="#1f5a6e" font-weight="700">1 · ROS 2 · 인지 기반</text>
+<text x="140.0" y="361.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">ROS 2 자료 세 편</text>
+<text x="140.0" y="375.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">CV 계획 · 검출 모델</text>
+<text x="140.0" y="390.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">8/26 ~ 9/29</text>
+<rect x="302.0" y="328.0" width="158.0" height="104.0" rx="4" fill="#fbefeb" stroke="#a3412c" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="310.0" y="345.0" font-size="13" text-anchor="start" fill="#a3412c" font-weight="700">2 · 라이다 항법</text>
+<text x="310.0" y="361.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">Point-LIO · SLAM · Nav2</text>
+<text x="310.0" y="375.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">시뮬 주행 → 실기 L2 SLAM</text>
+<text x="310.0" y="390.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">이민우 · 10/16 ~</text>
+<rect x="472.0" y="328.0" width="158.0" height="104.0" rx="4" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="480.0" y="345.0" font-size="13" text-anchor="start" fill="#1f5a6e" font-weight="700">3 · 관제 앱 · 앱 시뮬</text>
+<text x="480.0" y="361.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">웹 · 모바일 관제</text>
+<text x="480.0" y="375.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">MuJoCo 앱 시뮬 · 정책 넷</text>
+<text x="480.0" y="390.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">오현민 · 10/13 ~</text>
+<rect x="642.0" y="328.0" width="158.0" height="104.0" rx="4" fill="#fbefeb" stroke="#a3412c" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="650.0" y="345.0" font-size="13" text-anchor="start" fill="#a3412c" font-weight="700">4 · 실기 Go2 X 연결</text>
+<text x="650.0" y="361.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">입구 · 저수준 실행기</text>
+<text x="650.0" y="375.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">조종권 · 안전 정지</text>
+<text x="650.0" y="390.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">11/18 ~</text>
+<rect x="812.0" y="328.0" width="158.0" height="104.0" rx="4" fill="#fbefeb" stroke="#a3412c" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="820.0" y="345.0" font-size="13" text-anchor="start" fill="#a3412c" font-weight="700">5 · 실기 시연 · 배포</text>
+<text x="820.0" y="361.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">실기 다섯 축 실측</text>
+<text x="820.0" y="375.5" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">설치형 앱</text>
+<text x="820.0" y="390.0" font-size="11.5" text-anchor="start" fill="#1c2329" font-weight="400">12/01 ~ 12/10</text>
+<line x1="290.0" y1="380.0" x2="301.0" y2="380.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="460.0" y1="380.0" x2="471.0" y2="380.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="630.0" y1="380.0" x2="641.0" y2="380.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="800.0" y1="380.0" x2="811.0" y2="380.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="551.0" y1="314.0" x2="551.0" y2="327.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="721.0" y1="314.0" x2="721.0" y2="327.0" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="132" y="459" width="24" height="13" rx="3" fill="#e3eef1" stroke="#1f5a6e" stroke-width="1.3"/>
+<text x="162.0" y="470.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">끝난 단계</text>
+<rect x="250" y="459" width="24" height="13" rx="3" fill="#fbefeb" stroke="#a3412c" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="280.0" y="470.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">진행 중 (12/10 까지)</text>
+<line x1="420" y1="465" x2="446" y2="465" stroke="#1f5a6e" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="452.0" y="470.0" font-size="12" text-anchor="start" fill="#56616b" font-weight="400">다음 단계의 입력</text>
+<text x="968.0" y="470.0" font-size="12" text-anchor="end" fill="#56616b" font-weight="400">가로는 대략의 시기 순서 · 칸 안 날짜가 실제 기간</text>
+</svg>
+      <figcaption>그림 2. 트랙과 단계의 흐름. <span class="note">위 줄은 START 기반 주 정책과 나란히 진행한 병렬 갈래 (디지털 트윈 · AME-2 · HiPAN) 입니다. AME-2 student 에서 내려오는 점선은 Orin 실행이 아직 남은 전달입니다.</span></figcaption>
+    </figure>
+
+    <h3>5.1 두 트랙이 만나는 자리</h3>
+    <p>각 단계의 결과는 다음 단계의 입력이 되는 전달물로 넘어갔습니다. 아래 전달물이 시뮬 학습과 실기 · 앱을 한 프로젝트로 잇습니다.</p>
+    <table>
+      <thead><tr><th style="width:44mm">전달물</th><th style="width:30mm">보낸 단계 → 받은 단계</th><th>확인한 것</th><th style="width:26mm">상태</th></tr></thead>
+      <tbody>
+        <tr><td class="k">기본 보행 ONNX m15500 (지도 켬 · 끔)</td><td>A3 → B3 앱 시뮬</td><td>원본과 행동 차 1.1e-5 이하 · 실기 비교 기준</td><td><span class="st d">전달 완료</span></td></tr>
+        <tr><td class="k">AME-2 teacher ONNX</td><td>AME-2 → B3 앱 시뮬</td><td>원본과 행동 차 2.9e-6</td><td><span class="st d">전달 완료</span></td></tr>
+        <tr><td class="k">채택 정책 ONNX m250 (지도 켬 · 끔)</td><td>A4 → B4 실기 Jetson</td><td>실기 Jetson 폴더에 두 묶음 전달</td><td><span class="st p">실기 반영 확인 중</span></td></tr>
+        <tr><td class="k">깊이 끊김 대응 규칙</td><td>A5 → B4</td><td>깊이가 끊기면 서지 않고 지도 끔 정책으로 명령을 따라 걷는다</td><td><span class="st p">실기 반영 확인 전</span></td></tr>
+        <tr><td class="k">AME-2 student + Mapper ONNX</td><td>AME-2 → B4 실기 후보</td><td>x86 출력 일치 통과</td><td><span class="st p">Orin 미측</span></td></tr>
+        <tr><td class="k">데이터 산출물 두 묶음</td><td>A3 · AME-2 → FINAL</td><td>START m15500 · AME-2 model_27000 과 명세서</td><td><span class="st d">12/01 제출</span></td></tr>
       </tbody>
     </table>
 
-    <h3>1.2 작업 영역 여덟 갈래</h3>
-    <table>
-      <thead><tr><th style="width:26mm">영역</th><th>무엇을 하나</th></tr></thead>
+    <h3 style="break-before:page;margin-top:0">5.2 단계</h3>
+    <table class="steps-t">
+      <thead><tr><th style="width:17mm">트랙</th><th style="width:30mm">단계</th><th>무엇을 했나</th><th style="width:24mm">기간</th><th style="width:16mm">관문</th><th style="width:22mm">담당</th></tr></thead>
       <tbody>
-        <tr><td class="k">A/정책학습</td><td>보행 정책 학습 · 보상 · 관측 · 파인튜닝</td></tr>
-        <tr><td class="k">A/지형씬제작</td><td>학습 · 평가 지형과 씬 에셋</td></tr>
-        <tr><td class="k">A/평가</td><td>일반화 벤치마크 · 지표 · 판정 기준</td></tr>
-        <tr><td class="k">A/트윈렌더</td><td>실공간 복원 · 3DGS · 렌더</td></tr>
-        <tr><td class="k">B/항법</td><td>ROS 2 · SLAM · Nav2 · 시스템 구조</td></tr>
-        <tr><td class="k">B/인지</td><td>라이다 · 카메라 · 실기 Go2 X 연결</td></tr>
-        <tr><td class="k">C/기록</td><td>문서 · 제출물 · 발표</td></tr>
-        <tr><td class="k">C/운영</td><td>이슈 자동화 · 웹 · 배포 · 인프라</td></tr>
+        <tr><td rowspan="5" class="k">Track A<br>START 기반</td><td>1 · 기준선과 평가 체계</td><td>평가 하네스 확장 · 지표 셋 (생존 · 전진 · 속도 추종 · 직진성) · 실패 지형 5 종을 지형별로 나눠 진단</td><td>08/12 ~ 09/12</td><td>A-정책</td><td>전원</td></tr>
+        <tr><td>2 · 출발점 전환</td><td>NVIDIA 공개 정책 위 이어 학습에서 표준편차 폭주 9 건 → 무작위 신경망에서 처음부터 학습 (9/28) · START · AME-2 논문 충실 구현 결정 (10/18)</td><td>09/12 ~ 10/30</td><td>MVP</td><td>오흥재</td></tr>
+        <tr><td>3 · 기본 보행</td><td>EX-40 (m6000) → EX-41 (m12000) → EX-42 0 단계 · E0 · E1 · E1F 로 저속 전진 0.1 m/s 와 깃발 따라가기 · 기본 보행 기준 정책 m15500 (누적 15,500 회)</td><td>10/31 ~ 11/17</td><td>SIM</td><td>오흥재</td></tr>
+        <tr><td>4 · 지형 학습과 채택</td><td>지형을 행동 묶음으로 다시 짬 (틈 · 넓은 문 → E3 → E4 → E5) · E2b 뒤 보완 (서기 · 직진 대칭 · 저속 흔들림) · 채택 정책 Gamp3s2 m250 (누적 20,900 회 · 11/29)</td><td>11/17 ~ 11/29</td><td>NAV</td><td>오흥재</td></tr>
+        <tr><td>5 · 실기 조건 평가</td><td>행동 지연 0 ~ 20 ms · 지도 켬 · 끔 전환 · 같은 셈으로 m15500 과 비교</td><td>11/30</td><td>NAV</td><td>오흥재</td></tr>
+        <tr><td rowspan="4" class="k">병렬 갈래</td><td>AME-2 teacher</td><td>이족보행용 AME-2 를 사족보행 Go2 로 이식 · 목표 지점 명령 · teacher 누적 27,001 회</td><td>10/07 ~ 11/30</td><td>SIM · FINAL</td><td>임석헌</td></tr>
+        <tr><td>AME-2 student</td><td>실기용 student 정책과 지도 추정기 (Mapper) · ONNX 내보내기 · x86 출력 일치 시험 · Orin 실행</td><td>11월 ~</td><td>FINAL</td><td>임석헌</td></tr>
+        <tr><td>HiPAN 상위 경로</td><td>방 · 복도 과제에서 보행 정책에 줄 속도 명령을 고르는 상위 정책 · 채택 하위 위에서 m2000 → m2200</td><td>11월 ~ 11/29</td><td>NAV</td><td>오흥재</td></tr>
+        <tr><td>디지털 트윈 PoC</td><td>3DGS 실공간 복원 · Isaac 에서 Go2 보행 검증 · 렌더 자산</td><td>09/16 ~ 10/13</td><td>MVP</td><td>오흥재</td></tr>
+        <tr><td rowspan="5" class="k">Track B<br>실기 · 항법 · 앱</td><td>1 · ROS 2 · 인지 기반</td><td>ROS 2 학습 자료 세 편 (개발 환경 · Python · TF) · CV 단계별 계획 · 사람 검출 모델 재선정</td><td>08/26 ~ 09/29</td><td>A-정책 · MVP</td><td>오현민</td></tr>
+        <tr><td>2 · 라이다 항법</td><td>라이다 시뮬 · Point-LIO 위치 추정 · SLAM · Nav2 · A* 경로 계획 · 복도 · ㄱ자 맵 · 계단 · 구덩이 시험 · 실기 L2 라이다 SLAM 시험</td><td>10/16 ~</td><td>NAV</td><td>이민우</td></tr>
+        <tr><td>3 · 관제 앱 · 앱 시뮬</td><td>앱 기획 (10/13) · 웹 · 모바일 관제 · 이동 중 2D 지도 · 앱 내 MuJoCo 시뮬과 정책 모드 넷 · 음성 명령 노트북 시험</td><td>10/13 ~ 11/28</td><td>SIM</td><td>오현민 · 이민우</td></tr>
+        <tr><td>4 · 실기 Go2 X 연결</td><td>실기 연속 작업 입구 (#861) · START C++ 저수준 실행기 · Jetson 에이전트 · 조종권 · 서버 정지 안전</td><td>11/18 ~</td><td>NAV</td><td>오흥재 · 오현민</td></tr>
+        <tr><td>5 · 실기 시연 · 배포</td><td>실기 다섯 축 실측 (채택 정책 · m15500 · Classic · Sport) · 설치형 앱 (PC · Android · iOS) · 시연</td><td>12/01 ~ 12/10</td><td>FINAL</td><td>전원</td></tr>
       </tbody>
     </table>
 
-    <h3>1.3 무엇을 세었나</h3>
+    <h3 style="break-before:page;margin-top:0">5.3 완료 판정과 결과</h3>
+    <p>판정 기준은 결과를 보기 전에 실험 원장에 먼저 적었고, 못 넘은 항목은 그대로 미달로 적었습니다. 숫자는 실험 보고서와 계보 문서의 실측을 옮겼습니다.</p>
+    <table class="steps-t">
+      <thead><tr><th style="width:30mm">단계</th><th style="width:52mm">완료 판정</th><th>최종 결과</th><th style="width:18mm">판정</th></tr></thead>
+      <tbody>
+        <tr><td class="k">A1 기준선과 평가</td><td>같은 조건으로 비교할 하네스와 지표</td><td>지표 셋 · 판정 기준 확정 · 실패 지형 5 종 진단</td><td><span class="st d">충족</span></td></tr>
+        <tr><td class="k">A2 출발점 전환</td><td>재현 가능한 출발점 결정</td><td>처음부터 학습으로 전환 (9/28) · 한 프로세스 한 설정 사슬로 (EX-40)</td><td><span class="st d">충족</span></td></tr>
+        <tr><td class="k">A3 기본 보행</td><td>평지 13 명령 · 정답 지도 · 복원 지도 · 지도 끔 셋 모두 생존</td><td>m15500: 13 명령 생존 63 ~ 64/64 · 저속 전진 0.1 m/s 57/64 · 깃발 64/64</td><td><span class="st d">충족</span></td></tr>
+        <tr><td class="k">A4 지형 학습</td><td>행동 묶음별 지형 레벨 L5 · 기본 명령 유지</td><td>평균대 L2 ~ L4 · 상자 L3 ~ L5 · 넓은 빔 L5 · 이어진 지형 일곱 종 L5 · 기본 명령 유지표 통과. 틈 · 징검돌 · 평균대 L5 는 미달</td><td><span class="st p">일부 충족 · 채택</span></td></tr>
+        <tr><td class="k">A4 저속 안정성</td><td>저속 roll rms 0.237 미만 · 발 들림 0.05 ~ 0.07 m</td><td>roll rms 0.312 → 0.249 · 발 들림 0.03 ~ 0.05 m</td><td><span class="st p">미달</span></td></tr>
+        <tr><td class="k">A5 실기 조건</td><td>행동 지연 20 ms 에서 지형 생존 유지</td><td>지형 L5 생존 내림 최대 2/128 · 넓은 빔 L5 PRED 255 → 256/256. 빔 위에서 지도가 끊기면 59/128 넘어짐 → 깊이 끊김 대응 규칙 결정 (11/29)</td><td><span class="st d">충족</span></td></tr>
+        <tr><td class="k">AME-2 teacher</td><td>12 지형 × 10 단계 목표 도달</td><td>89.39 % (42,906 / 48,000 에피소드)</td><td><span class="st d">완료</span></td></tr>
+        <tr><td class="k">AME-2 student</td><td>ONNX 출력 일치 (행동 1e-4 · 지도 1 mm 이내) · Orin 실행</td><td>x86 행동 최대 2.1e-6 · 지도 높이 최대 0.019 mm 통과 · Orin 미측</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td class="k">HiPAN</td><td>같은 1,200 과제 짝에서 성공 증가</td><td>m2000 + 채택 하위 537 → m2200 611 (50.9 %) · +6.2 %p (95 % 구간 +3.7 ~ +8.7)</td><td><span class="st d">충족</span></td></tr>
+        <tr><td class="k">디지털 트윈</td><td>복원 장면에서 Go2 보행</td><td>3DGS 실공간 복원과 Isaac 보행 검증 (#430 #551)</td><td><span class="st d">완료</span></td></tr>
+        <tr><td class="k">B1 ROS 2 · 인지</td><td>실행 환경과 학습 자료</td><td>ROS 2 자료 세 편 · CV 계획</td><td><span class="st d">완료</span></td></tr>
+        <tr><td class="k">B2 라이다 항법</td><td>시뮬에서 Nav2 목표 도착 · 실기 SLAM</td><td>시뮬 (근사 L1 · 10/29): ㄱ자 1/1 · 복도 3/3 · 방 3/6 도착 · 방 위치 추정 오차 런별 최대 0.07 ~ 0.12 m. 실기 L2 SLAM 시험 진행</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td class="k">B3 관제 앱</td><td>시연 판 기능을 실제 앱에 구현</td><td>병합 풀 리퀘스트 565 건 · 정책 모드 넷 (NVIDIA · START · AME-2 · 순정) · 체크리스트 (app #526) 진행</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td class="k">B4 실기 연결</td><td>실기 관측 → 관절 목표 지연 실측</td><td>무송신 시험에서 제어 틱 p99 5.04 ms · 정책 주기 p99 20 ms. 실기 지연은 미측</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td class="k">B5 실기 시연</td><td>실기 다섯 축에서 Classic · Sport 와 같은 셈 비교</td><td>측정 진행 중 (최종 발표 12/10 까지)</td><td><span class="st p">진행 중</span></td></tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <div class="sec">
+    <h2 id="s6" style="break-before:page"><span class="no">6.</span>4층 · 작업 분해</h2>
+    <p>한 줄은 같은 일을 다룬 이슈 · 풀 리퀘스트 여럿을 묶은 작업 항목입니다 (47 건). 번호는 따로 적지 않으면 foothold-lab 이슈, 「app」 은 foothold-app, 「go2」 는 foothold-go2 입니다. 관문은 그 작업의 결과가 처음 쓰인 관문입니다.</p>
+    <h3 class="first">6.1 Track A · 시뮬 강화학습</h3>
+    <table class="wbs split">
+      <thead><tr><th style="width:21mm">작업 영역</th><th>작업 항목 (근거)</th><th style="width:25mm">담당</th><th style="width:15mm">관문</th><th style="width:33mm">산출물</th><th style="width:17mm">상태</th></tr></thead>
+      <tbody>
+        <tr><td class="k" rowspan="8">A/정책학습</td><td>실패 지형 진단과 지형별 조정안 (#59 #65 #67 #68 #69)</td><td>임석헌 · 오현민 · 이민우 · 오흥재</td><td>A-정책</td><td>지형별 분석 · 조정안</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>NVIDIA 저장본 분석 · 틈 · 레일 추가 학습 (#151 #217 #392 #393 #409)</td><td>임석헌</td><td>A-정책 · MVP</td><td>분석 문서 · 학습 결과</td><td><span class="st d">대부분 완료</span></td></tr>
+        <tr><td>발 높이 · 보상 재설계 조사 (#287)</td><td>오흥재</td><td>MVP</td><td>조사 문서</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>명령 능력 복원 · 출발점 전환 · 계보 기록 (#426 #428 #441 #452 #454 #482)</td><td>오흥재</td><td>MVP</td><td>계보 0 · 비교 영상</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>START 기반 보행 사슬 EX-40 → EX-41 → EX-42 (#512 #554 #555)</td><td>오흥재</td><td>SIM · NAV</td><td>m12000 · m15500 · 채택 m250</td><td><span class="st d">채택 완료</span></td></tr>
+        <tr><td>AME-2 사족보행 이식 · teacher · student · Mapper (#569 · lab PR #955 · 제출물 검토 #885 #957)</td><td>임석헌</td><td>SIM · FINAL</td><td>model_27000 · student ONNX</td><td><span class="st p">Orin 진행</span></td></tr>
+        <tr><td>HiPAN 상위 경로 정책 (#555 · 계보 8)</td><td>오흥재</td><td>NAV</td><td>상위 m2200</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>정책 앱 전달 (AME-2 ONNX 묶음 · START 묶음 교체) (#569 #591)</td><td>오흥재 · 임석헌 · 오현민</td><td>SIM</td><td>ONNX 묶음 · 계약서</td><td><span class="st d">전달 완료</span></td></tr>
+        <tr><td class="k" rowspan="2">A/지형씬제작</td><td>파인튜닝 지형 조사 · MuJoCo 와 Isaac 관측 차원 대조 (#101)</td><td>오흥재</td><td>MVP</td><td>대조표</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>행동 묶음 지형 · 평가 전용 메시 (계단참 · 경사 · 깃발 좌표) 와 결정성 (#635 #641 #645 #648 #665 #706 #714)</td><td>오흥재</td><td>NAV</td><td>지형 설정 · 평가 메시</td><td><span class="st d">적용 완료</span></td></tr>
+        <tr><td class="k" rowspan="7">A/평가</td><td>기준선 측정 · 지표 셋 · 판정 기준 (#26 #99 #100 #117 #154 #157)</td><td>오흥재</td><td>A-정책</td><td>판정 기준 문서</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>평가 하네스 확장 · 재현성 · 종료 코드 계약 (#125 #138 #293 #297 ~ #300 #350 #363 #364)</td><td>오현민 · 오흥재</td><td>A-정책</td><td>하네스 · 시험</td><td><span class="st d">대부분 완료</span></td></tr>
+        <tr><td>지형 혼합 학습 비교 · 보폭 · 미세 틈 · 징검다리 접촉 실측 (#290 #291 #292 #332)</td><td>오현민</td><td>MVP</td><td>실측 보고</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>공개 정책 대조 RoboGauge (#28 #367)</td><td>오흥재 · 오현민</td><td>MVP</td><td>대조 기록</td><td><span class="st d">일부 완료</span></td></tr>
+        <tr><td>MVP 후보 판정과 독립 감사 (#462 ~ #469 #471)</td><td>오흥재</td><td>MVP</td><td>감사 기록</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>EX-42 단계별 판정 (경계 · 메시 · 지도 모드) (#673 #725 #729 #734 #765 #766 #926 #928)</td><td>오흥재</td><td>NAV</td><td>판정 기록 · 계보 5 ~ 8</td><td><span class="st d">채택에 반영</span></td></tr>
+        <tr><td>실기 조건 평가 (행동 지연 · 지도 켬 · 끔 전환)</td><td>오흥재</td><td>NAV</td><td>실험 보고서 4.3 절</td><td><span class="st d">완료</span></td></tr>
+        <tr><td class="k" rowspan="3">A/트윈렌더</td><td>에셋 팩 · HDRI 렌더 · 트윈 렌더 결함 수정 (#29 #438)</td><td>오흥재</td><td>MVP</td><td>렌더 자산</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>3DGS 실공간 복원과 Isaac Go2 보행 검증 (#430 #551)</td><td>오흥재</td><td>MVP · SIM</td><td>복원 장면 · 검증 영상</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>디지털 트윈 실제 적용 · 배포 화면 분석 (#514 #545)</td><td>오흥재</td><td>SIM</td><td>분석 문서</td><td><span class="st o">열림</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>6.2 Track B · 실기 · 항법 · 앱</h3>
+    <table class="wbs split">
+      <thead><tr><th style="width:21mm">작업 영역</th><th>작업 항목 (근거)</th><th style="width:25mm">담당</th><th style="width:15mm">관문</th><th style="width:33mm">산출물</th><th style="width:17mm">상태</th></tr></thead>
+      <tbody>
+        <tr><td class="k" rowspan="4">B/항법</td><td>ROS 2 학습 자료 세 편 (개발 환경 · Python · TF) (#52 #53 #54 #64)</td><td>오현민</td><td>A-정책</td><td>학습 자료</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>시뮬 planner 목표 속도 실측 · ㄱ자 센서 Nav 검증 (#432 #434)</td><td>오현민</td><td>MVP</td><td>실측 기록</td><td><span class="st o">열림</span></td></tr>
+        <tr><td>라이다 시뮬 자율 보행 (Point-LIO · SLAM · Nav2 · A*) · 계단 · 구덩이 시험 · 실기 L2 SLAM 시험 (경과 보고 10/29 · 제출물 검토 #582 #951)</td><td>이민우</td><td>NAV</td><td>경과 보고 · 주행 기록</td><td><span class="st p">실기 진행</span></td></tr>
+        <tr><td>앱과 전체 시스템 구조 (ROS 2 · SLAM · Nav2 · 임무 앱) (#513)</td><td>오흥재</td><td>SIM</td><td>구조 문서</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td class="k" rowspan="3">B/인지</td><td>CV 단계별 계획 · 사람 검출 모델 재선정 (#55 #431)</td><td>오현민</td><td>MVP</td><td>계획 문서</td><td><span class="st d">일부 완료</span></td></tr>
+        <tr><td>실기 Go2 X 연속 작업 입구 · 제조사 앱 분석과 앱 인계 (#861 #923)</td><td>오흥재</td><td>NAV</td><td>입구 이슈 · 분석 문서</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td>저장소 역할 갱신 (실기 · 저수준 · 최종 배포) · 정책 묶음 · 실기 측정 절차서 (go2 PR #13 #15 #16)</td><td>오흥재</td><td>NAV</td><td>정책 묶음 · 절차서</td><td><span class="st d">완료</span></td></tr>
+        <tr><td class="k" rowspan="7">app/*<br><span class="note">foothold-app</span></td><td>웹 · 모바일 관제 · 시연 판 기능 체크리스트 · 시뮬 손 조종 (app #526 #624)</td><td>오현민 · 오흥재</td><td>FINAL</td><td>관제 웹 · 앱 (PR 240)</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td>앱 내 MuJoCo 시뮬 · 정책 모드 넷 · 상태 끊김 · 뒷발 서기 동작 (app #259 #553 #640 #641 #644)</td><td>오현민 · 오흥재</td><td>SIM</td><td>앱 시뮬 (PR 155)</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td>이동 중 2D 지도 · SLAM · 라이다 미리보기 (app #645)</td><td>오현민 · 오흥재</td><td>NAV</td><td>지도 기능 (PR 123)</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td>Jetson 에이전트 · START C++ 실행기 동등성 · 라이다 10 Hz (app #473 #608 #614 #619 #628 #636 #637 #646)</td><td>오현민 · 오흥재</td><td>NAV</td><td>에이전트 (PR 89)</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td>조종권 · 출입증 · 서버 정지 안전 · 사용자 세션 요약 (app #604 ~ #606 #609 #630 #635 #638 #643)</td><td>오현민 · 오흥재</td><td>NAV</td><td>안전 기능 (PR 53)</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td>설치형 앱 배포 (PC · Android · iOS) (app #639)</td><td>오현민 · 오흥재</td><td>FINAL</td><td>설치 프로그램 (PR 40)</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td>음성 명령 노트북 시험 (엎드리기 · 일어서기 · 앉기, 11/24 ~ 25)</td><td>이민우</td><td>FINAL</td><td>시험 코드 · 영상</td><td><span class="st d">완료</span> (실기 미측)</td></tr>
+      </tbody>
+    </table>
+    <p class="note">앱 저장소 이슈는 담당 칸이 대부분 비어 있어, 담당은 역할 정의서 (작업 오현민 · 총괄 오흥재) 와 풀 리퀘스트 작성자 (오현민 506 · 오흥재 115) 로 적었습니다. 괄호의 PR 수는 병합된 풀 리퀘스트를 제목 키워드로 센 것이라 줄 사이에 겹칩니다.</p>
+
+    <h3>6.3 공통 · 기록과 운영</h3>
+    <table class="wbs split">
+      <thead><tr><th style="width:21mm">작업 영역</th><th>작업 항목 (근거)</th><th style="width:25mm">담당</th><th style="width:15mm">관문</th><th style="width:33mm">산출물</th><th style="width:17mm">상태</th></tr></thead>
+      <tbody>
+        <tr><td class="k" rowspan="6">C/기록</td><td>협업 규칙 · 결정 기록 · 도구 백과 · 기술 허브 (#2 #3 #4 #6 #71 #72 #97)</td><td>오흥재 · 오현민</td><td>기획발표</td><td>규칙 · 백과 문서</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>기획발표 제출물 (기획서 · 발표 자료 · WBS · 역할 정의서) (#70 #116 #118 #162 #163 #171 #174 #188)</td><td>오흥재 · 임석헌 · 이민우</td><td>기획발표</td><td>기획 제출물</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>MVP 종합 보고서 · 발표 서사 (#484 #486 #490)</td><td>오흥재</td><td>MVP</td><td>중간 제출물</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>실험 계보 문서 0 ~ 8 · 실험 원장 · 인계 기록 (#555)</td><td>오흥재</td><td>SIM · NAV</td><td><code>docs/research/</code></td><td><span class="st d">완료</span></td></tr>
+        <tr><td>최종 산출물 (데이터 산출물 명세서 · 실험 보고서 · WBS · 역할 정의서)</td><td>오흥재</td><td>FINAL</td><td><code>deliverables/final/</code></td><td><span class="st p">12/01 제출</span></td></tr>
+        <tr><td>발표 자료 보강 · 팀원 진행 보고 · 브랜드 영상 (#505 #515 #520)</td><td>전원</td><td>FINAL</td><td>발표 자료 (12/08)</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td class="k" rowspan="7">C/운영</td><td>이슈 자동화 · 주간 목표 이슈 (#1 #7 #8 #24 #56 #57 #78 ~ #84)</td><td>오흥재 (주간 목표는 각자)</td><td>기획발표</td><td>워크플로</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>프로젝트 웹 · 일정 시스템 · WBS 웹 (#74 #77 #89 #93 #120 #122)</td><td>오흥재</td><td>MVP</td><td>프로젝트 웹</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>빌드 · 배포 결함 수정 (#137 #346 #354 #408 #411 #412 #419 #421 #890 #893)</td><td>오흥재</td><td>전 관문</td><td>배포 파이프라인</td><td><span class="st d">완료</span></td></tr>
+        <tr><td>인프라 (비밀값 저장소 · NAS · 원격 GPU 볼륨 · 우분투 다중 GPU) (#30 #31 #94 #108)</td><td>오흥재</td><td>A-정책</td><td>실행 환경</td><td><span class="st d">일부 완료</span></td></tr>
+        <tr><td>MVP 이후 구조 설계 · 작업 목록 · 영상 이전 · GPU 작업판 (#511 #516 #546 #547 #550 #604)</td><td>오흥재</td><td>SIM</td><td>설계 · 작업판</td><td><span class="st p">진행 중</span></td></tr>
+        <tr><td>팀원 제출물 승격 검토 (예: 임석헌 #144 #493 #885 #957 · 이민우 #308 #582 #951 · 오현민 #331 #583)</td><td>제출자 각자 · 검토 오흥재</td><td>전 관문</td><td>승격 문서</td><td><span class="st p">대부분 닫힘</span></td></tr>
+        <tr><td>런칭 영상 · 사운드 · 키 비주얼 (#221 #227 #233 #236 #239)</td><td>오흥재</td><td>기획발표</td><td>영상 · 이미지</td><td><span class="st d">완료</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec">
+    <h2 id="s7" style="break-before:page"><span class="no">7.</span>지형별 최종 상태</h2>
+    <p>9월에는 실패 지형 5 종 (틈 · 레일 · 징검돌 · 구덩이 · 부유 고리) 을 팀원이 나눠 진단했습니다. 그 진단이 지형을 「행동 묶음」 (틈과 넓은 문 · 빔과 평균대 · 상자 · 이어진 지형) 으로 다시 짠 EX-42 지형 학습의 출발점이 됐습니다. 아래는 두 정책 계열의 최종 상태입니다.</p>
     <table>
-      <thead><tr><th style="width:30mm">저장소</th><th style="width:16mm" class="r">이슈</th><th style="width:14mm" class="r">열림</th><th style="width:14mm" class="r">닫힘</th><th>풀 리퀘스트 (병합)</th></tr></thead>
+      <caption>표 7-1. START 기반 채택 정책 (Gamp3s2 m250 · 누적 20,900 회)</caption>
+      <thead><tr><th style="width:34mm">지형</th><th>최종 상태</th><th style="width:22mm">판정</th></tr></thead>
+      <tbody>
+        <tr><td class="k">이어진 지형 일곱 종</td><td>L5 에서 걸음 · 행동 지연 20 ms 에서도 생존 내림 최대 2/128</td><td><span class="st d">통과</span></td></tr>
+        <tr><td class="k">넓은 빔</td><td>L5 · 복원 지도 (PRED) 256 대 중 255 이상 생존. 지도가 꺼지면 빔에서 대부분 떨어져 지도가 꼭 필요</td><td><span class="st d">통과</span></td></tr>
+        <tr><td class="k">상자</td><td>L3 ~ L5 걸음. L3 생존은 직전 정책보다 낮아짐 (정답 지도 238 → 175 / 256)</td><td><span class="st d">통과</span> · 약점</td></tr>
+        <tr><td class="k">평균대</td><td>L2 ~ L4 걸음. L5 끝 생존 정답 지도 15/32 · 복원 지도 14/32 (기준 30)</td><td><span class="st p">L5 미달</span></td></tr>
+        <tr><td class="k">틈 · 징검돌</td><td>아직 배우지 못함. 틈은 지도보다 보폭으로 넘는 경향이 측정됨</td><td><span class="st p">미달</span></td></tr>
+      </tbody>
+    </table>
+    <table>
+      <caption>표 7-2. AME-2 기반 teacher (누적 27,001 회) 지형별 목표 도달률 (%)</caption>
+      <thead><tr><th class="c">rough</th><th class="c">stair_down</th><th class="c">stair_up</th><th class="c">boxes</th><th class="c">discrete</th><th class="c">climb_up</th><th class="c">climb_down</th><th class="c">steps</th><th class="c">stones</th><th class="c">gap</th><th class="c">pallets</th><th class="c">beam</th></tr></thead>
+      <tbody><tr><td class="c">99.38</td><td class="c">99.35</td><td class="c">97.97</td><td class="c">95.88</td><td class="c">97.50</td><td class="c">96.85</td><td class="c">97.75</td><td class="c">96.42</td><td class="c">55.73</td><td class="c">62.75</td><td class="c">85.28</td><td class="c">87.80</td></tr></tbody>
+    </table>
+    <p class="note">출처: 실험 보고서 4.2 · 4.4 절 (계보 8 · 실험 원장 2026-11-29 ~ 30 · 데이터 산출물 명세서 4 절). 두 표는 지형 정의와 명령 방식 (속도 명령 · 목표 지점 명령) 이 달라 칸끼리 바로 견주지 않습니다.</p>
+
+    <h2 id="s8" style="margin-top:8mm"><span class="no">8.</span>월별 진행</h2>
+    <table class="plan">
+      <thead><tr><th style="width:24mm">기간</th><th>Track A · 시뮬 강화학습</th><th>Track B · 실기 · 항법 · 앱</th><th style="width:38mm">공통 · 문서 · 운영</th></tr></thead>
+      <tbody>
+        <tr><td class="k">8월 ~ 9/04</td><td>기준선 측정 · 평가 지표 셋 · 실패 지형 5 종 진단</td><td>ROS 2 학습 자료 · 인지 계획</td><td>협업 규칙 · 기획 제출물 · 프로젝트 웹</td></tr>
+        <tr><td class="k">9/05 ~ 9/30</td><td>실패 지형 조정안 · 명령 능력 복원 · 처음부터 학습으로 전환 · MVP 후보 판정</td><td>시뮬 planner · ㄱ자 맵 Nav 검증 · 3DGS 실공간 복원</td><td>MVP 보고서 · 멘토링 정리</td></tr>
+        <tr><td class="k">10/01 ~ 11/07</td><td>논문 충실 구현 (START · AME-2) · EX-40 · EX-41 (m12000 채택) · 앱용 정책 전달</td><td>앱 기획 · 관제 웹 · 앱 내 MuJoCo 시뮬 · 라이다 시뮬 자율 보행</td><td>실험 계보 문서 · 주간 정리</td></tr>
+        <tr><td class="k">11/08 ~ 11/30</td><td>EX-42 기본 보행 (m15500) → 지형 학습 → 채택 (m250 · 20,900 회) · AME-2 student · HiPAN · 실기 조건 평가</td><td>실기 Go2 X 입구 · 저수준 실행기 · Jetson 전달 · 조종권 · 안전 정지 · 설치형 앱 · 음성 명령 시험</td><td>데이터 산출물 명세서 · 역할 정의서 v2.0</td></tr>
+        <tr><td class="k">12/01 ~ 12/10</td><td>AME-2 student Orin 실행</td><td>실기 다섯 축 실측 · 시연 준비</td><td>최종 산출물 (12/01) · 발표 자료 (12/08) · 최종 발표 (12/10)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec">
+    <h2 id="s9" style="break-before:page"><span class="no">9.</span>사람별 기여</h2>
+    <p>기여는 세 축으로 봅니다. 영역 책임 (3 절) · 산출물 (아래 맡은 작업) · 작업 실적 (이슈 · 풀 리퀘스트 · 인계 기록) 입니다. 커밋 수와 코드 줄 수는 갈래마다 산출물 단위가 달라 기여 축으로 쓰지 않습니다.</p>
+    <table>
+      <thead><tr><th style="width:36mm">이름 · 포지션</th><th>맡은 작업 (역할 정의서 v2.0)</th><th style="width:56mm">근거</th></tr></thead>
+      <tbody>
+        <tr><td class="k"><b>오흥재</b> 팀장<br>Physical AI Robotics Lead</td><td>팀 총괄 · START 기반 보행 정책 학습 (EX-40 ~ 42, 채택 정책 누적 20,900 회) · HiPAN 상위 경로 정책 · 실기 · 앱용 ONNX 전달 · 실기 Go2 X Jetson 센서 · 통신 환경과 카메라 위치 · 지도 정합 검증 · 문서 · 운영</td><td>lab 이슈 배정 306 · lab PR 512 · app PR 115 · 실험 인계 기록 422</td></tr>
+        <tr><td class="k"><b>임석헌</b><br>Robot Learning Engineer</td><td>AME-2 사족보행 이식 · teacher (누적 27,001 회 · 12 지형 목표 도달 89.39 %) · 앱 시뮬용 ONNX (원본과 행동 차 2.9e-6) · 실기용 student 정책과 지도 추정기 (Mapper)</td><td>lab #65 #151 #217 #392 #393 #409 #569 · 제출물 검토 #577 #885 #957 · lab PR 15</td></tr>
+        <tr><td class="k"><b>오현민</b><br>Robot Operations Engineer</td><td>웹 · 모바일 실시간 관제 · Jetson 에이전트 (Go2 SDK · 라이다 · 카메라 · 위치 전송) · 앱 내 MuJoCo 시뮬과 학습 정책 실행 · 안전 감시 · 설치 프로그램 · 서버 자동 배포 · 9월 평가 하네스 확장</td><td>lab #52 ~ #55 #67 #290 ~ #300 #431 #432 #434 · app PR 506 · lab PR 17</td></tr>
+        <tr><td class="k"><b>이민우</b><br>Autonomous Navigation Engineer</td><td>L2 라이다 시뮬 Point-LIO 위치 추정 · SLAM 지도 · Nav2 와 A* 경로 계획을 보행 정책과 연결 · 복도 · ㄱ자 맵 · 계단 · 구덩이 시험 · 실기 L2 라이다 SLAM 시험과 품질 점검 · 음성 명령 시험</td><td>lab #68 #70 #84 · 제출물 검토 #308 #582 #585 #951 · lab PR 6 · 경과 보고 (10/29 · 11/26)</td></tr>
+      </tbody>
+    </table>
+    <p class="note">이슈 배정 수는 팀원 제출물도 팀장이 검토 이슈를 열어 자기에게 배정한 경우가 많아 개인 기여를 그대로 나타내지 않습니다. 앱 작업은 풀 리퀘스트, 실험 작업은 인계 기록을 함께 봐야 합니다.</p>
+
+    <h2 id="s10" style="margin-top:8mm"><span class="no">10.</span>진척과 완료를 어디서 읽나</h2>
+    <table>
+      <thead><tr><th style="width:30mm">저장소</th><th style="width:14mm" class="r">이슈</th><th style="width:13mm" class="r">열림</th><th style="width:13mm" class="r">닫힘</th><th>풀 리퀘스트 (병합) · 기간</th></tr></thead>
       <tbody>
         <tr><td class="k">foothold-lab</td><td class="r">362</td><td class="r">93</td><td class="r">269</td><td>574 (491) · 8월 13 · 9월 187 · 10월 31 · 11월 343</td></tr>
         <tr><td class="k">foothold-go2</td><td class="r">4</td><td class="r">0</td><td class="r">4</td><td>4 (3) · 11/18 ~ 11/19</td></tr>
         <tr><td class="k">foothold-app</td><td class="r">25</td><td class="r">25</td><td class="r">0</td><td>621 (565) · 10/19 ~ 11/28</td></tr>
+        <tr><td class="k">합</td><td class="r">391</td><td class="r">118</td><td class="r">273</td><td>1,199 (1,059)</td></tr>
       </tbody>
     </table>
-    <p class="note">조회: 2026-12-01 · <code>gh issue list --state all</code> · <code>gh pr list --state all</code>. 10 ~ 11 월 실험 기록은 이슈보다 실험 계획 이슈 #555 의 인계 댓글 (1,207 개 중 인계 422 개) 과 풀 리퀘스트에 있으므로 둘을 함께 근거로 씁니다.</p>
-  </div>
-
-  <div class="sec">
-    <h2 style="break-before:page"><span class="no">2.</span>관문과 일정</h2>
-    <h3 class="first">2.1 관문 여섯</h3>
     <table>
-      <thead><tr><th style="width:34mm">관문</th><th style="width:30mm">날짜</th><th>내용</th><th style="width:30mm" class="r">lab 이슈 (열림)</th></tr></thead>
+      <thead><tr><th style="width:44mm">무엇</th><th>어디서 · 어떻게</th></tr></thead>
       <tbody>
-        <tr><td class="k">기획발표</td><td>2026-09-04</td><td>기획서 · 발표 자료 · WBS · 역할 정의서 제출</td><td class="r">31 (0)</td></tr>
-        <tr><td class="k">A-정책</td><td>2026-09-12</td><td>평지 기준선 · 실패 지형 진단</td><td class="r">58 (9)</td></tr>
-        <tr><td class="k">MVP · 중간발표</td><td>2026-09-30</td><td>MVP 후보 판정 · 중간 보고</td><td class="r">93 (12)</td></tr>
-        <tr><td class="k">SIM · 시뮬 · 트윈 · 앱</td><td>2026-11-07</td><td>시뮬 정책 · 트윈 · 앱 연결 1 차</td><td class="r">4 (2)</td></tr>
-        <tr><td class="k">NAV · 실기 항법</td><td>2026-11-30</td><td>실기 SLAM · Nav2 · 실기 보행 이관</td><td class="r">7 (5)</td></tr>
-        <tr><td class="k">FINAL · 최종</td><td>산출물 12/01 13:00 · 발표 자료 12/08 13:00 · 발표 12/10</td><td>데이터 산출물 · 보고서 · 최종 발표 (12 분 + 질의 5 분)</td><td class="r">20 (17)</td></tr>
+        <tr><td class="k">이슈별 계획율 · 완료율 · 담당</td><td><code>deliverables/plan/wbs.xlsx</code> · <code>tools/build_wbs.py</code> 가 lab · go2 이슈에서 매주 월요일 만든다 (최근 2026-11-30)</td></tr>
+        <tr><td class="k">실험 단계와 판정</td><td>실험 계보 문서 0 ~ 8 (<code>docs/research/</code>) · 실험 원장 · 실험 계획 이슈 #555 의 인계 기록</td></tr>
+        <tr><td class="k">앱 작업</td><td>foothold-app 풀 리퀘스트 · 시연 판 체크리스트 app #526</td></tr>
+        <tr><td class="k">이 문서의 조회</td><td>2026-12-01 · <code>gh issue list --state all</code> · <code>gh pr list --state all</code> (세 저장소)</td></tr>
       </tbody>
     </table>
-    <p class="note">FINAL 날짜는 2026-11-20 공유된 확정 일정을 따랐습니다. WBS 설계 문서 (v1.2) 에는 12/11, 생성기 <code>tools/build_wbs.py</code> 에는 12/07 로 남아 있습니다. 마일스톤이 없는 lab 이슈는 149 건 (열림 48) 입니다.</p>
-
-    <h3>2.2 단계별 흐름</h3>
-    <table>
-      <thead><tr><th style="width:30mm">기간</th><th>시뮬 정책 (A)</th><th>실기 · 항법 · 앱 (B)</th><th style="width:36mm">문서 · 운영 (C)</th></tr></thead>
-      <tbody>
-        <tr><td class="k">8월 ~ 9/04</td><td>기준선 측정 · 평가 지표 셋 · 실패 지형 5 종 1 인 1 지형 진단</td><td>ROS 2 학습 자료 · 인지 계획</td><td>협업 규칙 · 기획 제출물 · 웹 v2</td></tr>
-        <tr><td class="k">9/05 ~ 9/30</td><td>실패 지형 레시피 · 명령 능력 복원 · 처음부터 학습으로 전환 · MVP 후보 판정</td><td>시뮬 planner · ㄱ자 맵 Nav 검증 · 3DGS 실공간 복원</td><td>MVP 보고서 · 멘토링 정리</td></tr>
-        <tr><td class="k">10/01 ~ 11/07</td><td>논문 충실 구현 (START · AME-2 · HiPAN) · EX-40 · EX-41 · 정책 앱 전달</td><td>앱 통합 기획 · 관제 웹 · MuJoCo 앱 시뮬</td><td>계보 문서 · 주간 정리</td></tr>
-        <tr><td class="k">11/08 ~ 11/30</td><td>EX-42 기본 보행 → 지형 학습 → 채택 (누적 20,900 회) · AME-2 student · HiPAN</td><td>실기 Go2 X 입구 · 저수준 실행기 · 조종권 · 안전 정지 · 설치형 앱</td><td>데이터 산출물 명세서 · 역할 정의서 v2</td></tr>
-        <tr><td class="k">12/01 ~ 12/10</td><td>실기 다섯 축 비교 (진행 중)</td><td>실기 시연 준비 (진행 중)</td><td>최종 보고서 · 발표 자료 · 리허설</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="sec">
-    <h2 style="break-before:page"><span class="no">3.</span>저장소별 작업</h2>
-    <h3 class="first">3.1 foothold-lab · 실험 · 문서 · 운영</h3>
-    <p>한 줄은 같은 일을 다룬 이슈 여럿입니다. 기간은 첫 이슈를 연 날부터 마지막으로 닫은 날까지입니다.</p>
-    <table class="wbs">
-      <thead><tr><th style="width:22mm">영역</th><th>대표 작업 (근거 이슈)</th><th style="width:30mm">담당</th><th style="width:30mm">기간</th><th style="width:16mm">상태</th></tr></thead>
-      <tbody>
-        <tr><td class="k" rowspan="6">A/정책학습<br><span class="note">37 건 · 열림 11</span></td><td>실패 지형 5 종 1 인 1 지형 진단과 레시피 (#59 #65 #67 #68 #69)</td><td>전원</td><td>08-26 ~ 10-07</td><td>완료</td></tr>
-        <tr><td>NVIDIA 저장본 분석 · 틈 · 레일 추가 학습 (#151 #217 #392 #409)</td><td>임석헌</td><td>09-03 ~ 10-08</td><td>일부 완료</td></tr>
-        <tr><td>발 높이 · 보상 재설계 조사 (#287)</td><td>오흥재</td><td>08-30 ~ 10-07</td><td>대부분 완료</td></tr>
-        <tr><td>명령 능력 복원 · 비교 영상 · 계보 기록 (#426 #428 #441 #452 #454 #482)</td><td>오흥재</td><td>09-15 ~ 10-07</td><td>완료</td></tr>
-        <tr><td>논문 충실 구현 (AME-2 · START · HiPAN) 과 EX-40 ~ 42 실험 (#512 #554 #555 #557 #559 #560)</td><td>오흥재 · 임석헌</td><td>10-06 ~</td><td>진행 중</td></tr>
-        <tr><td>정책 앱 전달 (AME-2 ONNX · START 묶음 교체) (#569 #591)</td><td>오흥재 · 임석헌 · 오현민</td><td>11-03 ~</td><td>진행 중</td></tr>
-        <tr><td class="k" rowspan="2">A/지형씬제작<br><span class="note">9 건 · 열림 6</span></td><td>파인튜닝 지형 조사 · MuJoCo 와 Isaac 관측 차원 대조 (#101)</td><td>오흥재</td><td>08-27 ~ 10-07</td><td>완료</td></tr>
-        <tr><td>EX-42 평가 전용 지형 메시 (계단참 · 경사 · 깃발 좌표) 와 결정성 (#635 #641 #645 #648 #665 #706 #714)</td><td>오흥재</td><td>11-11 ~</td><td>진행 중</td></tr>
-        <tr><td class="k" rowspan="6">A/평가<br><span class="note">51 건 · 열림 18</span></td><td>기준선 측정 · 평가 지표 셋 · 판정 기준 확정 (#26 #99 #100 #117 #154 #157)</td><td>오흥재</td><td>08-12 ~ 10-07</td><td>완료</td></tr>
-        <tr><td>평가 하네스 확장 · 재현성 · 종료 코드 계약 (#125 #138 #293 #297 ~ #300 #350 #363 #364)</td><td>오흥재 · 오현민</td><td>09-02 ~</td><td>일부 완료</td></tr>
-        <tr><td>지형 혼합 학습 비교 · 보폭 · 미세 틈 · 징검다리 접촉 실측 (#290 #291 #292 #332)</td><td>오현민</td><td>09-08 ~ 09-29</td><td>완료</td></tr>
-        <tr><td>공개 정책 대조 (RoboGauge) (#28 #367)</td><td>오흥재 · 오현민</td><td>08-12 ~</td><td>일부 완료</td></tr>
-        <tr><td>MVP 후보 판정과 독립 감사 (#462 ~ #469 #471)</td><td>오흥재</td><td>09-23 ~ 10-07</td><td>대부분 완료</td></tr>
-        <tr><td>EX-42 단계별 판정 (경계 · 메시 · 지도 모드) (#673 #725 #729 #734 #765 #766 #926 #928)</td><td>오흥재</td><td>11-11 ~</td><td>진행 중</td></tr>
-        <tr><td class="k" rowspan="3">A/트윈렌더<br><span class="note">7 건 · 열림 2</span></td><td>에셋 팩 · HDRI 렌더 · 트윈 렌더 결함 수정 (#29 #438)</td><td>오흥재</td><td>08-12 ~ 10-07</td><td>완료</td></tr>
-        <tr><td>3DGS 실공간 복원과 Isaac Go2 보행 검증 (#430 #551)</td><td>오흥재</td><td>09-16 ~ 10-13</td><td>완료</td></tr>
-        <tr><td>디지털 트윈 실제 적용 · 배포 화면 분석 (#514 #545)</td><td>오흥재</td><td>10-06 ~</td><td>진행 중</td></tr>
-        <tr><td class="k" rowspan="3">B/항법<br><span class="note">7 건 · 열림 3</span></td><td>ROS 2 학습 자료 세 편 (개발 환경 · Python · TF) (#52 #53 #54 #64)</td><td>오현민</td><td>08-26 ~ 08-28</td><td>완료</td></tr>
-        <tr><td>시뮬 planner 목표 속도 실측 · ㄱ자 센서 Nav 검증 (#432 #434)</td><td>오현민</td><td>09-16 ~</td><td>진행 중</td></tr>
-        <tr><td>앱과 전체 시스템 구조 (ROS 2 · SLAM · Nav2 · 임무 앱) (#513)</td><td>오흥재</td><td>10-06 ~</td><td>진행 중</td></tr>
-        <tr><td class="k" rowspan="2">B/인지<br><span class="note">4 건 · 열림 3</span></td><td>CV 단계별 계획 · 사람 검출 모델 재선정 (#55 #431)</td><td>오현민</td><td>08-26 ~ 09-29</td><td>일부 완료</td></tr>
-        <tr><td>실기 Go2 X 연속 작업 입구 · 제조사 앱 분석과 앱 인계 (#861 #923)</td><td>오흥재</td><td>11-18 ~</td><td>진행 중</td></tr>
-        <tr><td class="k" rowspan="4">C/기록<br><span class="note">53 건 · 열림 3</span></td><td>협업 규칙 · 결정 기록 · 도구 백과 · 기술 허브 (#2 #3 #4 #6 #71 #72 #97)</td><td>오흥재 · 오현민</td><td>08-08 ~ 10-07</td><td>완료</td></tr>
-        <tr><td>기획발표 제출물 (기획서 · 발표 자료 · WBS · 역할 정의서) (#70 #116 #118 #162 #163 #171 #174 #188)</td><td>오흥재 · 임석헌 · 이민우</td><td>08-28 ~ 10-07</td><td>완료</td></tr>
-        <tr><td>MVP 종합 보고서 · 발표 서사 (#484 #486 #490)</td><td>오흥재</td><td>09-29 ~ 10-07</td><td>완료</td></tr>
-        <tr><td>발표 자료 보강 · 팀원 진행 보고 · 브랜드 영상 (#505 #515 #520)</td><td>오흥재</td><td>09-30 ~</td><td>진행 중</td></tr>
-        <tr><td class="k" rowspan="5">C/운영<br><span class="note">83 건 · 열림 15</span></td><td>이슈 자동화 · 주간 목표 이슈 (#1 #7 #8 #24 #56 #57 #78 ~ #84)</td><td>오흥재 (주간 목표는 각자)</td><td>08-07 ~ 10-07</td><td>완료</td></tr>
-        <tr><td>프로젝트 웹 · 일정 시스템 · WBS 웹 (#74 #77 #89 #93 #120 #122)</td><td>오흥재</td><td>08-28 ~ 10-07</td><td>완료</td></tr>
-        <tr><td>빌드 · 배포 결함 수정 (#137 #346 #354 #408 #411 #412 #419 #421 #890 #893)</td><td>오흥재</td><td>09-03 ~ 11-19</td><td>완료</td></tr>
-        <tr><td>인프라 (비밀값 저장소 · NAS · 원격 GPU 볼륨 · 우분투 다중 GPU) (#30 #31 #94 #108)</td><td>오흥재</td><td>08-12 ~</td><td>일부 완료</td></tr>
-        <tr><td>MVP 이후 구조 설계 · 작업 목록 · 영상 이전 · GPU 작업판 (#511 #516 #546 #547 #550 #604)</td><td>오흥재</td><td>10-06 ~</td><td>진행 중</td></tr>
-        <tr><td class="k" rowspan="2">영역 없음<br><span class="note">111 건 · 열림 32</span></td><td>팀원 제출물 승격 검토 97 건 (예: 임석헌 #144 #493 #885 #957 · 이민우 #308 #582 #951 · 오현민 #331 #583)</td><td>제출자 각자 · 검토 오흥재</td><td>09-03 ~</td><td>67 닫힘 · 30 열림</td></tr>
-        <tr><td>런칭 영상 · 사운드 · 키 비주얼 (#221 #227 #233 #236 #239)</td><td>오흥재</td><td>09-04</td><td>완료</td></tr>
-      </tbody>
-    </table>
-    <p class="note">기간의 연도는 모두 2026. 「~」 뒤가 비면 열린 이슈가 남아 있다는 뜻입니다. lab 이슈 116 건은 2026-10-07 하루에 정리하며 닫혀, 그 날짜는 실제 완료일이 아닐 수 있습니다.</p>
-
-    <h3>3.2 foothold-go2 · 실기 배포</h3>
-    <table class="wbs">
-      <thead><tr><th style="width:22mm">영역</th><th>대표 작업 (근거)</th><th style="width:30mm">담당</th><th style="width:30mm">기간</th><th style="width:16mm">상태</th></tr></thead>
-      <tbody>
-        <tr><td class="k">C/운영</td><td>자동화 배선 시험 · 운영 상위 이슈 (#1 #11)</td><td>오흥재</td><td>08-07 ~ 09-01</td><td>완료</td></tr>
-        <tr><td class="k">A/정책 · 평가</td><td>정책 학습 · 평가 체계 상위 이슈 (#8 #9)</td><td>오흥재</td><td>08-12 ~ 09-01</td><td>완료</td></tr>
-        <tr><td class="k">실기 배포</td><td>저장소 역할 갱신 (실기 · 저수준 · 최종 배포) · 정책 묶음 m15500 · AME-2 m27001 · 실기 측정 절차서 (PR #13 #15 #16)</td><td>오흥재</td><td>11-18 ~ 11-19</td><td>완료</td></tr>
-      </tbody>
-    </table>
-
-    <h3>3.3 foothold-app · 관제 앱</h3>
-    <p>앱 저장소의 이슈 25 건은 모두 열려 있고, 실제 작업은 병합된 풀 리퀘스트 565 건 (10/19 ~ 11/28) 에 있습니다. 이슈 담당 칸은 #259 (오현민) 하나만 채워져 있어, 담당은 풀 리퀘스트 작성자로 적었습니다 (오현민 506 · 오흥재 115).</p>
-    <table class="wbs">
-      <thead><tr><th style="width:22mm">영역</th><th>대표 작업 (근거)</th><th style="width:30mm">풀 리퀘스트 (병합 · 제목 기준)</th><th style="width:16mm">상태</th></tr></thead>
-      <tbody>
-        <tr><td class="k">관제 웹 · 모바일</td><td>시연 판 기능 실제 앱 구현 체크리스트 (#526) · 시뮬 손 조종 (#624)</td><td>240</td><td>진행 중</td></tr>
-        <tr><td class="k">앱 시뮬 (MuJoCo)</td><td>정책 모드 넷 (NVIDIA · START · AME-2 · 순정) · 상태 끊김 · 뒷발 서기 동작 (#259 #553 #640 #641 #644)</td><td>155</td><td>진행 중</td></tr>
-        <tr><td class="k">지도 · SLAM · 라이다</td><td>이동 중 2D 지도 · GLIM 미리보기 (#645)</td><td>123</td><td>진행 중</td></tr>
-        <tr><td class="k">에이전트 · Jetson</td><td>START C++ 실행기 동등성 · 정지 수신 표시 · 실기 에이전트 CPU 와 라이다 10 Hz (#473 #608 #614 #619 #628 #636 #637 #646)</td><td>89</td><td>진행 중</td></tr>
-        <tr><td class="k">조종권 · 안전 정지</td><td>조종권 · 출입증 · 서버 정지 안전 · 사용자 세션 요약 (#604 ~ #606 #609 #630 #635 #638 #643)</td><td>53</td><td>진행 중</td></tr>
-        <tr><td class="k">설치 · 배포</td><td>설치형 앱 (PC · Android · iOS) (#639)</td><td>40</td><td>진행 중</td></tr>
-        <tr><td class="k">정책 연결</td><td>START · AME-2 ONNX 적용</td><td>36</td><td>진행 중</td></tr>
-      </tbody>
-    </table>
-    <p class="note">풀 리퀘스트 수는 제목 키워드로 센 것이라 영역 사이에 겹칩니다.</p>
-  </div>
-
-  <div class="sec">
-    <h2 style="break-before:page"><span class="no">4.</span>팀원별 담당</h2>
-    <h3 class="first">4.1 사람별 작업과 근거</h3>
-    <table>
-      <thead><tr><th style="width:34mm">이름 · 포지션</th><th>맡은 작업 (역할 정의서 v2.0)</th><th style="width:56mm">근거</th></tr></thead>
-      <tbody>
-        <tr><td class="k"><b>오흥재</b> 팀장<br>Physical AI Robotics Lead</td><td>팀 총괄 · START 기반 보행 정책 학습 (EX-40 ~ 42) · HiPAN 상위 경로 정책 · 실기 Go2 X 통합 · 문서 · 운영</td><td>lab 이슈 배정 306 · lab PR 512 · app PR 115 · 실험 인계 댓글 422</td></tr>
-        <tr><td class="k"><b>임석헌</b><br>Robot Learning Engineer</td><td>AME-2 사족보행 이식 · teacher (누적 27,001 회 · 12 지형 89.39 %) · 실기용 student 와 지도 추정기</td><td>lab #65 #151 #217 #392 #393 #409 #569 · 제출물 검토 #577 #885 #957 · lab PR 15</td></tr>
-        <tr><td class="k"><b>오현민</b><br>Robot Operations Engineer</td><td>관제 웹 · 모바일 · Jetson 에이전트 · 앱 내 MuJoCo 시뮬 · 안전 · 배포</td><td>lab #52 ~ #55 #67 #290 ~ #300 #431 #432 #434 · app PR 506 · lab PR 17</td></tr>
-        <tr><td class="k"><b>이민우</b><br>Autonomous Navigation Engineer</td><td>L2 라이다 Point-LIO 위치 추정 · SLAM · Nav2 와 A* 경로 계획 · 시뮬 주행 검증 · 실기 SLAM 시험</td><td>lab #68 #70 #84 · 제출물 검토 #308 #582 #585 #951 · lab PR 6</td></tr>
-      </tbody>
-    </table>
-    <h3>4.2 배정 수를 읽을 때 주의</h3>
-    <ul class="tight">
-      <li>팀원 제출물도 팀장이 검토 이슈를 열고 자기에게 배정한 경우가 많아, 이슈 배정 수 (오흥재 306 · 오현민 26 · 임석헌 11 · 이민우 5) 는 개인 기여를 그대로 나타내지 않습니다. 앱 작업은 풀 리퀘스트, 실험 작업은 인계 댓글을 함께 봐야 합니다.</li>
+    <ul class="tight note">
+      <li>lab 이슈 116 건은 2026-10-07 하루에 정리하며 닫혀, 그 날짜는 실제 완료일이 아닐 수 있습니다.</li>
+      <li>10 ~ 11 월 실험은 이슈보다 #555 인계 기록 (댓글 1,207 개 중 인계 422 개) 과 풀 리퀘스트에 남아 있어, 이슈 수만 세면 후반 작업이 작게 보입니다.</li>
+      <li>생성기 <code>tools/build_wbs.py</code> 는 앱 저장소를 읽지 않고 3층 단계 라벨이 없어, 6 절의 앱 줄과 5 절의 단계는 손으로 묶었습니다.</li>
     </ul>
   </div>
 
   <div class="sec">
-    <h2><span class="no">5.</span>남은 작업</h2>
+    <h2 id="s11" style="break-before:page"><span class="no">11.</span>남은 작업</h2>
     <table>
-      <thead><tr><th style="width:34mm">작업</th><th>내용</th><th style="width:30mm">관문</th></tr></thead>
+      <thead><tr><th style="width:36mm">작업</th><th>내용</th><th style="width:24mm">담당</th><th style="width:24mm">관문</th></tr></thead>
       <tbody>
-        <tr><td class="k">실기 다섯 축 비교</td><td>채택 정책 · m15500 · Classic · Sport 를 같은 셈으로 실기에서 측정 (실험 종합 보고서 5.2 절)</td><td>FINAL (발표 12/10)</td></tr>
-        <tr><td class="k">AME-2 student Orin 검증</td><td>시험 벡터 Orin 실행 · 매퍼 + 정책 지연</td><td>FINAL</td></tr>
-        <tr><td class="k">앱 체크리스트</td><td>시연 판 기능 실제 앱 구현 (app #526) · 설치형 앱 (#639)</td><td>FINAL</td></tr>
-        <tr><td class="k">최종 발표</td><td>발표 자료 12/08 13:00 · 리허설 · 발표 12/10</td><td>FINAL</td></tr>
-        <tr><td class="k">기록 정리</td><td>열린 lab 이슈 93 건 중 마감 뒤에도 남길 것과 닫을 것 구분</td><td>12/11 수료 전</td></tr>
+        <tr><td class="k">실기 다섯 축 비교</td><td>채택 정책 · m15500 · Classic · Sport 를 같은 셈으로 실기에서 측정 (저속 안정 · 고속 · 험지 · 자세 복원 · 모드 전환)</td><td>오흥재 · 오현민</td><td>FINAL (12/10)</td></tr>
+        <tr><td class="k">채택 정책 실기 반영 확인</td><td>Jetson 에 넘긴 m250 지도 켬 · 끔 묶음과 깊이 끊김 대응 규칙의 실기 동작 · 실기 관측 → 관절 목표 지연</td><td>오흥재 · 오현민</td><td>FINAL</td></tr>
+        <tr><td class="k">AME-2 student Orin 검증</td><td>시험 벡터를 Orin 에서 실행 · Mapper + 정책 한 주기 지연</td><td>임석헌</td><td>FINAL</td></tr>
+        <tr><td class="k">실기 SLAM · 항법</td><td>실기 L2 라이다 SLAM 시험과 품질 점검</td><td>이민우</td><td>FINAL</td></tr>
+        <tr><td class="k">앱 시연 기능</td><td>시연 판 기능 실제 앱 구현 (app #526) · 설치형 앱 (app #639)</td><td>오현민 · 오흥재</td><td>FINAL</td></tr>
+        <tr><td class="k">최종 발표</td><td>발표 자료 12/08 13:00 · 리허설 · 발표 12/10 (12 분 + 질의 5 분)</td><td>전원</td><td>FINAL</td></tr>
+        <tr><td class="k">기록 정리</td><td>열린 lab 이슈 93 건 중 남길 것과 닫을 것 구분</td><td>오흥재</td><td>12/10 이후</td></tr>
       </tbody>
     </table>
-  </div>
+    <p class="note">채택 정책의 알려진 약점 (저속 roll rms 0.249 · 발 들림 0.03 ~ 0.05 m · 평균대 L5 · 틈 · 징검돌) 은 채택 뒤 보완 처방이 판정 줄에 못 미쳐 그대로 남겨 두었고, 실험 보고서 4.2 절에 적었습니다.</p>
 
-  <div class="sec">
-    <h2 style="margin-top:6mm"><span class="no">부록</span></h2>
-    <h3 class="first">집계 원자료와 한계</h3>
-    <ul class="tight">
-      <li>이슈 · 풀 리퀘스트는 2026-12-01 에 <code>gh issue list --state all --limit 1000</code> · <code>gh pr list --state all</code> 로 세 저장소에서 읽었습니다.</li>
-      <li>영역은 이슈 라벨 여덟 개 중 처음 맞는 하나, 관문은 마일스톤 이름으로 정했습니다 (<code>tools/build_wbs.py</code> 와 같은 규칙). 생성기는 앱 저장소를 읽지 않아 3.3 절은 앱 라벨과 풀 리퀘스트 제목으로 따로 묶었습니다.</li>
-      <li>3층 구현 단계는 이슈 라벨로 붙이지 않았으므로 2.2 절은 손으로 묶은 것입니다.</li>
-      <li>주간 자동 생성본은 <code>deliverables/plan/wbs.xlsx</code> (2026-11-30 갱신) 이고, WBS 설계 원본은 <code>deliverables/plan/wbs-official.md</code> (v1.2) 입니다.</li>
-    </ul>
+    <h2 id="sA" style="margin-top:8mm"><span class="no">부록</span>처음 계획과 최종 · 판 이력</h2>
+    <h3 class="first">처음 계획과 최종</h3>
+    <table class="plan">
+      <thead><tr><th style="width:26mm">항목</th><th>처음 계획 (8월 · WBS 설계 v1.2)</th><th>최종 (12월)</th></tr></thead>
+      <tbody>
+        <tr><td class="k">학습 출발점</td><td>NVIDIA 공개 Go2 정책에서 이어 학습</td><td>무작위 신경망에서 처음부터 한 줄기 사슬 (EX-40 → EX-41 → EX-42)</td></tr>
+        <tr><td class="k">방법</td><td>보상 조정과 혼합 학습</td><td>START · AME-2 논문 충실 구현 · 행동 묶음별 지형</td></tr>
+        <tr><td class="k">실기</td><td>순정 보행 위 SLAM · Nav2 자율 주행</td><td>우리 정책을 Go2 X 저수준 제어로 올리고 관제 앱으로 조작 · 라이다 항법은 병행</td></tr>
+        <tr><td class="k">관문</td><td>다섯 (기획발표 · A-정책 · MVP · NAV · FINAL)</td><td>여섯 (SIM 11/07 을 더함 · NAV 11/30 · FINAL 12/01 ~ 12/10)</td></tr>
+        <tr><td class="k">구현 단계</td><td>Track A 넷 · Bridge 셋 · Track B 넷 (초안)</td><td>Track A 다섯 · 병렬 갈래 넷 · Track B 다섯 (5 절)</td></tr>
+      </tbody>
+    </table>
     <h3>판 이력</h3>
-    <table><tbody><tr><td class="k">v1.0 · 2026-12-01</td><td>첫 판. 세 저장소 이슈 · 풀 리퀘스트 · 인계 기록을 모아 최종 정리</td></tr></tbody></table>
+    <table><tbody>
+      <tr><td class="k">v1.2 · 2026-09</td><td>WBS 설계. 네 층 구조와 구현 단계 초안 (<code>deliverables/plan/wbs-official.md</code>)</td></tr>
+      <tr><td class="k">v2.0 · 2026-12-01</td><td>최종판. 같은 네 층의 틀에 실제 작업 · 관문 결과 · 단계별 최종 결과를 채움</td></tr>
+    </tbody></table>
   </div>
 </section>
 
