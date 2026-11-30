@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>FOOTHOLD 실험 종합 보고서</title>
+<style>
+/* =====================================================================
+   조정 칸 · 여기 숫자만 바꾸고 render.sh 를 다시 돌리면 PDF 가 바뀐다
+   ===================================================================== */
+:root {
+  /* 글씨 */
+  --font-body: 8.5pt;        /* 본문 */
+  --font-table: 7.9pt;       /* 표 안 */
+  --font-small: 7.9pt;       /* 주석 · 부제 */
+  --font-h1: 16.5pt;         /* 제목 */
+  --font-h2: 11.2pt;         /* 절 제목 */
+  --font-h3: 9.4pt;          /* 소제목 */
+  --line-height: 1.38;       /* 줄 간격 */
+  /* 표 */
+  --table-line: 0.5pt;       /* 표 선 굵기 */
+  --cell-pad-y: 0.85mm;      /* 칸 안 위아래 여백 */
+  --cell-pad-x: 1mm;       /* 칸 안 좌우 여백 */
+  --key-col: 22mm;           /* 표 왼쪽 이름 칸 폭 */
+  /* 팀 표 열 폭 */
+  --team-name-col: 16mm;     /* 이름 */
+  --team-pos-col: 50mm;      /* 포지션 */
+  /* 산출물 1 성능 표 열 폭 */
+  --perf-axis-col: 32mm;     /* 축 */
+  --perf-result-col: 68mm;   /* 결과 */
+  /* 간격 */
+  --cover-gap: 5.5mm;        /* 제목 묶음과 목차 사이 */
+  --toc-gap: 5.5mm;          /* 목차와 1. 팀 소개 사이 */
+  --section-gap: 4.9mm;      /* 절 사이 */
+  --table-gap: 3.2mm;        /* 표와 표 사이 */
+  --h3-gap: 6mm;           /* 소제목 위 간격 */
+  --page-margin: 11mm 12mm 12mm 12mm;  /* 쪽 여백 (위 오른쪽 아래 왼쪽) · @page 줄도 같이 고칠 것 */
+  /* 색 */
+  --ink: #1c2329; --sub: #56616b; --line: #c9d0d6; --soft: #eef2f4; --key: #f6f8f9; --accent: #1f5a6e; --warn: #a3412c;
+}
+@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+@page { size: A4; margin: 11mm 12mm 12mm 12mm;
+  @bottom-left { content: "FOOTHOLD · 실험 종합 보고서"; font-family: Pretendard; font-size: 7.2pt; color: #56616b; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-family: Pretendard; font-size: 7.2pt; color: #56616b; } }
+/* ===================================================================== */
+
+@font-face { font-family: "Pretendard"; src: url("PretendardVariable.woff2") format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html { background: #fff; }
+body { margin: 0; font-family: "Pretendard", "Noto Sans CJK KR", sans-serif; color: var(--ink); font-size: var(--font-body); line-height: var(--line-height); font-variant-numeric: tabular-nums; }
+a { color: var(--accent); text-decoration: none; border-bottom: 0.4pt solid var(--accent); }
+.page { break-after: page; }
+.page:last-child { break-after: auto; }
+h1 { font-size: var(--font-h1); font-weight: 760; margin: 0 0 1.2mm; letter-spacing: -0.01em; line-height: 1.28; }
+.kicker { font-size: 8pt; color: var(--accent); font-weight: 680; letter-spacing: 0.08em; margin-bottom: 1mm; }
+.cover { border-top: 2.4pt solid var(--accent); padding-top: 3.2mm; margin-bottom: var(--cover-gap); }
+.toc-title { font-size: var(--font-h2); font-weight: 730; margin: 0 0 1.2mm; padding-bottom: 1.1mm; border-bottom: 0.7pt solid var(--accent); }
+.lede { color: var(--sub); font-size: var(--font-body); margin: 0; }
+h2 { font-size: var(--font-h2); font-weight: 730; margin: 0 0 2mm; padding-bottom: 1.1mm; border-bottom: 0.7pt solid var(--accent); }
+h2 .no { color: var(--accent); margin-right: 2mm; }
+.sec { break-inside: avoid; }
+.sec + .sec { margin-top: var(--section-gap); }
+h3 { font-size: var(--font-h3); font-weight: 690; margin: var(--h3-gap) 0 1.2mm; }
+p { margin: 0 0 1.5mm; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 var(--table-gap); font-size: var(--font-table); }
+
+/* ---------- 화면 미리보기 (인쇄 · PDF 에는 안 나옴) ---------- */
+@media screen {
+  html { background: #8f979e; }
+  body { padding: 8mm 360px 8mm 8mm; }
+  .page { width: 210mm; height: 297mm; padding: 11mm 12mm 12mm 12mm; margin: 0 auto 8mm; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); position: relative; overflow: hidden; }
+  .page::after { content: attr(data-label); position: absolute; right: 12mm; bottom: 5mm; font-size: 7.2pt; color: #56616b; }
+  .page.over { outline: 2.5pt solid #d1342f; }
+  .page.over::before { content: "이 쪽 넘침 · 아래가 다음 쪽으로 밀림"; position: absolute; left: 12mm; bottom: 4.5mm; color: #fff; background: #d1342f; font-size: 8pt; padding: 0.6mm 2mm; z-index: 2; }
+  .fill { position: absolute; left: 0; top: 0; width: 4px; background: #1f5a6e; opacity: .55; }
+  #panel { position: fixed; top: 10px; right: 10px; width: 330px; max-height: calc(100vh - 20px); overflow: auto; background: #fff; border: 1px solid #c9d0d6; border-radius: 6px; padding: 10px 12px; font: 12px/1.4 Pretendard, sans-serif; box-shadow: 0 2px 12px rgba(0,0,0,.3); z-index: 10; }
+  #panel h4 { margin: 8px 0 4px; font-size: 12px; color: #1f5a6e; }
+  #panel label { display: grid; grid-template-columns: 112px 1fr 58px; gap: 6px; align-items: center; margin: 2px 0; }
+  #panel input[type=range] { width: 100%; }
+  #panel .v { text-align: right; font-variant-numeric: tabular-nums; color: #1c2329; }
+  #panel button { margin: 6px 4px 0 0; padding: 4px 8px; font: inherit; border: 1px solid #1f5a6e; background: #1f5a6e; color: #fff; border-radius: 4px; cursor: pointer; }
+  #panel button.alt { background: #fff; color: #1f5a6e; }
+  #panel .hint { color: #56616b; font-size: 11px; margin-top: 6px; }
+  #pages { font-weight: 700; }
+}
+@media print { #panel { display: none; } .fill { display: none; } }
+th, td { border: var(--table-line) solid var(--line); padding: var(--cell-pad-y) var(--cell-pad-x); vertical-align: top; text-align: left; }
+thead th { background: var(--soft); font-weight: 660; }
+td.k { width: var(--key-col); background: var(--key); color: var(--sub); font-weight: 620; }
+code, .mono { font-family: "DejaVu Sans Mono", "Pretendard", monospace; font-size: 7.6pt; }
+.hash { font-family: "DejaVu Sans Mono", monospace; font-size: 7.3pt; word-break: break-all; }
+pre { background: var(--soft); border: var(--table-line) solid var(--line); padding: 1.8mm 2.6mm; font-family: "DejaVu Sans Mono", "Pretendard", monospace; font-size: 7.2pt; line-height: 1.35; margin: 1mm 0 1.4mm; white-space: pre-wrap; }
+.note { color: var(--sub); font-size: var(--font-small); margin-bottom: 0; }
+ol.steps { padding-left: 4.5mm; margin: 0; }
+ol.steps > li { margin-bottom: 1.2mm; }
+ul.tight { margin: 0; padding-left: 3.6mm; }
+ul.tight li { margin: 0; }
+.toc { width: 100%; border-collapse: collapse; margin-bottom: 0; }
+.toc td { border: none; border-bottom: var(--table-line) solid var(--line); padding: 0.55mm 1mm; }
+.toc td.n { width: 7mm; color: var(--accent); font-weight: 720; font-size: 10pt; }
+.toc td.t { width: 48mm; font-weight: 680; }
+.toc td.d { color: var(--sub); }
+.toc td.p { width: 11mm; text-align: right; color: var(--sub); }
+.team th, .team td { vertical-align: middle; }
+.team .nm { width: var(--team-name-col); font-weight: 700; white-space: nowrap; }
+.team .pos { width: var(--team-pos-col); }
+.team .pos b { display: block; }
+.team .pos span { color: var(--sub); font-size: var(--font-small); white-space: nowrap; }
+.perf td.k { width: var(--perf-axis-col); }
+.axis td { background: var(--soft); padding-top: 1.1mm; padding-bottom: 1.1mm; }
+.axis .tag { display: inline-block; min-width: 26mm; font-weight: 740; color: var(--accent); }
+.axis .desc { color: var(--ink); }
+.terr th, .terr td { text-align: center; padding: 1mm 0.6mm; }
+.terr th { font-size: 7.2pt; }
+.low { color: var(--warn); font-weight: 680; }
+/* 보고서 · 책 꼴 */
+.cover-page { display: flex; flex-direction: column; justify-content: space-between; }
+@media print { .cover-page { height: 272mm; } }
+.cv-top { border-top: 2.4pt solid var(--accent); padding-top: 6mm; margin-top: 38mm; }
+.cv-title { font-size: 24pt; line-height: 1.22; margin: 2mm 0 4mm; }
+.cv-sub { color: var(--sub); font-size: 10pt; max-width: 150mm; margin: 0; }
+.cv-meta td { padding: 1.6mm 2mm; font-size: 8.6pt; }
+.cv-meta td.k { width: 26mm; }
+.cv-team { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8mm 6mm; }
+.lof td.t { width: 22mm; }
+h3.first { margin-top: 0; }
+caption { caption-side: top; text-align: left; font-weight: 660; font-size: var(--font-table); color: var(--ink); padding-bottom: 1mm; }
+figure { margin: 1mm 0 var(--table-gap); }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: var(--font-table); font-weight: 600; margin-top: 1mm; }
+figcaption .note { font-weight: 400; }
+table.sum td { padding: 1.6mm 2mm; }
+.steps-t td { font-size: 7.6pt; }
+.plan td { font-size: 7.6pt; }
+
+.flow .sec { break-inside: auto; }
+.flow table, figure { break-inside: avoid; }
+@media screen { .page.flow { height: auto; min-height: 297mm; overflow: visible; } }
+</style>
+</head>
+<body>
+<!-- 1 쪽: 표지 -->
+<section class="page cover-page">
+  <div class="cv-top">
+    <div class="kicker">팀 공식 산출물 · 실험 종합 보고서</div>
+    <h1 class="cv-title">FOOTHOLD 사족보행 강화학습<br>실험 종합 보고서</h1>
+    <p class="cv-sub">Unitree Go2 지형 적응 보행 정책을 시뮬레이션에서 학습하고, 실기 Go2 X 로 옮기기까지의 실험 기록과 결과</p>
+  </div>
+  <table class="cv-meta">
+    <tr><td class="k">프로젝트명</td><td><b>FOOTHOLD: Sim-to-Field, Terrain-Adaptive Mission Platform for Legged Robots</b><br>시뮬에서 현장까지, 미경험 험지 사족보행 로봇 임무 플랫폼</td></tr>
+    <tr><td class="k">과정명</td><td>인공지능사관학교 7기 AI 도약과정</td></tr>
+    <tr><td class="k">팀명</td><td>FOOTHOLD (실증-02)</td></tr>
+    <tr><td class="k">팀원</td><td>
+      <div class="cv-team">
+        <div><b>오흥재</b> 팀장 · Physical AI Robotics Lead</div>
+        <div><b>임석헌</b> Robot Learning Engineer</div>
+        <div><b>오현민</b> Robot Operations Engineer</div>
+        <div><b>이민우</b> Autonomous Navigation Engineer</div>
+      </div></td></tr>
+    <tr><td class="k">제출</td><td>최종 산출물 제출 · 2026-12-01</td></tr>
+    <tr><td class="k">판</td><td>v1.0 (2026-12-01)</td></tr>
+    <tr><td class="k">저장소</td><td><a href="https://github.com/foothold-project/foothold-lab">github.com/foothold-project/foothold-lab</a></td></tr>
+  </table>
+</section>
+
+<!-- 2 쪽: 목차 · 그림 · 표 목록 -->
+<section class="page">
+  <div class="toc-title">목차</div>
+  <table class="toc">
+    <tr><td class="n"></td><td class="t">요약</td><td class="d">무엇을 했고, 무엇이 나왔고, 무엇이 남았나</td><td class="p">3 쪽</td></tr>
+    <tr><td class="n">1</td><td class="t">목표와 범위</td><td class="d">1.1 과제 정의 · 1.2 두 정책 계열과 상위 경로 정책 · 1.3 계획의 변화</td><td class="p">4 쪽</td></tr>
+    <tr><td class="n">2</td><td class="t">실험 환경과 방법</td><td class="d">2.1 시뮬레이션 환경 · 2.2 START 기반 정책 · 2.3 AME-2 기반 정책 · 2.4 평가 방법과 판정 규칙</td><td class="p">5 쪽</td></tr>
+    <tr><td class="n">3</td><td class="t">실험 흐름</td><td class="d">3.1 학습 사슬 · 3.2 단계마다 배운 것과 바꾼 것</td><td class="p">6 쪽</td></tr>
+    <tr><td class="n">4</td><td class="t">결과</td><td class="d">4.1 기본 보행 (누적 15,500 회) · 4.2 지형 학습 뒤 채택 정책 (누적 20,900 회) · 4.3 실기 조건 평가 · 4.4 AME-2 기반 정책 · 4.5 상위 경로 정책 (HiPAN)</td><td class="p">7 쪽</td></tr>
+    <tr><td class="n">5</td><td class="t">실기 이관 상태와 한계</td><td class="d">5.1 실기 · 앱 전달물 · 5.2 아직 재지 않은 것 · 5.3 알려진 한계</td><td class="p">9 쪽</td></tr>
+    <tr><td class="n">부록</td><td class="t">A 용어 · B 저장본 목록</td><td class="d">참고 문헌 · 판 이력</td><td class="p">10 쪽</td></tr>
+  </table>
+
+  <div class="toc-title" style="margin-top:7mm">그림과 표</div>
+  <table class="toc lof">
+    <tr><td class="t">그림 3-1</td><td class="d">처음부터 누적 학습 회차로 본 정책 사슬</td><td class="p">6 쪽</td></tr>
+    <tr><td class="t">표 1-1</td><td class="d">계획의 변화 (처음 · 중간 · 최종)</td><td class="p">4 쪽</td></tr>
+    <tr><td class="t">표 2-1</td><td class="d">시뮬레이션 환경 (두 정책 공통 · 정책별)</td><td class="p">5 쪽</td></tr>
+    <tr><td class="t">표 2-2</td><td class="d">평가에 쓰는 지도 세 가지</td><td class="p">5 쪽</td></tr>
+    <tr><td class="t">표 3-1</td><td class="d">단계마다 배운 것과 바꾼 것</td><td class="p">6 쪽</td></tr>
+    <tr><td class="t">표 4-1</td><td class="d">기본 보행 정책의 시뮬 성능 (누적 15,500 회)</td><td class="p">7 쪽</td></tr>
+    <tr><td class="t">표 4-2</td><td class="d">채택 정책과 직전 정책 비교 (누적 20,900 회)</td><td class="p">7 쪽</td></tr>
+    <tr><td class="t">표 4-3</td><td class="d">채택 정책의 알려진 약점</td><td class="p">7 쪽</td></tr>
+    <tr><td class="t">표 4-4</td><td class="d">행동 지연 아래 성능</td><td class="p">8 쪽</td></tr>
+    <tr><td class="t">표 4-5</td><td class="d">지도 켬 · 끔 전환</td><td class="p">8 쪽</td></tr>
+    <tr><td class="t">표 4-6</td><td class="d">AME-2 기반 정책의 지형별 목표 도달률</td><td class="p">8 쪽</td></tr>
+    <tr><td class="t">표 4-7</td><td class="d">상위 경로 정책 (HiPAN) 과제 성공</td><td class="p">8 쪽</td></tr>
+  </table>
+</section>
+
+<!-- 3 쪽: 요약 -->
+<section class="page">
+  <div class="sec">
+    <h2>요약</h2>
+    <p>FOOTHOLD 는 Unitree Go2 사족보행 로봇이 처음 보는 험지에서도 걸을 수 있는 보행 정책을 물리 시뮬레이터 (Isaac Sim · Isaac Lab) 에서 강화학습 (PPO) 으로 만들고, 그 정책을 실기 Go2 X 와 관제 앱으로 옮기는 프로젝트입니다. 이 보고서는 강화학습 실험의 전 과정을 한 줄기로 정리합니다.</p>
+    <table class="sum">
+      <tr><td class="k">한 것</td><td>속도 명령을 따르는 <b>START 기반 정책</b> 을 무작위 신경망에서 시작해 누적 20,900 회까지 학습했습니다 (기본 명령 15,500 회 → 지형 5,400 회). 목표 지점 명령을 쓰는 <b>AME-2 기반 정책</b> 을 사족보행 Go2 로 옮겨 누적 27,001 회 학습했습니다. 보행 정책 위에서 경로를 고르는 <b>상위 경로 정책 (HiPAN)</b> 을 따로 학습했습니다.</td></tr>
+      <tr><td class="k">나온 것</td><td>기본 보행 정책은 평지 13 가지 명령을 정답 지도 · 복원 지도 · 지도 끔 셋 모두에서 64 대 중 63 대 이상 살아서 따릅니다. 지형 학습 뒤 채택한 정책은 평균대 L2~L4 · 상자 L3~L5 · 넓은 빔 L5 · 이어진 지형 일곱 종 L5 를 걷습니다. 실기 조건 평가에서 행동 지연 20 ms 까지 지형 생존이 128 대 중 2 대 넘게 떨어지지 않았습니다. AME-2 기반 teacher 는 12 지형 목표 도달 89.39 % 입니다.</td></tr>
+      <tr><td class="k">남은 것</td><td>저속 몸 흔들림 (roll rms 0.249, 목표 0.237 미만) 과 발 들림 부족 (0.03~0.05 m, 목표 0.05~0.07) 은 채택 뒤의 보완 처방이 두 시드 모두 판정 줄에 못 미쳐 그대로 남았습니다. 틈 · 징검돌 · 평균대 L5 는 아직 배우지 못했습니다. 실기 Go2 X 위에서 Classic · Sport 모드와 같은 셈으로 견주는 다섯 축 실측과 Orin 지연 실측은 <b>진행 중</b> 입니다.</td></tr>
+    </table>
+    <h3>이 보고서를 읽는 법</h3>
+    <ul class="tight">
+      <li>숫자는 모두 실험 원장 (<code>decisions.tsv</code>) 과 계보 문서에 적힌 실측을 옮긴 것입니다. 이 보고서를 쓰면서 다시 재지 않았습니다. 출처는 표 아래 작은 글로 적습니다.</li>
+      <li>「GT | PRED | 끔」 은 정답 높이 지도 · 깊이 카메라로 복원한 지도 · 지도 없이 몸 감각만 쓴 경우를 나란히 적은 값입니다. 실기 로봇이 쓰는 것은 PRED 입니다.</li>
+      <li>「생존」 은 평가 시간 끝까지 넘어지지 않은 것이고, 지형을 「건넌 것」 과 다릅니다.</li>
+      <li>판정 기준은 결과를 보기 전에 원장에 먼저 적었고, 결과를 본 뒤 넓히지 않았습니다. 못 넘은 갈래는 그대로 「버림」 으로 적었습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4 쪽: 1장 -->
+<section class="page">
+  <div class="sec">
+    <h2><span class="no">1.</span>목표와 범위</h2>
+    <h3 class="first">1.1 과제 정의</h3>
+    <p>Isaac Lab 에서 우리가 정의한 험지로 Unitree Go2 의 보행 정책을 학습하고, 학습하지 않은 험지에서 일반화 성능을 검증한 뒤, 그 정책을 실기 Go2 X 에 올려 관제 앱으로 조작합니다. 최종 목표는 실기 Go2 X 에서 우리 정책이 <b>저속에서는 제조사 Classic 모드보다, 고속에서는 Sport 모드보다 나은 보행</b> 을 하는 것입니다. 이를 다섯 축으로 잽니다.</p>
+    <table>
+      <thead><tr><th style="width:36mm">축</th><th>무엇을 재나</th></tr></thead>
+      <tbody>
+        <tr><td class="k">(1) 저속 정밀 안정성</td><td>저속 전진 · 옆걸음 · 회전 때 몸 흔들림 (roll rms) · 엉덩이 좌우 폭 · 발 들림 높이</td></tr>
+        <tr><td class="k">(2) 고속 주행 민첩성</td><td>전진 · 회전의 실제 속도와 흔들림</td></tr>
+        <tr><td class="k">(3) 험지 · 계단 돌파</td><td>지형 종류 · 레벨별 생존과 통과</td></tr>
+        <tr><td class="k">(4) 자세 제어 · 복원력</td><td>서 있을 때 숙임 · 네 다리 하중 · 밀림 버티기 · 넘어진 뒤 회복</td></tr>
+        <tr><td class="k">(5) 모드 전환 유연성</td><td>멈춤 ↔ 출발 · 멈춘 뒤 발 모으기 · 저속 ↔ 고속 · 지도 켬 ↔ 끔</td></tr>
+      </tbody>
+    </table>
+
+    <h3>1.2 두 정책 계열과 상위 경로 정책</h3>
+    <table>
+      <thead><tr><th style="width:36mm">계열</th><th>명령 · 입력</th><th style="width:52mm">용도 · 담당</th></tr></thead>
+      <tbody>
+        <tr><td class="k">START 기반 보행</td><td>몸 속도 명령 (전진 · 옆 · 회전) · 고유감각 + 깊이 카메라로 복원한 발밑 높이 지도</td><td>실기 Go2 X 와 앱의 주 정책 · 오흥재</td></tr>
+        <tr><td class="k">AME-2 기반 보행</td><td>목표 지점 명령 · teacher 는 정답 높이 지도와 몸 선속도 (특권 입력), student 는 지도 추정기 (Mapper) 출력</td><td>앱 시뮬 · 실기 후보 (student) · 임석헌</td></tr>
+        <tr><td class="k">상위 경로 정책 (HiPAN)</td><td>방 · 복도 과제에서 보행 정책에 줄 속도 명령을 고름</td><td>보행 정책 위의 항법 · 오흥재</td></tr>
+      </tbody>
+    </table>
+
+    <h3>1.3 계획의 변화</h3>
+    <p>본문은 최종 계획과 결과로만 씁니다. 계획이 어떻게 바뀌었는지는 아래 표 하나에 모읍니다.</p>
+    <table class="plan">
+      <caption>표 1-1. 계획의 변화 (처음 · 중간 · 최종)</caption>
+      <thead><tr><th style="width:22mm">항목</th><th>처음 (8/19)</th><th>중간 (9/28 ~ 10/18)</th><th>최종 (11/18 ~ 11/25)</th></tr></thead>
+      <tbody>
+        <tr><td class="k">출발점</td><td>NVIDIA 공개 Go2 rough 정책에서 이어 학습 (resume)</td><td>이어 학습을 버리고 무작위 신경망에서 처음부터 학습 (9/28)</td><td>처음부터 한 줄기로 쌓은 사슬 (EX-40 → EX-41 → EX-42)</td></tr>
+        <tr><td class="k">학습 범위</td><td>험지 일반화 (전진 위주)</td><td>기본 명령 13 가지 · 서기 · 물리값 흔들기 (DR) 를 처음부터 함께</td><td>기본 보행 → 지형 (행동 묶음별) → 실기 대비 보완</td></tr>
+        <tr><td class="k">방법</td><td>우리 방식 보상 조정</td><td>START · AME-2 논문에 충실하게 (10/18)</td><td>START 기반을 실기 주 정책으로, AME-2 기반은 앱 시뮬 · 실기 후보로</td></tr>
+        <tr><td class="k">실기</td><td>순정 보행 + SLAM · Nav2 자율 주행 (트랙 B)</td><td>Go2 EDU 순정 · 깊이 카메라 D435i 추가</td><td>우리 정책을 Go2 X 저수준 제어로 올림 · 앱 조작</td></tr>
+        <tr><td class="k">까닭</td><td>8/19 팀 합의 정의</td><td>이어 학습 판에서 표준편차 폭주 9 건 · 배포본이 멈추거나 돌지 못함</td><td>실기 Classic · Sport 와의 비교가 최종 판단 기준이 됨 (팀장 11/25)</td></tr>
+      </tbody>
+    </table>
+    <p class="note">출처: <code>deliverables/final/final-report.md</code> 1 절 (8/19 정의) · <a href="https://github.com/foothold-project/foothold-lab/blob/main/docs/research/20261108-lineage-0-why-ex40.md">계보 0</a> · 실험 원장 11/18 · 11/25 목표 줄.</p>
+  </div>
+</section>
+
+<!-- 5 쪽: 2장 (1) -->
+<section class="page flow">
+  <div class="sec">
+    <h2><span class="no">2.</span>실험 환경과 방법</h2>
+    <h3 class="first">2.1 시뮬레이션 환경</h3>
+    <table>
+      <caption>표 2-1. 시뮬레이션 환경 (위 다섯 줄은 두 정책 공통, 아래는 정책별)</caption>
+      <thead><tr><th style="width:27mm">항목</th><th>START 기반</th><th>AME-2 기반</th></tr></thead>
+      <tbody>
+        <tr><td class="k">대상 로봇</td><td colspan="2">Unitree Go2 (12 관절 사족보행)</td></tr>
+        <tr><td class="k">시뮬레이터</td><td colspan="2">Isaac Sim 5.1.0 · Isaac Lab 2.3.2 · PyTorch 2.7.0</td></tr>
+        <tr><td class="k">데이터 수집</td><td colspan="2">병렬 환경에서 PPO 롤아웃. 학습 1 회마다 환경당 24 스텝을 모아 정책을 고친다</td></tr>
+        <tr><td class="k">제어 주기</td><td colspan="2">물리 0.005 초 · 행동 4 스텝마다 = 50 Hz</td></tr>
+        <tr><td class="k">출력 행동</td><td colspan="2">12 관절 목표 위치 오프셋 (기본 자세 기준 · 배율 0.25)</td></tr>
+        <tr><td class="k">병렬 환경 수</td><td>3,072 (11/11 부터 GPU 두 장 6,144)</td><td>4,096</td></tr>
+        <tr><td class="k">강화학습 라이브러리</td><td>rsl-rl-lib 3.1.2</td><td>AME-2 공개 코드의 rsl_rl 5.0.0</td></tr>
+        <tr><td class="k">정책 망</td><td>MLP 512 · 256 · 128 (actor 입력 98) + 깊이 영상 → 높이 지도 복원 모듈</td><td>AME2GazeModel (시선 창 12 × 10 · attention) · critic 16 전문가 MoE</td></tr>
+        <tr><td class="k">물리값 흔들기 (DR)</td><td colspan="2">마찰 0.2~1.2 · 질량 −1~+3 kg · 무게중심 ±5 cm · 관절 이득 · 모터 세기 0.9~1.1 · 행동 지연 0~15 ms · 밀기 (START 기반 학습 설정 기준)</td></tr>
+      </tbody>
+    </table>
+    <p class="note">출처: <a href="https://github.com/foothold-project/foothold-lab/tree/main/deliverables/FOOTHOLD_UnitreeGo2_RL_Data_Deliverable">데이터 산출물 명세서</a> 5 절 · <code>foothold_s2/curriculum/ex40.yaml</code>.</p>
+
+    <h3>2.2 START 기반 정책</h3>
+    <p>START 논문의 구조를 따라, 정책이 고유감각 (관절 위치 · 속도, IMU, 명령, 직전 행동) 과 발밑 높이 지도의 잠재 특징을 받습니다. 높이 지도는 학습 중에는 정답 지도 (Height Scanner) 를 함께 쓰고, 실기에서는 깊이 카메라 영상에서 복원한 지도를 씁니다. 학습은 커리큘럼으로 진행했습니다. 쉬운 명령부터 회차에 따라 하나씩 열고 (전진 → 제자리 회전 · 서기 → 걸으며 돌기 · 후진 · 옆 → 대각 → 저속), 그 뒤 DR 을 전체 범위로 넓히고, 정답 지도를 복원 지도로 바꾼 다음 지형을 배웁니다.</p>
+
+    <h3>2.3 AME-2 기반 정책</h3>
+    <p>이족보행용 AME-2 공개 구현을 사족보행 Go2 로 옮겼습니다. teacher 는 정답 높이 지도와 몸 선속도라는 실기에서 얻을 수 없는 특권 입력을 쓰므로 앱 시뮬 전용입니다. 실기용으로는 teacher 를 따라 배우는 student 정책과 깊이 영상에서 높이 지도를 만드는 지도 추정기 (Mapper) 를 학습했습니다 (<b>진행 중</b> · 4.4 절).</p>
+
+    <h3>2.4 평가 방법과 판정 규칙</h3>
+    <table>
+      <caption>표 2-2. 평가에 쓰는 지도 세 가지</caption>
+      <thead><tr><th style="width:22mm">표기</th><th>무엇</th><th style="width:60mm">왜 같이 재나</th></tr></thead>
+      <tbody>
+        <tr><td class="k">GT</td><td>시뮬이 아는 정답 높이 지도</td><td>지도 품질과 상관없는 정책 자체의 능력</td></tr>
+        <tr><td class="k">PRED</td><td>깊이 카메라 영상에서 복원한 높이 지도</td><td>실기 로봇이 실제로 쓰는 조건</td></tr>
+        <tr><td class="k">끔</td><td>지도 입력을 0 으로 두고 몸 감각만 사용</td><td>깊이 입력이 끊겼을 때의 대비책</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th style="width:36mm">규칙</th><th>내용</th></tr></thead>
+      <tbody>
+        <tr><td class="k">표본</td><td>평가는 같은 명령으로 64 · 128 · 256 대를 동시에 걷게 하고, 시드 두 개 이상 (42 · 43 등) 으로 방향이 같은지 본다. 한 시드 64 대 값은 추세로 읽지 않는다</td></tr>
+        <tr><td class="k">결과 전 등록</td><td>판정 줄 (예: 저속 roll rms 0.237 미만 · 지형 생존 감소 −5 이내) 은 결과가 나오기 전에 원장에 적는다. 결과를 본 뒤 기준을 넓히지 않는다</td></tr>
+        <tr><td class="k">처방 검토</td><td>처방 하나를 넣기 전에 「생각한 가설 · 가를 숫자와 판정 줄 · 검토 세션의 반대 의견」 세 칸을 채운다. 셋 중 하나라도 비면 넣지 않는다</td></tr>
+        <tr><td class="k">경계 평가</td><td>학습 250 회마다 학습을 멈추고 GPU 로 공식 평가. 50 회마다 CPU 32 대 탐침으로 저속 전진을 조기 경보</td></tr>
+        <tr><td class="k">실기 대비</td><td>실기 Classic · Sport 기록과 같은 셈 (같은 명령 · 같은 지표) 으로 시뮬에서도 잰다. ONNX 로 내보낸 정책은 원본과 행동 차 1e-4 이하를 관문으로 둔다</td></tr>
+      </tbody>
+    </table>
+    <p class="note">출처: 실험 운영 규칙 (<code>inbox/jay/20261019-design/RULES-HUB.md</code>) · 실험 원장 11/25 목표 줄.</p>
+  </div>
+</section>
+
+<!-- 7 쪽: 3장 (1) -->
+<section class="page flow">
+  <div class="sec">
+    <h2><span class="no">3.</span>실험 흐름</h2>
+    <h3 class="first">3.1 학습 사슬</h3>
+    <p>채택 정책은 무작위 신경망 (m0) 에서 시작해 한 줄기로 이어 쌓은 사슬의 끝입니다. 그림 3-1 은 누적 학습 회차를 가로축으로 단계마다 쌓은 양을 보입니다.</p>
+    <figure>
+      <svg viewBox="0 0 720 210" class="chain" role="img" aria-label="누적 학습 회차 사슬">
+        <g font-family="Pretendard" font-size="10.5" fill="#1c2329">
+          <line x1="20" y1="120" x2="700" y2="120" stroke="#c9d0d6" stroke-width="1"/>
+          <!-- scale: 20,900 -> 680 px; 1 회 = 0.032536 px -->
+          <rect x="20" y="96" width="195.2" height="24" fill="#9fb5bf"/>
+          <rect x="215.2" y="96" width="195.2" height="24" fill="#7f9daa"/>
+          <rect x="410.4" y="96" width="32.5" height="24" fill="#5f8696"/>
+          <rect x="442.9" y="96" width="8.1" height="24" fill="#4d7888"/>
+          <rect x="451.0" y="96" width="65.1" height="24" fill="#3f6c7c"/>
+          <rect x="516.1" y="96" width="8.1" height="24" fill="#2f6072"/>
+          <rect x="524.2" y="96" width="167.6" height="24" fill="#1f5a6e"/>
+          <rect x="691.8" y="96" width="8.2" height="24" fill="#a3412c"/>
+          <text x="117" y="88" text-anchor="middle">EX-40 · 6,000</text>
+          <text x="117" y="140" text-anchor="middle" fill="#56616b">기본 명령 · 서기 · DR 0.5</text>
+          <text x="313" y="88" text-anchor="middle">EX-41 · 6,000</text>
+          <text x="313" y="140" text-anchor="middle" fill="#56616b">DR 1.0 · 연속 지형 L5</text>
+          <text x="426" y="62" text-anchor="middle">0 단계</text>
+          <text x="426" y="74" text-anchor="middle" fill="#56616b">복원 지도</text>
+          <text x="483" y="88" text-anchor="middle">E0 · E1 · E1F</text>
+          <text x="483" y="156" text-anchor="middle" fill="#56616b">저속 · 깃발</text>
+          <text x="608" y="88" text-anchor="middle">지형 학습 E2 ~ E2b</text>
+          <text x="608" y="140" text-anchor="middle" fill="#56616b">행동 묶음별 지형</text>
+          <text x="696" y="62" text-anchor="end" fill="#a3412c">F 보완 250</text>
+          <g fill="#56616b" font-size="9.5">
+            <line x1="20" y1="120" x2="20" y2="170" stroke="#c9d0d6"/><text x="20" y="182" text-anchor="middle">0</text>
+            <line x1="410.4" y1="120" x2="410.4" y2="170" stroke="#c9d0d6"/><text x="410.4" y="182" text-anchor="middle">12,000</text>
+            <line x1="524.2" y1="120" x2="524.2" y2="170" stroke="#c9d0d6"/><text x="524.2" y="182" text-anchor="middle">15,500</text>
+            <line x1="691.8" y1="120" x2="691.8" y2="170" stroke="#c9d0d6"/><text x="672" y="182" text-anchor="middle">20,650</text>
+            <line x1="700" y1="120" x2="700" y2="196" stroke="#c9d0d6"/><text x="700" y="206" text-anchor="end">20,900</text>
+          </g>
+        </g>
+      </svg>
+      <figcaption>그림 3-1. 처음부터 누적 학습 회차로 본 정책 사슬. 막대 길이는 단계마다 더 배운 회차다. 15,500 은 기본 보행 정본, 20,900 은 최종 채택 정책 (지형 학습 뒤 보완 250 회).<br><span class="note">출처: 각 실행의 <code>startup_receipt.json</code> 누적 회차 · 계보 5 · 계보 8. 지형 학습 구간 (15,500 ~ 20,650) 은 여러 판을 거쳤고 그 중간 부모 연결은 일부 미확인.</span></figcaption>
+    </figure>
+
+    <h3>3.2 단계마다 배운 것과 바꾼 것</h3>
+    <p>각 단계는 앞 단계에서 남은 약점을 다음 설계의 출발점으로 삼았습니다. 자세한 기록은 계보 문서 0 ~ 8 에 있습니다.</p>
+
+    <table class="steps-t">
+      <caption>표 3-1. 단계마다 배운 것과 바꾼 것</caption>
+      <thead><tr><th style="width:24mm">단계 · 기간</th><th style="width:17mm">누적 회차</th><th>무엇이 남았나 (배운 것)</th><th>다음에 무엇을 바꿨나</th></tr></thead>
+      <tbody>
+        <tr><td class="k">이어 학습 판<br><span class="note">8월 ~ 9/28</span></td><td>(NVIDIA 위 1,501)</td><td>전진 전용이라 멈추거나 돌지 못함. 명령을 되살리자 표준편차 폭주 9 건. 모든 폭주 판에 같이 있던 것은 이어 학습</td><td>처음부터 학습으로 전환 · 학습률 1e-4 → 1e-3</td></tr>
+        <tr><td class="k">처음부터 판 EX-32 ~ 39<br><span class="note">10월</span></td><td>1,501 판 여럿</td><td>세 판으로 나눠 배운 명령을 부모 위에 이어 붙이니 설정이 판마다 달라 원인을 가를 수 없음</td><td>한 프로세스 · 한 설정으로 m0 부터 다시 (EX-40)</td></tr>
+        <tr><td class="k">EX-40<br><span class="note">10/31 ~ 11/02</span></td><td>6,000</td><td>26 칸 생존 60/64 이상 · 서기 64/64. 남은 것: 후진 1.0 · 좌우 차 · 뒷다리 끌림 · 몸 돌기 · 밀기</td><td>후진 범위 넓힘 · 좌우 몫 같게 · 스윙 벌점 · 밀기 2.0 m/s</td></tr>
+        <tr><td class="k">EX-41<br><span class="note">11/02 ~ 11/07</span></td><td>12,000</td><td>DR 1.0 · 연속 지형 L5 · 유지 판정 통과 · 밀기 1.5 m/s 9 칸 통과. 남은 것: 후진 1.0 · 좌우 대칭</td><td>복원 지도로 1,000 회 보완 (0 단계)</td></tr>
+        <tr><td class="k">EX-42 0 단계<br><span class="note">11/07 ~ 11/08</span></td><td>13,000</td><td>어려운 지형 오차 조금 줄어듦 · 옆걸음 추종 몇 cm/s 나빠짐</td><td>저속 전진 0.1 m/s 를 따로 가르침 (E1)</td></tr>
+        <tr><td class="k">E0 · E1 · E1F<br><span class="note">11/11 ~ 11/16</span></td><td>15,500</td><td>저속 전진 0.1 m/s 를 배우는 데 실행 폴더 44 개. 원인은 탐색 잡음에 기대 걷는 것 · 학습률 붕괴 · 지각 학습률</td><td>깃발 따라가기 (E1F) 뒤 <b>기본 보행 정본</b> 으로 채택 (11/17)</td></tr>
+        <tr><td class="k">지형 학습 E2<br><span class="note">11/17 ~ 11/19</span></td><td>~17,100</td><td>징검돌을 넣으면 저속 전진이 무너짐. 빔 메시의 턱 · 건넘과 무관한 레벨 올림 규칙 · 너무 높은 듬성 상한 셋을 고침</td><td>지형을 행동 묶음으로 다시 짬 (틈 · 넓은 문 → E3 → E4 → E5)</td></tr>
+        <tr><td class="k">E2b<br><span class="note">~ 11/24</span></td><td>20,650</td><td>평균대 L2~L4 · 상자 L3~L5 · 넓은 빔 L5 · 이어진 지형 일곱 종 L5 · 깃발. 저속 몸 흔들림이 커짐 (roll rms 0.312)</td><td>F 단계: 서기 · 직진 대칭 · 저속 흔들림 보완</td></tr>
+        <tr><td class="k">F 보완 Gamp3s2<br><span class="note">11/26 ~ 11/29</span></td><td><b>20,900</b></td><td>저속 roll rms 0.312 → 0.249 · 옆 0.382 → 0.312. 목표 0.237 은 못 넘음</td><td><b>최종 채택</b> (팀장 11/29). 그 뒤 보완 처방은 판정 줄 미달로 버림</td></tr>
+      </tbody>
+    </table>
+    <p class="note">출처: 계보 0 · 1 · 3 · 4 · 5 · 7 · 8 (<code>docs/research/</code>) · 실험 원장. 「누적 회차」 는 무작위 신경망에서부터 센 학습 횟수.</p>
+  </div>
+</section>
+
+<!-- 9 쪽: 4.1 -->
+<section class="page flow">
+  <div class="sec">
+    <h2><span class="no">4.</span>결과</h2>
+    <h3 class="first">4.1 기본 보행 정책 (누적 15,500 회)</h3>
+    <p>지형을 배우기 전의 기본 보행입니다. 데이터 산출물 1 (<code>model_15500.pt</code>) 로 제출했고, 그 뒤 모든 지형 학습이 이 저장본에서 갈라졌습니다.</p>
+    <table class="perf">
+      <caption>표 4-1. 기본 보행 정책의 시뮬 성능 (64 대 · 시드 42 · GT | PRED | 끔)</caption>
+      <thead><tr><th style="width:var(--perf-axis-col)">축</th><th>조건</th><th style="width:var(--perf-result-col)">결과</th></tr></thead>
+      <tbody>
+        <tr><td class="k" rowspan="3">명령 추종</td><td>전진 0.5 · 1.0 m/s (속도 오차 중앙값)</td><td>0.041 | 0.042 · 0.076 | 0.076 m/s</td></tr>
+        <tr><td>옆 ±0.5 · 후진 0.5 · 1.0 m/s (속도 오차 중앙값)</td><td>0.047 ~ 0.050 · 0.054 · 0.090 m/s</td></tr>
+        <tr><td>13 명령 × 지도 셋 = 39 칸 생존</td><td>최저 63 / 64 (지도 끔 · 후진 1.0)</td></tr>
+        <tr><td class="k" rowspan="2">느린 걸음</td><td>전진 0.1 m/s 성공 · 평지 L0 · 단차 L5</td><td>57 | 55 | 59 · 54 | 56 | 54</td></tr>
+        <tr><td>전진 0.2 m/s 성공 · 평지 L0</td><td>63 | 63 | 64</td></tr>
+        <tr><td class="k">옆 걸음</td><td>옆 +0.2 · −0.2 m/s 성공 · L5</td><td>60 | 59 | 60 · 57 | 57 | 53</td></tr>
+        <tr><td class="k">깃발 따라가기</td><td>출발 90 · 180 도 틀어 깃발로</td><td>64 | 64 | 64 · 몸 정렬 1.86 ~ 1.96 초</td></tr>
+        <tr><td class="k" rowspan="3">지형 종류 L0 생존<br><span class="note">(32 대 · GT | PRED)</span></td><td>이어진 지형 8 종 · 높이 오르내리기 18 종</td><td>8 종 모두 32 | 32 · 17 종 32 | 32</td></tr>
+        <tr><td>틈 넘기 3 종</td><td>23 | 32 · 25 | 18 · 32 | 32 (L3 부터 무너짐)</td></tr>
+        <tr><td>좁은 곳만 딛기 (빔 · 평균대 · 징검돌)</td><td>넓은 빔 32 | 32 · 평균대 29 | 32 · 징검돌 높은 것 <span class="low">8 | 2</span></td></tr>
+        <tr><td class="k">지도 사용</td><td>지도 이득 = 맞는 지도 − 평평한 지도, 첫 틈 넘음 (64 대)</td><td>전진 1.0 m/s 에서 틈 L1 +14.3 · 평균대 L1 +17.3 대 · 실기 카메라 장착 세 위치의 복원 지도 이득 +14.3 ~ +15.3</td></tr>
+      </tbody>
+    </table>
+    <p class="note">출처: <a href="https://github.com/foothold-project/foothold-lab/blob/main/docs/research/20261119-lineage-6-canon3-m15500.md">계보 6</a> · 데이터 산출물 명세서 3 절. 듬성한 지형 (틈 L3 이상 · 징검돌 · 좁은 빔) 은 이 단계에서 배우지 않았다.</p>
+
+    <h3>4.2 지형 학습 뒤 채택 정책 (누적 20,900 회)</h3>
+    <p>팀장은 2026-11-29 에 지형 학습 뒤 보완판 Gamp3s2 m250 (sha256 <code>3a5f4670d03a…</code>) 을 실기 · 앱 적용의 기준 정책으로 채택했습니다. 모든 목표를 넘었다는 뜻은 아니며, 약점은 표 4-3 에 그대로 남깁니다. 표 4-2 의 s4 는 같은 시기 비교 후보입니다.</p>
+    <table>
+      <caption>표 4-2. 채택 정책과 직전 정책 비교</caption>
+      <thead><tr><th style="width:30mm">검토 축</th><th>결과</th><th style="width:50mm">읽는 법</th></tr></thead>
+      <tbody>
+        <tr><td class="k">저속 몸 흔들림</td><td>E2b → 채택 정책 roll rms: 저속 0.312 → 0.249 · 옆 0.382 → 0.312 · 회전 0.331 → 0.291</td><td>줄었으나 목표 0.237 · 0.302 · 0.268 은 못 넘음</td></tr>
+        <tr><td class="k">빠른 걸음 · 회전</td><td>전진 1.2 · 옆걸음은 채택 정책이 유리. 빠른 제자리 회전 1.5 · 2.0 과 후진 0.5 는 s4 가 유리</td><td>모든 명령에서 우세하지는 않음</td></tr>
+        <tr><td class="k">지형 걷기</td><td>일곱 칸 중 채택 정책이 높은 칸 다섯 · s4 가 높은 칸 하나 · 같은 칸 하나</td><td>평균대 L2~L4 · 상자 L4~L5 에서 높음, 상자 L3 은 낮음</td></tr>
+        <tr><td class="k">밀림 버티기</td><td>버틴 최대 단은 같음. 3.0 단 생존 합 서기 612 대 541 · 걷기 706 대 586 (/768)</td><td>센 밀기에서 생존 이점</td></tr>
+        <tr><td class="k">기본 명령 유지</td><td>유지표와 명령 13 칸 GT · PRED 모두 통과</td><td>평균대 L5 는 따로 실패 (표 4-3)</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <caption>표 4-3. 채택 정책의 알려진 약점</caption>
+      <thead><tr><th style="width:30mm">약점</th><th>수치</th><th style="width:50mm">뜻</th></tr></thead>
+      <tbody>
+        <tr><td class="k">저속 흔들림</td><td>roll rms 0.249 (기준 0.237 미만)</td><td>채택 뒤 보완 처방도 기준 미달</td></tr>
+        <tr><td class="k">발 들림</td><td>네 다리 0.049 · 0.027 · 0.038 · 0.028 (목표 0.05 ~ 0.07)</td><td>발을 충분히 들지 않음</td></tr>
+        <tr><td class="k">느린 옆 +0.1</td><td>추종 비 0.460 (PRED · 관측 잡음 켬)</td><td>요구 속도의 절반 아래</td></tr>
+        <tr><td class="k">평균대 L5</td><td>전진 1.0 끝 생존 GT 15/32 · PRED 14/32 (기준 30)</td><td>실패</td></tr>
+        <tr><td class="k">상자 L3</td><td>256 대 생존 GT 238 → 175 · PRED 244 → 183</td><td>직전 정책보다 나빠짐</td></tr>
+        <tr><td class="k">좁은 평균대 위 정지</td><td>평균대 L4 생존 걷기 103/128 → 정지 36/128</td><td>좁은 곳에서 서기가 어려움</td></tr>
+        <tr><td class="k">멈춘 뒤 발 모으기</td><td>멈춘 뒤 뒷발 폭이 서기보다 4.4 cm (GT) 넓은 채 멈춤</td><td>다시 모으는 걸음이 없음. 학습 갈래는 닫음</td></tr>
+      </tbody>
+    </table>
+    <p class="note">출처: <a href="https://github.com/foothold-project/foothold-lab/blob/main/docs/research/20261129-lineage-8-canon-gamp3s2-m250.md">계보 8</a> (원장 3024 ~ 3262 행) · 원장 3313 행 (11/30 00:39 · 128 대 · 시드 42 43).</p>
+
+    <h3 style="break-before:page">4.3 실기 조건 평가</h3>
+    <p>실기에는 시뮬에 없는 지연과 깊이 입력 끊김이 있습니다. 채택 정책을 이 조건에서 다시 쟀습니다 (11/30 · 128 대 · 시드 42 43, 일부 44 45). 기준 정책 m15500 도 같은 셈으로 재어 견줍니다. 학습 때 행동 지연 DR 은 0 ~ 15 ms 였습니다.</p>
+    <table>
+      <caption>표 4-4. 행동 지연 아래 성능 (0 → 10 → 15 → 20 ms)</caption>
+      <thead><tr><th style="width:36mm">항목</th><th>채택 정책</th><th style="width:52mm">기준 정책 m15500</th></tr></thead>
+      <tbody>
+        <tr><td class="k">지형 L5 생존 (128 대)</td><td>0 → 20 ms 가장 큰 내림 −2/128 (계단 GT 127 → 125) · 나머지 128 유지</td><td></td></tr>
+        <tr><td class="k">넓은 빔 L5 PRED (256 대)</td><td>255 → 256 (+1)</td><td>229 → 193 (−36 · 시드 넷 모두 내림)</td></tr>
+        <tr><td class="k">평지 저속 roll rms (GT)</td><td>0.249 → 0.237 → 0.248 → <span class="low">0.361</span></td><td></td></tr>
+        <tr><td class="k">평지 옆걸음 roll rms (GT)</td><td>0.316 → 0.297 → 0.327 → <span class="low">0.487</span></td><td></td></tr>
+        <tr><td class="k">평지 생존</td><td>넘어짐 0 ~ 3 /128 (넘어진 대는 평가 칸 끝 탓으로 확인, 칸 안 넘어짐 0)</td><td></td></tr>
+        <tr><td class="k">서기 밀림 버틴 단</td><td>2.5 → 15 ms 2.0 → 20 ms 2.0 (세 시드 모두)</td><td>2.5 → 2.0 → 2.0</td></tr>
+        <tr><td class="k">걷기 0.5 밀림 3.0 단 생존 합 (/768)</td><td>706 → 620 → 575</td><td>661 → 556 → 496</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <caption>표 4-5. 지도 켬 · 끔 전환 (넓은 빔 L5 · 전진 0.7 · 걸음 120 에 전환 · 128 대)</caption>
+      <thead><tr><th style="width:36mm">조건</th><th>전환 뒤 넘어진 대</th><th style="width:52mm">읽는 법</th></tr></thead>
+      <tbody>
+        <tr><td class="k">PRED 내내</td><td>1</td><td>지도가 있으면 빔을 건넘</td></tr>
+        <tr><td class="k">끔 내내</td><td>94</td><td>빔에서는 지도가 꼭 필요</td></tr>
+        <tr><td class="k">PRED → 끔</td><td>59 (끝 생존 69/128)</td><td>빔 위에서 지도가 끊기면 절반이 떨어짐</td></tr>
+        <tr><td class="k">끔 → PRED</td><td>2 (끝 생존 126/128)</td><td>지도를 다시 켜면 건짐</td></tr>
+      </tbody>
+    </table>
+    <p class="note">출처: 실험 원장 3316 · 3320 · 3324 · 3325 · 3329 · 3331 · 3333 행 (2026-11-30). 빈 칸은 같은 셈으로 재지 않은 것. 평지 전환 (지형 없이) 은 전환 없는 판과 넘어짐이 같았다 (원장 3319 행). 20 ms 에서 흔들림이 커지므로 실기 밀기 시험은 2.0 단 아래에서 시작하기를 권고한다 (결정 전).</p>
+
+    <h3>4.4 AME-2 기반 정책</h3>
+    <p>teacher 는 데이터 산출물 2 (<code>model_27000.pt</code> · 누적 27,001 회) 로 제출했습니다. 12 지형 × 10 단계 · 평가 시드 4 개 · 지형마다 4,000 에피소드에서 목표 도달 <b>89.39 %</b> (42,906 / 48,000) 입니다.</p>
+    <table class="terr">
+      <caption>표 4-6. AME-2 기반 teacher 의 지형별 목표 도달률 (%)</caption>
+      <thead><tr><th>rough</th><th>stair_down</th><th>stair_up</th><th>boxes</th><th>discrete</th><th>climb_up</th><th>climb_down</th><th>steps</th><th>stones</th><th>gap</th><th>pallets</th><th>beam</th></tr></thead>
+      <tbody>
+        <tr><td>99.38</td><td>99.35</td><td>97.97</td><td>95.88</td><td>97.50</td><td>96.85</td><td>97.75</td><td>96.42</td><td class="low">55.73</td><td class="low">62.75</td><td>85.28</td><td>87.80</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th style="width:36mm">실기 후보 (student)</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td class="k">묶음</td><td>student 정책 + 지도 추정기 (Mapper) ONNX 묶음 m20000 · 제출 대상 아님 (계약서에 「전달물 아님」 명시) · <b>진행 중</b></td></tr>
+        <tr><td class="k">출력 일치 (x86)</td><td>원본 TorchScript 와 ONNX 의 차이 · 거친 지형 · 계단 각 200 걸음: 행동 최대 2.1e-6 (기준 1e-4) · 지도 높이 최대 0.019 mm (기준 1 mm) · 통과</td></tr>
+        <tr><td class="k">아직 안 한 것</td><td>Orin 위 같은 시험과 매퍼 + 정책 한 주기 지연 · 받침대 위 서기 · 위치 추정과 명령 연결</td></tr>
+      </tbody>
+    </table>
+    <p class="note">출처: 데이터 산출물 명세서 4 절 · 시험 벡터 결과 (2026-11-30 · onnxruntime 1.18.1 CPU) · foothold-lab PR #955. 시험 벡터의 「평지」 칸은 기록에 평지가 없어 거친 지형 L4 로 대신했다.</p>
+
+    <h3>4.5 상위 경로 정책 (HiPAN)</h3>
+    <table>
+      <caption>표 4-7. 상위 경로 정책 과제 성공 (같은 1,200 과제 짝 · 정답 지도)</caption>
+      <thead><tr><th style="width:56mm">짝</th><th style="width:28mm">성공</th><th>읽는 법</th></tr></thead>
+      <tbody>
+        <tr><td class="k">상위 m2000 + 이전 하위 보행</td><td>594 / 1,200 (49.5 %)</td><td>기준</td></tr>
+        <tr><td class="k">상위 m2000 + 채택 하위 보행</td><td>537 / 1,200 (44.8 %)</td><td>−4.75 %p · 실패는 시간 초과 · 정체 쪽에서 늘어남</td></tr>
+        <tr><td class="k">상위 m2200 (새 하위 위 200 회 더) + 채택 하위</td><td>611 / 1,200 (50.9 %)</td><td>+6.2 %p (95 % 구간 +3.7 ~ +8.7) · 나아짐은 복합 방 둘에서 옴</td></tr>
+      </tbody>
+    </table>
+    <p class="note">출처: 계보 8 · 원장 3262 · 3301 행. 200 회 학습이 수준 1 부터 다시 올라 「하위에 맞춘 효과」 와 「수준 재상승」 이 섞여 있다.</p>
+  </div>
+</section>
+
+<!-- 13 쪽: 5장 -->
+<section class="page">
+  <div class="sec">
+    <h2><span class="no">5.</span>실기 이관 상태와 한계</h2>
+    <h3 class="first">5.1 실기 · 앱 전달물</h3>
+    <table>
+      <thead><tr><th style="width:36mm">전달물</th><th>내용</th><th style="width:30mm">상태</th></tr></thead>
+      <tbody>
+        <tr><td class="k">채택 정책 ONNX</td><td>지도 켬 (<code>b1437db3f03f</code>) · 지도 끔 (<code>d2b1c4ed775d</code>) 두 묶음 · 실기 Jetson 폴더 <code>start-F-Gamp3s2-m250-app</code></td><td>전달함 · 실기 반영 확인 진행 중</td></tr>
+        <tr><td class="k">기본 보행 ONNX</td><td>m15500 지도 켬 · 끔 · 원본과 행동 차 1.1e-5 이하</td><td>앱 시뮬 · 실기 비교 기준</td></tr>
+        <tr><td class="k">깊이 끊김 대응</td><td>깊이가 끊기면 서지 않고 지도 끔 정책으로 조이스틱 · 앱 명령에 따라 걷는다 (팀장 11/29)</td><td>결정 · 실기 반영 확인 전</td></tr>
+        <tr><td class="k">AME-2 시험 벡터</td><td>Orin 에서 그대로 돌리는 입력 · 정답 · 판정기 (4.4 절)</td><td>x86 통과 · Orin 미측</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5.2 아직 재지 않은 것</h3>
+    <ul class="tight">
+      <li>실기 Go2 X 위 다섯 축 실측 (채택 정책 · m15500 · Classic · Sport 를 같은 셈으로) · <b>진행 중</b></li>
+      <li>실기 관측 → 관절 목표 지연 (관측 받음 · 추론 끝 · 명령 씀 세 시각). 지금 있는 값은 제어 틱 p99 5.04 ms · 정책 주기 p99 20 ms 수준의 무송신 시험뿐</li>
+      <li>AME-2 student 묶음의 Orin 출력 일치와 한 주기 지연</li>
+      <li>넘어진 뒤 회복 · 네 다리 하중 (시뮬 평가 하네스에 아직 없음)</li>
+    </ul>
+
+    <h3>5.3 알려진 한계</h3>
+    <table>
+      <tbody>
+        <tr><td class="k">저속 정밀 안정성</td><td>저속 roll rms 0.249 · 발 들림 부족. 채택 뒤 넣은 보완 처방 (학습 관측 잡음 0.5 배 · 옆 명령 하한 0.05 등) 이 두 시드 모두 판정 줄에 못 미쳐 버렸다</td></tr>
+        <tr><td class="k">듬성한 지형</td><td>틈 · 징검돌 · 평균대 L5 는 배우지 못했다. 틈은 지도를 켜도 잰 레벨 모두에서 생존 12 ~ 24 /128 로 바닥이다</td></tr>
+        <tr><td class="k">지연 20 ms</td><td>지형 생존은 지키지만 평지 흔들림이 크게 늘고 밀림 여유가 준다. 학습 지연 범위 (0 ~ 15 ms) 밖이다</td></tr>
+        <tr><td class="k">빔 위 지도 끊김</td><td>지도가 빔 위에서 끊기면 절반 가까이 떨어진다 (표 4-5)</td></tr>
+        <tr><td class="k">평가 범위</td><td>대부분 시드 두 개 · 128 대 · 정해진 평가 지형이다. 실기 지형과의 차이는 재지 않았다</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 14 쪽: 부록 -->
+<section class="page">
+  <div class="sec">
+    <h2><span class="no">부록</span></h2>
+    <h3 class="first">A. 용어</h3>
+    <table>
+      <tbody>
+        <tr><td class="k">PPO</td><td>로봇이 해 보고 보상을 보며 신경망을 조금씩 고치는 강화학습 방법</td></tr>
+        <tr><td class="k">회 (iteration)</td><td>병렬 로봇들이 조금 걸어 보고 그 경험으로 신경망을 한 번 고치는 단위. 누적 회차는 무작위 신경망부터 센 수</td></tr>
+        <tr><td class="k">저장본 · m 번호</td><td>학습 중 저장한 신경망 파일. m15500 은 누적 15,500 회 뒤의 저장본</td></tr>
+        <tr><td class="k">DR</td><td>Domain Randomization. 질량 · 마찰 · 모터 세기 · 지연을 판마다 흔들어 시뮬과 실기의 차이를 견디게 함</td></tr>
+        <tr><td class="k">roll rms</td><td>몸의 좌우 회전 각속도 크기의 제곱평균. 작을수록 덜 흔들림</td></tr>
+        <tr><td class="k">추종 비 R</td><td>실제로 간 평균 속도 ÷ 명령 속도. 1 이면 시킨 대로</td></tr>
+        <tr><td class="k">레벨 L0 ~ L9</td><td>같은 지형 종류 안의 난이도. 틈이면 폭, 계단이면 높이가 커짐</td></tr>
+        <tr><td class="k">teacher · student</td><td>teacher 는 특권 입력으로 배운 정책, student 는 실기에서 얻을 수 있는 입력만으로 teacher 를 따라 배운 정책</td></tr>
+        <tr><td class="k">ONNX</td><td>학습 코드 없이 실기 · 앱에서 정책을 돌리는 내보내기 형식</td></tr>
+      </tbody>
+    </table>
+
+    <h3>B. 저장본 목록</h3>
+    <table>
+      <thead><tr><th style="width:44mm">저장본</th><th style="width:20mm">누적 회차</th><th>sha256 앞 12 자</th><th style="width:44mm">쓰임</th></tr></thead>
+      <tbody>
+        <tr><td>EX-40 m6000</td><td>6,000</td><td class="mono">d5e9ec400f33</td><td>EX-41 부모</td></tr>
+        <tr><td>EX-41 m6000 (정본 m12000)</td><td>12,000</td><td class="mono">1c6af6319c82</td><td>EX-42 부모</td></tr>
+        <tr><td>EX-42 E1F m250 (m15500)</td><td>15,500</td><td class="mono">13caeb4ae52d</td><td>데이터 산출물 1 · 실기 비교 기준</td></tr>
+        <tr><td>E2b m250 raw</td><td>20,650</td><td class="mono">aca7962b430b</td><td>F 보완 부모</td></tr>
+        <tr><td><b>Gamp3s2 m250 raw</b></td><td><b>20,900</b></td><td class="mono">3a5f4670d03a</td><td><b>최종 채택 정책</b></td></tr>
+        <tr><td>AME-2 teacher</td><td>27,001</td><td class="mono">f4eaadb495f5</td><td>데이터 산출물 2</td></tr>
+      </tbody>
+    </table>
+
+    <h3>참고 문헌 · 저장소</h3>
+    <ul class="tight">
+      <li>START 논문 · AME-2 논문 및 공개 코드 <a href="https://github.com/leggedrobotics/ame2_minimal">leggedrobotics/ame2_minimal</a> · HiPAN 논문</li>
+      <li>계보 문서 0 ~ 8: <a href="https://github.com/foothold-project/foothold-lab/tree/main/docs/research">foothold-lab/docs/research</a></li>
+      <li>실험 원장: <code>inbox/jay/20261104-ex41-restart/decisions.tsv</code> · 데이터 산출물: <code>deliverables/FOOTHOLD_UnitreeGo2_RL_Data_Deliverable/</code></li>
+    </ul>
+
+    <h3>판 이력</h3>
+    <table>
+      <tbody><tr><td class="k">v1.0 · 2026-12-01</td><td>첫 판. 계보 문서 0 ~ 8 과 실험 원장 (11/30 04:49 까지) 의 실측을 옮겨 한 줄기로 정리</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 조정 패널: 화면에서만 보이고 PDF 에는 안 나온다 -->
+<div id="panel">
+  <b>조정 칸</b> · 쪽 <span id="pages"></span>
+  <div id="ctl"></div>
+  <button id="bPrint">PDF 로 저장 (인쇄)</button><button class="alt" id="bCopy">지금 값 복사</button><button class="alt" id="bReset">처음 값</button>
+  <div class="hint">슬라이더를 움직이면 바로 바뀝니다. 왼쪽 파란 막대는 쪽이 얼마나 찼는지, 빨간 테두리는 그 쪽이 넘쳐 다음 쪽으로 밀린다는 뜻입니다.<br>
+  저장: 「PDF 로 저장」 → 대상 PDF · 여백 기본 · 「배경 그래픽」 켬. 또는 「지금 값 복사」 로 복사한 줄을 이 파일 맨 위 <code>:root { … }</code> 에 덮어쓰고 <code>bash render.sh</code>.</div>
+</div>
+<script>
+(function () {
+  if (window.matchMedia && window.matchMedia("print").matches) return;
+  var V = [
+    ["글씨", null],
+    ["--font-body", "본문", 7, 10.5, 0.1, "pt"],
+    ["--font-table", "표 안", 7, 10, 0.1, "pt"],
+    ["--font-small", "주석 · 부제", 6.5, 9.5, 0.1, "pt"],
+    ["--font-h1", "제목", 12, 22, 0.5, "pt"],
+    ["--font-h2", "절 제목", 9, 14, 0.2, "pt"],
+    ["--font-h3", "소제목", 8, 12, 0.2, "pt"],
+    ["--line-height", "줄 간격", 1.1, 1.8, 0.02, ""],
+    ["표", null],
+    ["--table-line", "표 선 굵기", 0.2, 1.5, 0.05, "pt"],
+    ["--cell-pad-y", "칸 위아래 여백", 0.3, 2.5, 0.05, "mm"],
+    ["--cell-pad-x", "칸 좌우 여백", 0.5, 3.5, 0.1, "mm"],
+    ["--key-col", "왼쪽 이름 칸 폭", 18, 40, 0.5, "mm"],
+    ["--table-gap", "표와 표 사이", 0, 6, 0.1, "mm"],
+    ["성능 표 (표 4-1)", null],
+    ["--perf-axis-col", "축 열 폭", 20, 45, 0.5, "mm"],
+    ["--perf-result-col", "결과 열 폭", 40, 95, 0.5, "mm"],
+    ["간격", null],
+        ["--section-gap", "절 사이", 0, 10, 0.1, "mm"],
+    ["--h3-gap", "소제목 위", 0, 10, 0.1, "mm"]
+  ];
+  var root = document.documentElement, cs = getComputedStyle(root), init = {}, ctl = document.getElementById("ctl");
+  V.forEach(function (d) {
+    if (!d[1]) { var h = document.createElement("h4"); h.textContent = d[0]; ctl.appendChild(h); return; }
+    var name = d[0], cur = parseFloat(cs.getPropertyValue(name)); init[name] = cur;
+    var lab = document.createElement("label"), t = document.createElement("span"), r = document.createElement("input"), v = document.createElement("span");
+    t.textContent = d[1]; r.type = "range"; r.min = d[2]; r.max = d[3]; r.step = d[4]; r.value = cur; v.className = "v";
+    var show = function () { v.textContent = (+r.value).toFixed(d[4] < 0.1 ? 2 : 1) + d[5]; };
+    r.oninput = function () { root.style.setProperty(name, r.value + d[5]); show(); check(); };
+    r.dataset.name = name; r.dataset.unit = d[5]; show();
+    lab.appendChild(t); lab.appendChild(r); lab.appendChild(v); ctl.appendChild(lab);
+  });
+  function check() {
+    var pages = document.querySelectorAll(".page"), over = 0;
+    pages.forEach(function (p, i) {
+      p.dataset.label = (i + 1) + " / " + pages.length;
+      var last = p.lastElementChild; while (last && (last.className === "fill")) last = last.previousElementSibling;
+      var used = last ? (last.offsetTop + last.offsetHeight) : 0;
+      var cap = p.clientHeight - parseFloat(getComputedStyle(p).paddingBottom);
+      var f = p.querySelector(".fill"); if (!f) { f = document.createElement("div"); f.className = "fill"; p.appendChild(f); }
+      f.style.height = Math.min(100, used / cap * 100) + "%";
+      var isOver = used > cap + 1; p.classList.toggle("over", isOver); if (isOver) over++;
+    });
+    document.getElementById("pages").textContent = pages.length + " 쪽" + (over ? " · 넘침 " + over + " 쪽" : " · 넘침 없음");
+  }
+  document.getElementById("bPrint").onclick = function () { window.print(); };
+  document.getElementById("bReset").onclick = function () {
+    ctl.querySelectorAll("input").forEach(function (r) { r.value = init[r.dataset.name]; root.style.setProperty(r.dataset.name, init[r.dataset.name] + r.dataset.unit); r.oninput(); });
+  };
+  document.getElementById("bCopy").onclick = function () {
+    var lines = [];
+    ctl.querySelectorAll("input").forEach(function (r) { lines.push("  " + r.dataset.name + ": " + r.value + r.dataset.unit + ";"); });
+    var txt = lines.join("\n");
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { alert("복사했습니다. report.html 맨 위 :root 안 같은 이름 줄을 이 값으로 바꾸세요.\n\n" + txt); }, function () { prompt("아래를 복사하세요", txt); });
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(check); else check();
+  window.addEventListener("load", check);
+})();
+</script>
+</body>
+</html>
+
