@@ -196,9 +196,9 @@ table.sum td { padding: 1.6mm 2mm; }
 <section class="page">
   <div class="sec">
     <h2>요약</h2>
-    <p>FOOTHOLD 는 Unitree Go2 사족보행 로봇이 처음 보는 험지에서도 걸을 수 있는 보행 정책을 물리 시뮬레이터 (Isaac Sim · Isaac Lab) 에서 강화학습 (PPO) 으로 만들고, 그 정책을 실기 Go2 X 와 관제 앱으로 옮기는 프로젝트입니다. 이 보고서는 강화학습 실험의 전 과정을 한 줄기로 정리합니다.</p>
+    <p>FOOTHOLD 는 Unitree Go2 사족보행 로봇이 처음 보는 험지에서도 걸을 수 있는 보행 정책을 물리 시뮬레이터 (Isaac Sim · Isaac Lab) 에서 강화학습 (PPO) 으로 만들고, 그 정책을 실기 Go2 X 와 관제 앱으로 옮기는 프로젝트입니다. 아래는 8월 착수부터 11월 30일까지의 강화학습 실험 결과입니다.</p>
     <table class="sum">
-      <tr><td class="k">한 것</td><td>속도 명령을 따르는 <b>START 기반 정책</b> 을 무작위 신경망에서 시작해 누적 20,900 회까지 학습했습니다 (기본 명령 15,500 회 → 지형 5,400 회). 목표 지점 명령을 쓰는 <b>AME-2 기반 정책</b> 을 사족보행 Go2 로 옮겨 누적 27,001 회 학습했습니다. 보행 정책 위에서 경로를 고르는 <b>상위 경로 정책 (HiPAN)</b> 을 따로 학습했습니다.</td></tr>
+      <tr><td class="k">한 것</td><td>속도 명령을 따르는 START 기반 정책을 무작위 신경망에서 시작해 누적 20,900 회까지 학습했습니다 (기본 명령 15,500 회 → 지형 5,400 회). 목표 지점 명령을 쓰는 AME-2 기반 정책을 사족보행 Go2 로 옮겨 누적 27,001 회 학습했습니다. 보행 정책 위에서 경로를 고르는 상위 경로 정책 (HiPAN) 을 따로 학습했습니다.</td></tr>
       <tr><td class="k">나온 것</td><td>기본 보행 정책은 평지 13 가지 명령을 정답 지도 · 복원 지도 · 지도 끔 셋 모두에서 64 대 중 63 대 이상 살아서 따릅니다. 지형 학습 뒤 채택한 정책은 평균대 L2~L4 · 상자 L3~L5 · 넓은 빔 L5 · 이어진 지형 일곱 종 L5 를 걷습니다. 실기 조건 평가에서 행동 지연 20 ms 까지 지형 생존이 128 대 중 2 대 넘게 떨어지지 않았습니다. AME-2 기반 teacher 는 12 지형 목표 도달 89.39 % 입니다.</td></tr>
       <tr><td class="k">남은 것</td><td>저속 몸 흔들림 (roll rms 0.249, 목표 0.237 미만) 과 발 들림 부족 (0.03~0.05 m, 목표 0.05~0.07) 은 채택 뒤의 보완 처방이 두 시드 모두 판정 줄에 못 미쳐 그대로 남았습니다. 틈 · 징검돌 · 평균대 L5 는 아직 배우지 못했습니다. 실기 Go2 X 위에서 Classic · Sport 모드와 같은 셈으로 견주는 다섯 축 실측과 Orin 지연 실측은 <b>진행 중</b> 입니다.</td></tr>
     </table>
@@ -240,7 +240,7 @@ table.sum td { padding: 1.6mm 2mm; }
     </table>
 
     <h3>1.3 계획의 변화</h3>
-    <p>본문은 최종 계획과 결과로만 씁니다. 계획이 어떻게 바뀌었는지는 아래 표 하나에 모읍니다.</p>
+    <p>출발점과 학습 범위는 두 번 크게 바뀌었습니다. 9/28 에 이어 학습을 버렸고, 10/18 에 논문 구조를 그대로 따르기로 했습니다.</p>
     <table class="plan">
       <caption>표 1-1. 계획의 변화 (처음 · 중간 · 최종)</caption>
       <thead><tr><th style="width:22mm">항목</th><th>처음 (8/19)</th><th>중간 (9/28 ~ 10/18)</th><th>최종 (11/18 ~ 11/25)</th></tr></thead>
@@ -347,11 +347,11 @@ table.sum td { padding: 1.6mm 2mm; }
           </g>
         </g>
       </svg>
-      <figcaption>그림 3-1. 처음부터 누적 학습 회차로 본 정책 사슬. 막대 길이는 단계마다 더 배운 회차다. 15,500 은 기본 보행 정본, 20,900 은 최종 채택 정책 (지형 학습 뒤 보완 250 회).<br><span class="note">출처: 각 실행의 <code>startup_receipt.json</code> 누적 회차 · 계보 5 · 계보 8. 지형 학습 구간 (15,500 ~ 20,650) 은 여러 판을 거쳤고 그 중간 부모 연결은 일부 미확인.</span></figcaption>
+      <figcaption>그림 3-1. 처음부터 누적 학습 회차로 본 정책 사슬. 막대 길이는 단계마다 더 배운 회차다. 15,500 은 기본 보행 기준 정책, 20,900 은 최종 채택 정책 (지형 학습 뒤 보완 250 회).<br><span class="note">출처: 각 실행의 <code>startup_receipt.json</code> 누적 회차 · 계보 5 · 계보 8. 지형 학습 구간 (15,500 ~ 20,650) 은 여러 판을 거쳤고 그 중간 부모 연결은 일부 미확인.</span></figcaption>
     </figure>
 
     <h3>3.2 단계마다 배운 것과 바꾼 것</h3>
-    <p>각 단계는 앞 단계에서 남은 약점을 다음 설계의 출발점으로 삼았습니다. 자세한 기록은 계보 문서 0 ~ 8 에 있습니다.</p>
+    <p>단계마다 앞 단계에서 남은 약점을 보고 다음 설계를 정했습니다 (표 3-1). 자세한 기록은 계보 문서 0 ~ 8 에 있습니다.</p>
 
     <table class="steps-t">
       <caption>표 3-1. 단계마다 배운 것과 바꾼 것</caption>
@@ -362,7 +362,7 @@ table.sum td { padding: 1.6mm 2mm; }
         <tr><td class="k">EX-40<br><span class="note">10/31 ~ 11/02</span></td><td>6,000</td><td>26 칸 생존 60/64 이상 · 서기 64/64. 남은 것: 후진 1.0 · 좌우 차 · 뒷다리 끌림 · 몸 돌기 · 밀기</td><td>후진 범위 넓힘 · 좌우 몫 같게 · 스윙 벌점 · 밀기 2.0 m/s</td></tr>
         <tr><td class="k">EX-41<br><span class="note">11/02 ~ 11/07</span></td><td>12,000</td><td>DR 1.0 · 연속 지형 L5 · 유지 판정 통과 · 밀기 1.5 m/s 9 칸 통과. 남은 것: 후진 1.0 · 좌우 대칭</td><td>복원 지도로 1,000 회 보완 (0 단계)</td></tr>
         <tr><td class="k">EX-42 0 단계<br><span class="note">11/07 ~ 11/08</span></td><td>13,000</td><td>어려운 지형 오차 조금 줄어듦 · 옆걸음 추종 몇 cm/s 나빠짐</td><td>저속 전진 0.1 m/s 를 따로 가르침 (E1)</td></tr>
-        <tr><td class="k">E0 · E1 · E1F<br><span class="note">11/11 ~ 11/16</span></td><td>15,500</td><td>저속 전진 0.1 m/s 를 배우는 데 실행 폴더 44 개. 원인은 탐색 잡음에 기대 걷는 것 · 학습률 붕괴 · 지각 학습률</td><td>깃발 따라가기 (E1F) 뒤 <b>기본 보행 정본</b> 으로 채택 (11/17)</td></tr>
+        <tr><td class="k">E0 · E1 · E1F<br><span class="note">11/11 ~ 11/16</span></td><td>15,500</td><td>저속 전진 0.1 m/s 를 배우는 데 실행 폴더 44 개. 원인은 탐색 잡음에 기대 걷는 것 · 학습률 붕괴 · 지각 학습률</td><td>깃발 따라가기 (E1F) 뒤 <b>기본 보행 기준 정책</b> 으로 채택 (11/17)</td></tr>
         <tr><td class="k">지형 학습 E2<br><span class="note">11/17 ~ 11/19</span></td><td>~17,100</td><td>징검돌을 넣으면 저속 전진이 무너짐. 빔 메시의 턱 · 건넘과 무관한 레벨 올림 규칙 · 너무 높은 듬성 상한 셋을 고침</td><td>지형을 행동 묶음으로 다시 짬 (틈 · 넓은 문 → E3 → E4 → E5)</td></tr>
         <tr><td class="k">E2b<br><span class="note">~ 11/24</span></td><td>20,650</td><td>평균대 L2~L4 · 상자 L3~L5 · 넓은 빔 L5 · 이어진 지형 일곱 종 L5 · 깃발. 저속 몸 흔들림이 커짐 (roll rms 0.312)</td><td>F 단계: 서기 · 직진 대칭 · 저속 흔들림 보완</td></tr>
         <tr><td class="k">F 보완 Gamp3s2<br><span class="note">11/26 ~ 11/29</span></td><td><b>20,900</b></td><td>저속 roll rms 0.312 → 0.249 · 옆 0.382 → 0.312. 목표 0.237 은 못 넘음</td><td><b>최종 채택</b> (팀장 11/29). 그 뒤 보완 처방은 판정 줄 미달로 버림</td></tr>
@@ -398,7 +398,7 @@ table.sum td { padding: 1.6mm 2mm; }
     <p class="note">출처: <a href="https://github.com/foothold-project/foothold-lab/blob/main/docs/research/20261119-lineage-6-canon3-m15500.md">계보 6</a> · 데이터 산출물 명세서 3 절. 듬성한 지형 (틈 L3 이상 · 징검돌 · 좁은 빔) 은 이 단계에서 배우지 않았다.</p>
 
     <h3>4.2 지형 학습 뒤 채택 정책 (누적 20,900 회)</h3>
-    <p>팀장은 2026-11-29 에 지형 학습 뒤 보완판 Gamp3s2 m250 (sha256 <code>3a5f4670d03a…</code>) 을 실기 · 앱 적용의 기준 정책으로 채택했습니다. 모든 목표를 넘었다는 뜻은 아니며, 약점은 표 4-3 에 그대로 남깁니다. 표 4-2 의 s4 는 같은 시기 비교 후보입니다.</p>
+    <p>팀장은 2026-11-29 에 지형 학습 뒤 보완판 Gamp3s2 m250 (sha256 <code>3a5f4670d03a…</code>) 을 실기 · 앱 적용의 기준 정책으로 채택했습니다. 채택 정책도 저속 흔들림 · 평균대 L5 등 목표 일부를 넘지 못했고, 그 약점은 표 4-3 에 적었습니다. 표 4-2 의 s4 는 같은 시기 비교 후보입니다.</p>
     <table>
       <caption>표 4-2. 채택 정책과 직전 정책 비교</caption>
       <thead><tr><th style="width:30mm">검토 축</th><th>결과</th><th style="width:50mm">읽는 법</th></tr></thead>
@@ -545,7 +545,7 @@ table.sum td { padding: 1.6mm 2mm; }
       <thead><tr><th style="width:44mm">저장본</th><th style="width:20mm">누적 회차</th><th>sha256 앞 12 자</th><th style="width:44mm">쓰임</th></tr></thead>
       <tbody>
         <tr><td>EX-40 m6000</td><td>6,000</td><td class="mono">d5e9ec400f33</td><td>EX-41 부모</td></tr>
-        <tr><td>EX-41 m6000 (정본 m12000)</td><td>12,000</td><td class="mono">1c6af6319c82</td><td>EX-42 부모</td></tr>
+        <tr><td>EX-41 m6000 (누적 m12000)</td><td>12,000</td><td class="mono">1c6af6319c82</td><td>EX-42 부모</td></tr>
         <tr><td>EX-42 E1F m250 (m15500)</td><td>15,500</td><td class="mono">13caeb4ae52d</td><td>데이터 산출물 1 · 실기 비교 기준</td></tr>
         <tr><td>E2b m250 raw</td><td>20,650</td><td class="mono">aca7962b430b</td><td>F 보완 부모</td></tr>
         <tr><td><b>Gamp3s2 m250 raw</b></td><td><b>20,900</b></td><td class="mono">3a5f4670d03a</td><td><b>최종 채택 정책</b></td></tr>
