@@ -269,7 +269,7 @@ class W86Runtime:
             raise ValueError('W86 static actuator/joint limits invalid')
         terms={
           'zero_yaw':w86.zero_yaw_l1(_safe(d['yaw']),cmd[:,2],d['heading']),
-          'swing':w86.swing_clearance_cost(_safe(d['sole_z']),target,_safe(d['velocity_xy']),contact,ray_valid,moving,lower_only=self.swing_lower_only),
+          'swing':w86.swing_clearance_cost(_safe(d['sole_z']),target,_safe(d['velocity_xy']),contact,ray_valid,moving,**({'lower_only':True} if self.swing_lower_only else {})),   # off: the old call, bit for bit
           'knee_effort_margin':w86.effort_margin_cost(_safe(d['torque'])[:,knee_ids],effort),
           'joint_limit_margin':w86.joint_limit_cost(_safe(d['joint_pos']),limits[...,0],limits[...,1]),
           'feet_air_time':w86.air_time_term(self.air_time,touchdown,moving,self.air_time_threshold()),
