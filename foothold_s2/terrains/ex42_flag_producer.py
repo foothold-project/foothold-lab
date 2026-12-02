@@ -51,13 +51,14 @@ def _top(tri, point):
 def tile_flags(family, kind, triangles, origin, size):
     """Return local (4,2) metres and auditable support heights/rule metadata."""
     from foothold_s2.terrains import columns, sparse_terrains
-    from foothold_s2.terrains import ame2_preset, jeplo_preset, hipan_posture, ex42, jump_preset
+    from foothold_s2.terrains import ame2_preset, jeplo_preset, hipan_posture, ex42, jump_preset, mvp_preset
     kinds = {'A': set(columns.FULL), 'B': set(ame2_preset.KINDS),
              'C': set(jeplo_preset.KINDS), 'D': set(hipan_posture.KINDS),
-             'E': {spec.kind for spec in ex42.PAPER_EXT_SPECS}, 'F': set(jump_preset.KINDS)}
+             'E': {spec.kind for spec in ex42.PAPER_EXT_SPECS}, 'F': set(jump_preset.KINDS),
+             'M': set(mvp_preset.KINDS)}
     if family not in kinds or kind not in kinds[family]:
         raise ValueError(f'unknown flag family/kind: {family}/{kind}')
-    if family=='A' and kind in columns.CONTINUOUS:
+    if (family=='A' and kind in columns.CONTINUOUS) or family=='M':   # M: MVP v2 had no flags, straight like A continuous
         return np.full((COUNT,2),np.nan), {'rule':'existing_continuous_straight','grade':'code'}
     origin=np.asarray(origin,dtype=float);size=np.asarray(size,dtype=float)
     tri=np.asarray(triangles,dtype=float)

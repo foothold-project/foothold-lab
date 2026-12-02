@@ -27,7 +27,7 @@ from typing import Any
 
 REPO = Path(__file__).resolve().parents[2]
 ALL_FAMILIES = ("A", "B", "C", "D", "E")
-SUPPORTED_FAMILIES = ALL_FAMILIES + ("F",)  # F is opt-in; existing training geometry stays unchanged.
+SUPPORTED_FAMILIES = ALL_FAMILIES + ("F", "M")  # F (jump) and M (MVP v2 seven) are opt-in; A-E geometry stays unchanged.
 AGGREGATE_KEYS = ("peak_memory_gib", "generation_seconds", "ray_count_per_second")
 ENVS = 3072
 HEIGHT_SCAN_RAYS = 17 * 11          # EX-40 env.yaml height_scanner 0.1 m grid [1.6, 1.0]
@@ -67,6 +67,10 @@ def _family_generator(family: str, seed: int):
         from foothold_s2.terrains.jump_preset import build_family_generator
 
         return build_family_generator(seed=seed)
+    if family == "M":
+        from foothold_s2.terrains import mvp_preset
+
+        return mvp_preset.build_family_generator(seed=seed)
     from foothold_s2.terrains import columns
     from foothold_s2.terrains.rough_go2_cfg import build_generator, continuous_subterrains
 
@@ -225,7 +229,7 @@ def build_parser(app_launcher: Any | None = None) -> argparse.ArgumentParser:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--family", action="append", choices=SUPPORTED_FAMILIES,
-                        help="repeatable; default A B C D E; F jump terrain is opt-in")
+                        help="repeatable; default A B C D E; F jump and M MVP-v2 terrains are opt-in")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--easy_stone_low", action="store_true",
                         help="family A: stepping_stones_low rows 0/1/2 get the easy gap x table of start_go2_v2 (off by default)")

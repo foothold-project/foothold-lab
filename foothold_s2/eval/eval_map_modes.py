@@ -40,7 +40,7 @@ parser.add_argument("--fixed-level", type=int, default=None, help="--fixed-terra
 parser.add_argument("--terrain-set", choices=["default", "sparse50", "n21-continuous", "n21-flat"], default="default", help="sparse50: 듬성 지형 선택. N21: 연속 7종 또는 flat 단독의 고정 L2 selector")
 parser.add_argument("--mesh-dir", default=None, help="EX-42 calibration: pinned full ABCDE combined mesh directory")
 parser.add_argument("--crop-margin", type=float, default=None, help="CPU 평가 전용: 평가 칸 둘레 이 거리 (m) 안의 삼각형만 남긴 메시를 올린다 (권장 8). 기본 없음 = 합친 메시 전체")
-parser.add_argument("--ex42-kind-family", choices=("A", "B", "C", "D", "E"))
+parser.add_argument("--ex42-kind-family", choices=("A", "B", "C", "D", "E", "M"))
 parser.add_argument("--ex42-kind-name")
 parser.add_argument("--n21-record-only", action="store_true", help="N21 stage-end/parent E0 DR-on 측정, 별도 record-only receipt")
 parser.add_argument("--n21-stage", default=None, help="N21 approved EX-42 stage id")
