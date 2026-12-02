@@ -96,8 +96,14 @@ def settings() -> dict:
     h, roll = _pair("EX42_POSTURE_H_RANGE", PAPER_H), _pair("EX42_POSTURE_ROLL_RANGE", PAPER_ROLL)
     if not (PAPER_H[0] <= h[0] and h[1] <= PAPER_H[1] and PAPER_ROLL[0] <= roll[0] and roll[1] <= PAPER_ROLL[1]):
         raise ValueError(f"posture ranges must stay inside the paper ranges h {PAPER_H} roll {PAPER_ROLL} (got {h} {roll})")
-    h0 = _num("EX42_POSTURE_H0", H0_DEFAULT, 0.05)
-    out = {"h": h, "roll": roll, "h0": h0,
+    h0_auto = os.environ.get("EX42_POSTURE_H0", "") == "auto"
+    if h0_auto:                      # 12/03 route A: measure the standing height during the first updates (posture_h0_auto)
+        from foothold_s2.commands import posture_h0_auto
+
+        h0 = posture_h0_auto.measured() if posture_h0_auto.measured() is not None else H0_DEFAULT
+    else:
+        h0 = _num("EX42_POSTURE_H0", H0_DEFAULT, 0.05)
+    out = {"h": h, "roll": roll, "h0": h0, "h0_auto": h0_auto,
            "height_w": _num("EX42_POSTURE_HEIGHT_W", PAPER_W[0]), "roll_w": _num("EX42_POSTURE_ROLL_W", PAPER_W[1])}
     cur = os.environ.get("EX42_POSTURE_CURRICULUM", "")
     if cur not in ("", "0", "1"):
@@ -327,6 +333,8 @@ def posture_command_obs(env, command_name: str = "base_velocity"):
     """관측 칸 (N, 2) = [h - H0, roll]. 매 스텝 불리며 명령이 바뀐 env · 새 에피소드 env 의 목표를 다시 뽑는다. 적용 env 가 아니면 [0, 0]."""
     from foothold_s2.commands import posture_base_pose
 
+    from foothold_s2.commands import posture_ceiling, posture_h0_auto
+
     external = getattr(getattr(env, "unwrapped", env), EXTERNAL, None)
     if external is not None:                 # HiPAN: the upper policy owns the command
         if posture_base_pose.enabled():
@@ -334,8 +342,13 @@ def posture_command_obs(env, command_name: str = "base_velocity"):
         return external.clone()
     st = _state(env)
     command = env.command_manager.get_command(command_name)[:, :3]
-    st.update(command, env.episode_length_buf <= 1)
+    new_episode = env.episode_length_buf <= 1
+    changed = st.update(command, new_episode)
     st.active = active_envs(env, st, command_name)
+    if st.cfg.get("h0_auto") and not posture_h0_auto.ready(st):
+        st.active = torch.zeros_like(st.active)          # warm-up: every env stands at posture 0 while H0 is measured
+    if posture_ceiling.enabled():
+        posture_ceiling.update(env, st, changed, new_episode, body_height(env))
     out = st.effective()
     out[:, 0] -= st.cfg["h0"]
     from foothold_s2.commands import posture_base_pose
@@ -363,9 +376,14 @@ def body_height(env):
 
 def height_tracking(env):
     """높이 보상 · 표본 · 점검 (보상 관리자가 step 마다 한 번 부른다). 목표는 effective (적용 env 가 아니면 H0)."""
+    from foothold_s2.commands import posture_h0_auto
+
     st = _state(env)
-    target = st.effective()
     h = body_height(env)
+    if st.cfg.get("h0_auto") and not posture_h0_auto.ready(st):
+        posture_h0_auto.collect(env, st, h)               # no height reward until H0 is known
+        return torch.zeros_like(h)
+    target = st.effective()
     r = torch.exp(-(target[:, 0] - h).abs() / st.sigma[0])           # σ 풀림 끔이면 원문 0.0025 그대로
     st.record(h, body_roll(env.scene["robot"].data.root_quat_w), r)
     return r
@@ -394,6 +412,9 @@ def register_rewards(env_cfg, term_cfg_class=None) -> bool:
     setattr(env_cfg.rewards, HEIGHT_TERM, term_cfg_class(func=height_tracking, weight=cfg["height_w"], params={}))
     setattr(env_cfg.rewards, ROLL_TERM, term_cfg_class(func=roll_tracking, weight=cfg["roll_w"], params={}))
     register_pen_mask(env_cfg)                               # EX42_POSTURE_PEN_MASK=1 일 때만 (lead 06:31)
+    from foothold_s2.commands import posture_ceiling
+
+    posture_ceiling.register(env_cfg)                        # EX42_POSTURE_CEILING=1 only (12/03 C8b low ceiling)
     orient = getattr(env_cfg.rewards, ORIENT_TERM, None)
     if orient is not None:
         orient.func = posture_orientation                    # 원문 r7 (pitch 만) · 적용 env 만 · 칸 가중은 그대로 (지킬 칸 보호 · 옛 식은 끈 env 에 남음)

@@ -1,6 +1,6 @@
 분류: 실험 준비 · 하위 후보 1 자세 명령 (몸 높이 · roll) 이어 학습 (경로 A)
 작성: Claude 세션 (오흥재 지시, task_26cacfdd87a9)
-근거: 팀장 12/03 03:06 · lead 03:11 · 03:34 (경로 A 승인) · DECISION-0306.md · B-LOWER-POSTURE.md (11/21) · 원장 3a06f0724 · 7641d99ae · b6c52894b · 32b689657 (11/22 자세 하위 세 판) · CURRICULUM-GATES v0.17c E6a · E6b · C8a~C8c 행 · go2.urdf 218~345 행
+근거: 팀장 12/03 03:06 · lead 03:11 · 03:34 (경로 A 승인) · DECISION-0306.md · B-LOWER-POSTURE.md (11/21) · 원장 3a06f0724 · 7641d99ae · b6c52894b · 32b689657 (11/22 자세 하위 세 판) · CURRICULUM-GATES v0.17c E6a · E6b · C8a~C8c 행 · go2.urdf 218~345 행 · mai 04:06 (C8b 천장 · Pod 한 명령, task_59dc5314b12a)
 요지: 11/22 자세 코드 여덟 커밋을 후보 1 학습 코드 cc664bc26 위로 옮기고, 자세 명령이 관절 기본 자세를 움직이는 「망 밖 기본 자세」 (EX42_POSTURE_BASE_POSE) 를 더했다. 기구학으로는 명령 높이 0.10~0.34 m 를 1e-6 m 안에서 따른다. 학습 · Kit 기동은 아직 없다.
 상태: CPU 시험 통과 · Kit 스모크 전 · GPU · RunPod 미사용 · 가지 feat/lower-posture-1203
 
@@ -51,9 +51,9 @@
 
 | 구간 | 회 | env |
 |---|---|---|
-| 공통 | | EX42_POSTURE=1 · EX42_POSTURE_BASE_POSE=1 · EX42_POSTURE_SIGMA_ANNEAL=1 · EX42_POSTURE_PEN_MASK=1 · EX42_POSTURE_H0=<자세 0 실측> · EX42_POSTURE_COL_INIT=1 · EX42_POSTURE_COL_LR 끔 (rx2ps2 에서 배수 5 가 KL 을 키워 학습률이 떨어졌다) |
+| 공통 | | EX42_POSTURE=1 · EX42_POSTURE_BASE_POSE=1 · EX42_POSTURE_SIGMA_ANNEAL=1 · EX42_POSTURE_PEN_MASK=1 · EX42_POSTURE_H0=auto (C8a 첫 10 회에 실측, 12/03 추가) · C8b 부터는 그 숫자 · EX42_POSTURE_COL_INIT=1 · EX42_POSTURE_COL_LR 끔 (rx2ps2 에서 배수 5 가 KL 을 키워 학습률이 떨어졌다) |
 | C8a | 0~250 | EX42_POSTURE_H_RANGE=0.28,0.34 · EX42_POSTURE_ROLL_RANGE=0,0 |
-| C8b | 250~500 | EX42_POSTURE_H_RANGE=0.10,0.40 · ROLL 0,0 (낮은 천장 상자가 있어야 쓰임새를 배운다: 6 절) |
+| C8b | 250~500 | EX42_POSTURE_H_RANGE=0.10,0.40 · ROLL 0,0 · EX42_POSTURE_CEILING=1 (낮은 천장 상자, 11 절 첫 줄) |
 | C8c | 500~750 | EX42_POSTURE_ROLL_RANGE=-0.3,0.3 (그 뒤 ±1.0 은 결과 보고 정함) |
 
 HiPAN 평가 방의 낮은 상자는 아래 여유 0.28~0.46 m 다. 몸통 윗면이 기준점 위 0.057 m 이고 여유를 0.05 m 둔다 (CG C8b 식). 그러면 명령 높이 0.17~0.35 m 가 필요하다. 그래서 C8b 까지 가야 HiPAN 에 쓸 수 있다.
@@ -69,6 +69,7 @@ HiPAN 평가 방의 낮은 상자는 아래 여유 0.28~0.46 m 다. 몸통 윗�
 | roll (C8c) | slope_roll ≥ 0.8 · 중앙 오차 ≤ 0.05 rad | slope_roll < 0.2 | CG E6a ③ |
 | 지킬 칸 | 자세 명령 0 에서 후보 1 의 지킬 칸 (P1 평가 칸: 느린 전진 · 옆 · yaw · 지형 종류 × GT · PRED) 이 모두 부모 대비 하락 −5 (점수 점, 64 env 기준) 안 | 한 칸이라도 −5 넘게 하락하면 그 구간 저장본은 채택하지 않고 직전 저장본으로 돌아가 원인 확인 | 팀장 · lead 03:28 지시 |
 | 넘어짐 | 자세 명령 env 의 평지 넘어짐 ≤ 3 % | 넘으면 C8b 로 넓히지 않음 | 이번 가정 |
+| Pod 첫 10~20 분 (스모크) | 10 절 표 | 10 절 표 | mai 04:06 |
 
 ## 7. HiPAN 상위가 자세 명령을 내기 위해 바꿀 곳 (HiPAN 학습 사본 local_1202/train-src 기준)
 
@@ -102,10 +103,37 @@ HiPAN 평가 방의 낮은 상자는 아래 여유 0.28~0.46 m 다. 몸통 윗�
 - Kit 스모크 (실제 기동 · 첫 update · 시작 줄 셋 확인) 30 분이 학습 앞에 필요하다.
 - 일요일 판단: 오늘 (목) 안에 스모크 · C8a 를 시작하면 금요일 오전에 C8b 까지 끝난다 (추정). 상위 재학습은 7 절 고칠 곳 (c52e9c2c3 옮김 · 하위 관측 연결 · 등급 지도) 이 반나절이고, 그 뒤 1~2 일이다. 그래서 하위가 C8a 첫 점검에서 따라가면 일요일 안에 상위 결과를 볼 수 있다. C8a 에서 slope 0.5 를 못 넘으면 일요일 안 완성은 어렵다.
 
-## 10. 안 한 것 · 남은 위험
+## 10. Pod 한 명령 (4090 x1 · lead-lx 가 띄움 · 12/03 04:06 지시)
 
-- 낮은 천장 상자 (C8b 용 지형) 는 만들지 않았다. hipan_posture.py 의 crawl 타일은 학습 메시에 넣으면 지도 · 발 스캔 (+20 m 위에서 아래로 쏨) 이 천장 윗면을 맞혀 지도가 틀어진다 (Q12). 제안은 몸만 닿는 별도 kinematic 상자 (스캔 · depth 는 /World/ground 만 봄) 이고, C8a 가 도는 동안 만들 수 있다.
+묶음 env 는 rx2ps2_pod env 를 바탕으로 한다. EX42_POSTURE* 와 EX42_SOURCE_REF 줄을 이 폴더의 `c8a-posture.env` 로 바꾸고, 부모 두 줄을 Gamp3s2 m250 (EX-42-B-E2_20261126_125758/manifest.json · model_250.pt) 로 바꾼다. C8a 를 따로 띄우지 않는다. 같은 실행의 첫 10~20 분이 스모크이고, 통과하면 그대로 C8a 가 된다.
+
+```
+bash /home/jay/mai/tmp/sonnet-code-lx/make_ex42_pod_bundle.sh lp1203_c8a <기동 사본 (feat/lower-posture-1203 HEAD)> origin/feat/lower-posture-1203 <위 env> <Gamp3s2 E2 draft 인자 파일>
+python3 /home/jay/mai/tmp/sonnet-code-lx/runpod_ex42_ssh.py --bundle <묶음 tar> --name lp1203_c8a --gpus 1 --boundary 250 --max-hours 3 --print   # 먼저 확인
+systemd-run --user --slice=work.slice --scope -- python3 /home/jay/mai/tmp/sonnet-code-lx/runpod_ex42_ssh.py --bundle <묶음 tar> --name lp1203_c8a --gpus 1 --boundary 250 --max-hours 3 --execute
+```
+
+- 상한: 4090 x1 · `--max-hours 3` (0.89 USD/h 로 약 2.7 USD). 근거: 250 회 × 23.6 초 = 1.6 시간 (5080 실측) + 설치 · 기동 · H0 10 회 0.5 시간. 경계 250 에서 멈추고 Pod 를 지운다.
+- `--smoke-pattern` 은 쓰지 않는다. 그 인자는 줄이 나오면 학습을 끄기 때문이다. 스모크 실패는 코드가 Traceback 으로 멈추게 했다.
+
+| 시각 (기동 뒤) | 볼 줄 (train.log) | 통과 | 멈춤 (Pod 지움) |
+|---|---|---|---|
+| ~5 분 | Traceback · Error | 0 개 | 1 개라도 (Isaac 은 예외 뒤에도 종료 0 이므로 로그로 본다) |
+| ~5 분 | 시작 줄 `EX42_POSTURE where=start` · `EX42_POSTURE_BASE_POSE where=start` | 둘 다 있음 · BASE_POSE 줄 default_height_m 0.32~0.34 | 없음 |
+| ~10 분 | 첫 update 회당 시간 | ≤ 40 초 | > 60 초 (지연 경로 · CPU 병목 의심) |
+| ~15 분 | `EX42_POSTURE_H0_MEASURED` json | h0 0.25~0.40 · samples ≥ 500 · nearest_of 기록 | 줄 없음 또는 smoke FAIL |
+| ~20 분 (H0 뒤 첫 몇 회) | 자세 env 넘어짐 · Mean episode length | 부모 대비 크게 줄지 않음 | 판 길이가 절반 밑 |
+| 50 회 | `EX42_POSTURE_CHECK` slope_h | ≥ 0.5 (6 절 조기 신호) | < 0.2 면 멈추고 원 로그 확인 |
+| 250 회 (경계) | 6 절 판정 줄 · 지킬 칸 −5 | 6 절 | 6 절 |
+
+- C8b 는 C8a 경계가 통과한 뒤에 띄운다. `c8b-posture.env` 의 줄을 더하고, H0 에는 C8a 에서 잰 숫자를 넣는다. auto 를 다시 쓰지 않는다. 부모는 C8a model_250 이다.
+- 로컬 GPU 두 장은 쓰지 않는다 (mai 04:06: lead 영상 렌더 중).
+
+## 11. 안 한 것 · 남은 위험
+
+- 낮은 천장 상자는 12/03 04:06 지시로 만들었다 (foothold_s2/commands/posture_ceiling.py · EX42_POSTURE_CEILING). env 마다 몸만 닿는 kinematic 상자 하나를 /World/ground 밖 prim 에 둔다. 지도 · 발 스캔 · depth 는 /World/ground 만 쏘므로 상자를 보지 않는다 (Q12). 새 판의 자세 명령 env 가운데 절반 (FRACTION 0.5) 이 상자를 받는다. 상자는 몸 앞 1.1~2.0 m 에 놓고, 아랫면 = 바닥 + 명령 높이 + 0.08~0.14 m 다. 판 중간에 명령이 바뀌면 상자를 치운다 (로봇 위로 옮기지 않는다). CPU 시험만 했고 Kit 에서 상자가 실제로 몸에 닿는지는 미확인이다 (C8b 첫 update 의 `EX42_POSTURE_CEILING first_place` 줄과 넘어짐으로 본다). 상자를 보는 센서가 없으므로 정책은 명령 높이로만 통과한다. 이것은 HiPAN 이 위 계층에서 높이를 주는 방식과 같다.
 - Kit 에서 한 번도 돌리지 않았다. 행동 항 `_offset` 을 매 스텝 바꾸는 방식은 DelayedJointPositionAction 의 지연 · 정지 유지 경로 (`_prev` · `_hold_target`) 와 같이 쓴다. 이 두 경로의 상호작용은 Kit 스모크에서 확인해야 한다.
-- H0 실측 전이다 (4 절).
+- H0 는 C8a 첫 10 회에 학습 안에서 잰다 (EX42_POSTURE_H0=auto · posture_h0_auto.py). 그동안 자세 명령은 모든 env 에서 0 이고 높이 보상도 0 이다. 50 스텝이 지난 env 에서 24 스텝마다 body_height 를 모아 중앙값 (1 mm) 을 H0 로 둔다. 표본이 500 개보다 적거나 값이 0.25~0.40 밖이면 RuntimeError 로 멈춘다 (smoke FAIL). 이 10 회는 지킬 칸 학습으로 남는다.
+- 지연 · 정지 유지 경로 (delayed_action.py) 는 코드로만 확인했다. `_prev` 는 직전 processed_actions (그때의 `_offset` 포함) 이고 `_hold_target` 은 직전에 적용한 목표다. 그래서 자세 보정이 바뀌어도 지연 · 정지 동안에는 옛 자세가 한두 스텝 유지된다. 실제 지연과 같은 뜻이므로 고치지 않았다. Kit 에서는 스모크 표의 회당 시간과 넘어짐으로 본다.
 - 자세 env 의 무거운 벌 (hip L1 · thigh_calf L1) 은 11/22 값으로 낮춘다 (PEN_MASK). 망 밖 보정으로 낮아진 자세에서 joint_deviation (−0.01) 은 그대로 남는다. 이 벌이 보정과 반대로 당기는지는 첫 점검의 벌 평균으로 본다.
 - 평가 스크립트는 만들지 않았다 (coordinator 03:30 지시: 11/21 조사에서 자세 칸 가중치 0 이 이미 확인됨).
