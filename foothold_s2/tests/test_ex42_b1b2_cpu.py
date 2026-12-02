@@ -195,7 +195,7 @@ def test_w86_log_is_off_by_default_and_names_a_file_per_rank(monkeypatch):
     from foothold_s2.scripts.ex42_training_entry import EX42StageZeroRuntime
     calls = []
     runtime = EX42StageZeroRuntime.__new__(EX42StageZeroRuntime)
-    runtime.env = SimpleNamespace(_ex41_w86=SimpleNamespace(flush=lambda it, name: calls.append((it, name))))
+    runtime.env = SimpleNamespace(_ex41_w86=SimpleNamespace(flush=lambda it, file_name: calls.append((it, file_name))))
     monkeypatch.delenv(b1b2.ENV_W86_LOG, raising=False)
     runtime._flush_w86(7)
     assert calls == []

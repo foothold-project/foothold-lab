@@ -1615,7 +1615,7 @@ class EX42StageZeroRuntime:
         adapter = getattr(self.env, "_ex41_w86", None)
         if adapter is None:
             raise ValueError("EX42_W86_LOG=1 but the W86 runtime is not attached")
-        adapter.flush(update, name=b1b2.w86_log_name(int(os.environ.get("RANK", "0"))))
+        adapter.flush(update, file_name=b1b2.w86_log_name(int(os.environ.get("RANK", "0"))))
 
     COMMAND_SHARES_ATTEMPTS = 3            # team lead 2026-11-12 19:58: the record must be left; blocking the save is the last alarm
     COMMAND_SHARES_WAIT_S = 2.0

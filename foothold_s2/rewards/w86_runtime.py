@@ -340,7 +340,7 @@ class W86Runtime:
         self.air_time[ids]=0.; self.peak[ids]=0.
         # Keep pending and this-step cache until quarantine_step consumes them.
 
-    def flush(self,iteration,name='ex41_w86.jsonl'):
+    def flush(self,iteration,file_name='ex41_w86.jsonl'):
         row={'format':'ex41-w86-metrics/1','iteration':int(iteration),'env_frames':self.count,
              'control_dt_s':float(self.env.step_dt),
              'feet_order':list(FEET),'knee_order':list(KNEES),'feet':{},'terms':{},'quarantine_env_count':self.quarantine_count}
@@ -404,7 +404,7 @@ class W86Runtime:
                 'sample':'control-step pre-reset snapshot; net force may hide opposing contacts',
                 'record_only':True,'links':links}
         self.log_dir.mkdir(parents=True,exist_ok=True)
-        with (self.log_dir/name).open('a',encoding='utf-8') as f:
+        with (self.log_dir/file_name).open('a',encoding='utf-8') as f:
             f.write(json.dumps(row,allow_nan=False)+'\n')
         self.count=0; self.sums={}; self.quarantine_count=0; self.link_peak=None
         return row
