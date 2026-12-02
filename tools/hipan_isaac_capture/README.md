@@ -46,6 +46,9 @@ done
 
 ## 미확인 · 위험
 
+- **드라이버**: isaac-lab:2.3.2 이미지 (Isaac Sim 5.1) 는 드라이버 595.112 호스트에서 Kit RTX 기동 중 `librtx.scenedb` segfault 로 죽었다 (12/03 05:45 Pod 둘). 로컬 580.178 에서는 된다. 포럼에도 「595 는 5.1 과 검증되지 않았고 같은 자리에서 죽는다」 는 보고가 있다 (NVIDIA 공식 문서가 아니라 포럼 답이다). 그래서 `run_capture.sh` 는 Lab 2 에서 드라이버가 590 이상이면 Kit 을 띄우기 전에 rc 3 으로 멈춘다. Pod 를 만들 때 `gpu.allowedCudaVersions: ["13.0"]` (드라이버 580 계열) 로 호스트를 고른다.
+- 이미지에 python3 가 없어도 된다. factory 를 쓰고 Lab 판을 읽는 일은 Isaac 파이썬 (`/isaac-sim/python.sh`) 으로 한다.
+
 - Pod 의 Isaac Lab 3 에서 이 촬영 경로 (replicator 카메라 · `ReviewScene` · 자세 쓰기 API) 는 한 번도 돌지 않았다. 처음 몇 분 안에 실패하면 `run.log` 와 `FAILED.txt` 에 남는다. 자세 쓰기가 실패하면 되돌림을 끄고 계속 찍고, `pin_error` 에 남긴다.
 - 걸리는 시간은 로컬 30 틱 실측 (2 카메라 0.64 초/틱) 에서 외삽한 값이다. 797 틱이면 약 9 분, Kit 기동과 장면 구성까지 더하면 15 분 안팎이다. Pod 4090 실측은 없다. 멈춤 막이로 45 분 뒤 강제 종료한다 (`CAPTURE_TIMEOUT`).
 - 로컬 60 틱 스모크 한 번은 첫 step 에서 `CUDNN_STATUS_INTERNAL_ERROR` 로 멈췄다. lead 렌더와 GPU 0 을 같이 쓰던 때였고, 같은 코드로 다시 돌린 30 틱은 통과했다. 원인은 확인하지 않았다.
