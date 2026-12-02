@@ -6,6 +6,7 @@ from pathlib import Path
 
 from foothold_s2.terrains.ex42_mesh_mount import load_combined_mesh
 from foothold_s2.terrains.ex42_column_reset import build_column_table
+from foothold_s2.terrains.mvp_preset import KINDS as MVP_KINDS
 
 
 # The parent's default map64 uses the 23 continuous A columns. The physical
@@ -66,14 +67,16 @@ def preflight(mesh_dir):
     manifest_path = folder / "mesh_manifest.json"
     npz_path = folder / "terrain_mesh.npz"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+    families = manifest.get("families_present")
     if (manifest.get("format") != "foothold-ex42-combined-mesh/1"
-            or manifest.get("families_present") != ["A", "B", "C", "D", "E"]
+            or families not in (["A", "B", "C", "D", "E"], ["A", "B", "C", "D", "E", "M"])
             or manifest.get("families_missing") != []
             or manifest.get("seed") != 42):
-        raise ValueError("EX-42 calibration requires the full seed-42 ABCDE mesh")
+        raise ValueError("EX-42 calibration requires the full seed-42 ABCDE mesh (optionally + M)")
     loaded = load_combined_mesh(npz_path, manifest.get("mesh_sha256"))
-    if list(loaded["origins"].shape) != manifest.get("origins_shape") or loaded["origins"].shape[:2] != (10, 76):
-        raise ValueError("EX-42 calibration mesh shape differs from the 10x76 E0 grid")
+    cols = 76 + (len(MVP_KINDS) if "M" in families else 0)       # M (MVP v2 seven) is appended after E
+    if list(loaded["origins"].shape) != manifest.get("origins_shape") or loaded["origins"].shape[:2] != (10, cols):
+        raise ValueError(f"EX-42 calibration mesh shape differs from the 10x{cols} grid")
     table = build_column_table(loaded["column_family"])
     if any(row["kind"] is None for row in table):
         raise ValueError("EX-42 calibration mesh has an unknown column kind")
