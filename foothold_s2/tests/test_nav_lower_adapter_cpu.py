@@ -76,6 +76,7 @@ def test_pose_switch_needs_a_matching_passed_e6a_receipt(patched):
     assert _load(patched, receipt=ok).pose_active
     for bad in (None, {**ok, "checkpoint_sha256": "zzz"}, {**ok, "stage_id": "E1"}, {**ok, "passed": False}, "E6a"):
         assert not _load(patched, receipt=bad).pose_active
+    assert _load(patched, receipt={**ok, "stage_id": "P1-posture"}).pose_active     # candidate 1 posture stage (12/03)
 
 
 def test_prepare_refuses_wrong_sha_and_non_98_checkpoints(tmp_path, monkeypatch):
@@ -107,17 +108,24 @@ class Term:
         self.stand = torch.zeros(3, dtype=torch.bool)
         self.heading = torch.full((3,), heading)
         self.is_flag_env = torch.full((3,), flag)
+        self._env = type("E", (), {"num_envs": 3, "device": "cpu"})()
 
 
-def test_apply_command_writes_the_term_like_the_evaluator_does():
+def test_apply_command_writes_the_term_like_the_evaluator_does(monkeypatch):
+    monkeypatch.setenv("EX42_POSTURE", "1")
     t = Term()
     cmd = np.array([[0.5, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0.3, 0.1, 0, 0]])
     la.apply_command(t, cmd, np.array([False, True, False]), pose_active=False)
     assert np.allclose(t.vel_command_b.numpy(), cmd[:, :3]) and t.stand.tolist() == [False, True, False]
-    bad = cmd.copy(); bad[0, 3] = 0.1
+    bad = cmd.copy(); bad[0, 3] = 0.05
     with pytest.raises(ValueError, match="pose"):
         la.apply_command(t, bad, np.zeros(3, bool), pose_active=False)
     la.apply_command(t, bad, np.zeros(3, bool), pose_active=True)
+    from foothold_s2.commands import ex42_posture
+    assert getattr(t._env, ex42_posture.EXTERNAL).tolist()[0] == pytest.approx([0.05, 0.0])   # 12/03: pose reaches the lower env
+    far = cmd.copy(); far[0, 3] = 0.5                                                          # h0 0.31 + 0.5 is above the paper 0.4
+    with pytest.raises(ValueError, match="outside"):
+        la.apply_command(t, far, np.zeros(3, bool), pose_active=True)
     with pytest.raises(RuntimeError):
         la.apply_command(Term(heading=True), cmd, np.zeros(3, bool), True)
     with pytest.raises(RuntimeError):

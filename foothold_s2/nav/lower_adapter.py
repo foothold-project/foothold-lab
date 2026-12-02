@@ -12,7 +12,7 @@ from pathlib import Path
 
 ACTOR_INPUTS = 98
 DT = 0.02
-POSE_STAGES = ("E6a", "E6b")       # 자세 단계를 통과한 저장본의 단계 id (가정 · verifier 와 꼴 맞춤)
+POSE_STAGES = ("E6a", "E6b", "P1-posture")   # 자세 단계를 통과한 저장본의 단계 id. P1-posture = 후보 1 이어 학습 (lead 12/03 03:34 · 경로 A)
 MAP_MODES = ("eval_gt", "eval_pred")
 
 
@@ -98,6 +98,10 @@ def apply_command(term, cmd5, stand, pose_active: bool) -> None:
         raise RuntimeError("heading or flag mode is on: commands would be rewritten")
     term.vel_command_b[:, :3] = cmd[:, :3]
     term.stand.copy_(torch.as_tensor(stand, dtype=torch.bool, device=term.stand.device))
+    if pose_active:                     # 12/03: the pose columns used to be dropped here; they now reach the lower env
+        from foothold_s2.commands import ex42_posture
+
+        ex42_posture.set_external(term._env, cmd[:, 3:5])
 
 
 def tracking_error(applied_cmd3, body_vel_b, yaw_rate):

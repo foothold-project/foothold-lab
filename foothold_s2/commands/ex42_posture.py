@@ -309,14 +309,39 @@ def active_envs(env, st, command_name="base_velocity"):
     return active
 
 
+EXTERNAL = "_ex42_posture_external"
+
+
+def set_external(env, pose_delta) -> None:
+    """HiPAN (nav/lower_adapter.apply_command): the upper policy's [dh, roll] replaces the sampled command from the next
+    observation on (no sampling, no reward state). Shape (N, 2), finite, inside the posture ranges."""
+    raw = getattr(env, "unwrapped", env)
+    pose = torch.as_tensor(pose_delta, dtype=torch.float32, device=raw.device)
+    if pose.ndim != 2 or pose.shape != (raw.num_envs, 2):
+        raise ValueError("external posture command must be (N, 2)")
+    check_runner_pose(pose)
+    setattr(raw, EXTERNAL, pose.clone())
+
+
 def posture_command_obs(env, command_name: str = "base_velocity"):
     """관측 칸 (N, 2) = [h - H0, roll]. 매 스텝 불리며 명령이 바뀐 env · 새 에피소드 env 의 목표를 다시 뽑는다. 적용 env 가 아니면 [0, 0]."""
+    from foothold_s2.commands import posture_base_pose
+
+    external = getattr(getattr(env, "unwrapped", env), EXTERNAL, None)
+    if external is not None:                 # HiPAN: the upper policy owns the command
+        if posture_base_pose.enabled():
+            posture_base_pose.apply(env, external)
+        return external.clone()
     st = _state(env)
     command = env.command_manager.get_command(command_name)[:, :3]
     st.update(command, env.episode_length_buf <= 1)
     st.active = active_envs(env, st, command_name)
     out = st.effective()
     out[:, 0] -= st.cfg["h0"]
+    from foothold_s2.commands import posture_base_pose
+
+    if posture_base_pose.enabled():          # route A (lead 12/03 03:34): the command also moves the joint default, outside the network
+        posture_base_pose.apply(env, out)
     return out
 
 
