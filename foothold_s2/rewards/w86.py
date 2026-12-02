@@ -53,7 +53,7 @@ def swing_target(ground_below_world, ground_ahead_world, clearance=.08):
 
 
 def swing_clearance_cost(foot_bottom_z_world, target_z_world, foot_velocity_xy_world,
-                         contact, ray_valid, moving_command, tanh_multiplier=2.):
+                         contact, ray_valid, moving_command, tanh_multiplier=2., lower_only=False):
     """Spot inner squared-error cost, no exp/sigma, negative config weight.
 
     Contact does not gate this cost: dragging contact feet are included. The
@@ -66,6 +66,8 @@ def swing_clearance_cost(foot_bottom_z_world, target_z_world, foot_velocity_xy_w
               & torch.isfinite(foot_velocity_xy_world).all(-1))
     active = ray_valid.bool() & finite & moving_command[:, None].bool()
     error = torch.where(active, foot_bottom_z_world-target_z_world, torch.zeros_like(target_z_world))
+    if lower_only:      # START review B2 (EX42_B2_SWING_LOW): only a foot below its target pays, a higher swing is free
+        error = error.clamp(max=0.)
     speed = torch.linalg.vector_norm(torch.nan_to_num(foot_velocity_xy_world), dim=-1)
     cost = (error.square()*torch.tanh(tanh_multiplier*speed)).sum(-1)
     return cost

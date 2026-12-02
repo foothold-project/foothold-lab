@@ -178,6 +178,21 @@ def set_kind_shares(terrain: dict, shares: dict | None, add: dict | None, drop: 
     return terrain, report
 
 
+def add_kind_task_family(plan: dict, families: dict) -> dict:
+    """Append whole new families to the E0 row's terrain.kind_task (registered once at E0, read by every stage): {family: {kind: {push: bool}}}.
+    A family the plan already has is refused (this never edits a registered row); every row needs an explicit push. Returns the added rows."""
+    e0 = next(r for r in plan["stages"] if r["id"] == "E0")
+    tasks = e0["terrain"]["kind_task"]
+    for family, kinds in families.items():
+        if family in tasks:
+            raise ValueError(f"kind_task family {family} already in the plan")
+        if not isinstance(kinds, dict) or not kinds or any(not isinstance(r, dict) or type(r.get("push")) is not bool for r in kinds.values()):
+            raise ValueError(f"kind_task family {family} needs {{kind: {{push: true|false}}}} rows")
+    for family, kinds in families.items():
+        tasks[family] = {kind: dict(row) for kind, row in kinds.items()}
+    return {family: sorted(kinds) for family, kinds in families.items()}
+
+
 def check_ledger_pin(pin: dict, repo, adapter: str) -> dict:
     """The ledger line that approves swapping the E2 exit gate to `adapter` (same pin shape and rules as ex42_e1_cap_handoff._check_approval):
     the commit is an ancestor of the published ledger ref, the line text hashes to line_sha256 and is a line of the ledger at that commit, and it
@@ -217,7 +232,8 @@ def draft(source_dir: Path, run_dir: Path, iteration: int, mesh_dir: Path, out: 
           promotion: dict | None = None, adjust_from: Path | None = None, keep_mesh: bool = False,
           bake_caps_run: Path | None = None, bake_boundaries: int = 0, kind_caps: dict | None = None,
           kind_shares: dict | None = None, add_kinds: dict | None = None, drop_kinds: list | None = None,
-          bundle_total: float | None = None, exit_judge: str | None = None, ledger_pin: dict | None = None, ledger_repo=None) -> dict:
+          bundle_total: float | None = None, exit_judge: str | None = None, ledger_pin: dict | None = None, ledger_repo=None,
+          add_kind_task: dict | None = None, old_profile: str = OLD_PROFILE) -> dict:
     source_dir, out = Path(source_dir).resolve(strict=True), Path(out).absolute()
     if out.exists():
         raise FileExistsError(f"{out} exists (a draft folder is never reused)")
@@ -231,12 +247,12 @@ def draft(source_dir: Path, run_dir: Path, iteration: int, mesh_dir: Path, out: 
     row["parent"] = pin
     moved = []
     if not keep_mesh:       # keep_mesh: the same weights on the plan's own mesh (the way back when the new mesh or rule fails its first-update check)
-        moved = [r["id"] for r in plan["stages"] if r.get("training_mesh_profile") == OLD_PROFILE]
+        moved = [r["id"] for r in plan["stages"] if r.get("training_mesh_profile") == old_profile]
         if not moved:
-            raise ValueError(f"no stage names {OLD_PROFILE}")
+            raise ValueError(f"no stage names {old_profile}")
         plan["training_mesh_profiles"][profile] = mesh_profile(mesh_dir)
         for r in plan["stages"]:
-            if r.get("training_mesh_profile") == OLD_PROFILE:
+            if r.get("training_mesh_profile") == old_profile:
                 r["training_mesh_profile"] = profile
     caps_report = None
     if bake_caps_run is not None or kind_caps:
@@ -247,6 +263,9 @@ def draft(source_dir: Path, run_dir: Path, iteration: int, mesh_dir: Path, out: 
                                                         bundle_total=bundle_total)
     if promotion is not None:
         plan["terrain_promotion"] = promotion
+    kind_task_report = None
+    if add_kind_task:
+        kind_task_report = add_kind_task_family(plan, add_kind_task)
     plan.pop("materialization", None)
     cell = approvals[f"stage_{STAGE.lower()}_authorization"]
     judge_report = None
@@ -278,6 +297,8 @@ def draft(source_dir: Path, run_dir: Path, iteration: int, mesh_dir: Path, out: 
               "new_plan_sha256": hashlib.sha256(plan_bytes).hexdigest(), "approval_sha256": plan["stage_zero"]["approval_sha256"],
               "parent": pin, "run_dir": str(Path(run_dir).resolve()), "mesh_profile": None if keep_mesh else profile, "mesh_stages": moved, "keep_mesh": keep_mesh,
               "terrain_promotion": promotion, "kind_caps": caps_report, "kind_shares": shares_report, "exit_judge": judge_report, "training_started": False}
+    if kind_task_report is not None:
+        record["kind_task_added"] = kind_task_report
     if bundle_total is not None:
         record["bundle_total"] = bundle_total
     if adjust_from is not None:

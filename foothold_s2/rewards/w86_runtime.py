@@ -8,7 +8,9 @@ from pathlib import Path
 import copy
 import json
 import math
+import os
 import torch
+from foothold_s2 import ex42_b1b2_switches as b1b2
 from foothold_s2.rewards import w86
 
 FEET=('FL_foot','FR_foot','RL_foot','RR_foot')
@@ -189,6 +191,7 @@ class W86Runtime:
         self.cache=None; self.key=None; self.count=0; self.sums={}; self.quarantine_count=0
         self.link_names=None; self.link_peak=None
         self.command_slot_names=None
+        self.swing_lower_only=b1b2._flag(b1b2.ENV_SWING_LOW,os.environ)     # B2 first prescription, off by default
 
     def mark(self,bad,reason):
         bad=bad.to(self.pending.device).bool()
@@ -266,7 +269,7 @@ class W86Runtime:
             raise ValueError('W86 static actuator/joint limits invalid')
         terms={
           'zero_yaw':w86.zero_yaw_l1(_safe(d['yaw']),cmd[:,2],d['heading']),
-          'swing':w86.swing_clearance_cost(_safe(d['sole_z']),target,_safe(d['velocity_xy']),contact,ray_valid,moving),
+          'swing':w86.swing_clearance_cost(_safe(d['sole_z']),target,_safe(d['velocity_xy']),contact,ray_valid,moving,lower_only=self.swing_lower_only),
           'knee_effort_margin':w86.effort_margin_cost(_safe(d['torque'])[:,knee_ids],effort),
           'joint_limit_margin':w86.joint_limit_cost(_safe(d['joint_pos']),limits[...,0],limits[...,1]),
           'feet_air_time':w86.air_time_term(self.air_time,touchdown,moving,self.air_time_threshold()),
@@ -337,7 +340,7 @@ class W86Runtime:
         self.air_time[ids]=0.; self.peak[ids]=0.
         # Keep pending and this-step cache until quarantine_step consumes them.
 
-    def flush(self,iteration):
+    def flush(self,iteration,name='ex41_w86.jsonl'):
         row={'format':'ex41-w86-metrics/1','iteration':int(iteration),'env_frames':self.count,
              'control_dt_s':float(self.env.step_dt),
              'feet_order':list(FEET),'knee_order':list(KNEES),'feet':{},'terms':{},'quarantine_env_count':self.quarantine_count}
@@ -401,7 +404,7 @@ class W86Runtime:
                 'sample':'control-step pre-reset snapshot; net force may hide opposing contacts',
                 'record_only':True,'links':links}
         self.log_dir.mkdir(parents=True,exist_ok=True)
-        with (self.log_dir/'ex41_w86.jsonl').open('a',encoding='utf-8') as f:
+        with (self.log_dir/name).open('a',encoding='utf-8') as f:
             f.write(json.dumps(row,allow_nan=False)+'\n')
         self.count=0; self.sums={}; self.quarantine_count=0; self.link_peak=None
         return row

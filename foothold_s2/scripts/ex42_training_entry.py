@@ -216,6 +216,22 @@ def required_mesh_families(stage_id: str) -> tuple[str, ...]:
     return tuple("ABCDEF") if stage_id in JUMP_STAGE_IDS else tuple("ABCDE")
 
 
+# Families a mesh may carry on top of the required ones in any stage: M (MVP v2 seven, terrains/mvp_preset.py, START review B1).
+# Opt-in by the mesh: its columns still need a kind_task row in the plan (else prepare_e0_env_cfg refuses them).
+OPTIONAL_MESH_FAMILIES = ("M",)
+
+
+def check_mesh_families(stage_id: str, families) -> None:
+    """Raise unless the mesh carries every required family and nothing beyond them and OPTIONAL_MESH_FAMILIES."""
+    required = required_mesh_families(stage_id)
+    missing = sorted(set(required) - set(families))
+    if missing:
+        raise ValueError(f"EX-42 {stage_id} mesh lacks families {missing}; all {'six' if len(required) == 6 else 'five'} are required")
+    extra = sorted(set(families) - set(required) - set(OPTIONAL_MESH_FAMILIES))
+    if extra:
+        raise ValueError(f"EX-42 {stage_id} mesh carries families {extra}, which only the jump stages use")
+
+
 def e0_push_off_kinds(plan: EX42Plan, stage_id: str = STAGE_E0_ID) -> dict[str, set[str]]:
     """{family: kinds whose `kind_task` says push: off}, read from the plan (not typed here). E0 registers the kinds
     once; the jump stages add family F from J0's own `kind_task` (E0's mesh has no F)."""
@@ -256,13 +272,7 @@ def prepare_e0_env_cfg(env_cfg: Any, plan: EX42Plan, mesh_dir: str | Path, stage
     sha = expected_sha_from_manifest(mesh_dir / "mesh_manifest.json")
     data = load_combined_mesh(npz, sha)
     families = list(data["column_family"])
-    required = required_mesh_families(stage_id)
-    missing = sorted(set(required) - set(families))
-    if missing:
-        raise ValueError(f"EX-42 {stage_id} mesh lacks families {missing}; all {'six' if len(required) == 6 else 'five'} are required")
-    extra = sorted(set(families) - set(required))
-    if extra:
-        raise ValueError(f"EX-42 {stage_id} mesh carries families {extra}, which only the jump stages use")
+    check_mesh_families(stage_id, families)
     table = build_column_table(families)
     declared = {(f, k) for f, kinds in _kind_task(plan, stage_id).items() for k in kinds}
     undeclared = sorted({(r["family"], r["kind"]) for r in table if (r["family"], r["kind"]) not in declared})
@@ -294,6 +304,11 @@ def prepare_e0_env_cfg(env_cfg: Any, plan: EX42Plan, mesh_dir: str | Path, stage
     from foothold_s2.terrains.ex42_flags import attach_mesh_flags
     flag_table = attach_mesh_flags(env_cfg, npz, env_cfg.scene.terrain.terrain_generator.num_rows, len(table))
     apply_column_reset(env_cfg, table)
+    from foothold_s2 import ex42_b1b2_switches as b1b2
+    b1b2_sw = b1b2.read_switches(table)                            # START review B1 / B2 (env vars, default off; off = the receipt below is unchanged)
+    b1b2.apply_cfg(env_cfg, b1b2_sw, table)
+    if b1b2.receipt(b1b2_sw):
+        print("EX42_B1B2_SWITCHES " + json.dumps(b1b2.receipt(b1b2_sw)["b1b2_switches"], sort_keys=True), flush=True)
     wrapped = apply_column_push_gate(env_cfg, mask)
     edge_receipt = {} if edge is None else {"edge_masks_npz": str(npz), "edge_masks": {"columns": [int(c) for c in edge["columns"]], "kinds": edge["meta"]["kinds"],
                                                                                     "inner_cells": int(edge["inner"].sum()), "outer_cells": int(edge["outer"].sum())}}
@@ -320,7 +335,7 @@ def prepare_e0_env_cfg(env_cfg: Any, plan: EX42Plan, mesh_dir: str | Path, stage
         std_receipt = {"track_lin_std_kinds": {"kinds": std_kinds, "columns": std_columns}}
         print(f"EX42_TRACK_LIN_STD_KINDS where=start kinds={json.dumps(std_kinds, sort_keys=True)} "
               f"columns={len(std_columns)}/{len(table)} std={json.dumps(std_kinds, sort_keys=True)}", flush=True)
-    return {**edge_receipt, **gap_switches.receipt(switches), **std_receipt, "mesh_sha256": sha, "columns": len(table), "families": sorted(set(families)),
+    return {**edge_receipt, **gap_switches.receipt(switches), **std_receipt, **b1b2.receipt(b1b2_sw), "mesh_sha256": sha, "columns": len(table), "families": sorted(set(families)),
             "exposure": exposure, "level_caps": level_caps, "shares": shares, "low_floor": floor, "flag_table": flag_table,
             "continuous_level_cap": continuous_cap,      # None: the stage keeps the stage-zero promotion cap
             "k_ladder": {"boundary_index": boundary_index, "moves": ladder_receipt,
@@ -1584,12 +1599,23 @@ class EX42StageZeroRuntime:
         if update != self.iteration:
             raise ValueError("EX-42 stage-zero command consumption iteration differs")
         # All ranks call this, unlike on_checkpoint (rank 0 only). No GPU collective or checkpoint wait.
+        self._flush_w86(update)
         if self.runner is None or update % int(self.runner.save_interval) != 0:
             return
         # The update of a save: every rank leaves its records in the run directory before rank 0 saves.
         if self.command_allocation is not None:
             self._write_command_shares(update)
         self._boundary_records(update)      # rank 0 used to be the only one (on_checkpoint): the readers need every rank
+
+    def _flush_w86(self, update: int) -> None:
+        """EX42_W86_LOG=1: the W86 per-term record of this update (ex41_w86.jsonl; rank r > 0 its own file). Off: nothing."""
+        from foothold_s2 import ex42_b1b2_switches as b1b2
+        if not b1b2._flag(b1b2.ENV_W86_LOG, os.environ):
+            return
+        adapter = getattr(self.env, "_ex41_w86", None)
+        if adapter is None:
+            raise ValueError("EX42_W86_LOG=1 but the W86 runtime is not attached")
+        adapter.flush(update, name=b1b2.w86_log_name(int(os.environ.get("RANK", "0"))))
 
     COMMAND_SHARES_ATTEMPTS = 3            # team lead 2026-11-12 19:58: the record must be left; blocking the save is the last alarm
     COMMAND_SHARES_WAIT_S = 2.0

@@ -25,6 +25,9 @@ JUMP_SHARE_CAP = 0.20            # new jump kinds: at most 20 % of all envs (DES
 STAGE_ZERO_ID = "EX42_0_T0_prime"
 RUNTIME_STAGE_IDS = (STAGE_ZERO_ID, *STAGE_IDS)
 FAMILIES = ("A", "B", "C", "D", "E", "continuous")
+# A family a plan / terrain manifest may add after FAMILIES (in this order): M = MVP v2 seven (terrains/mvp_preset.py, START review B1).
+# The plan's terrain contract still has to count it (kind_count_by_family), so a manifest with M rows and a contract without M is refused.
+OPTIONAL_FAMILIES = ("M",)
 CANONICAL_V016_COMMIT = "69e5ac6bb5a5e16f8b5c419e8674237f3f597dd8"
 EXPECTED_D182 = {
     "expert_advice_decisions": ["D176-4", "D176-8", "D176-6", "D176-7"],
@@ -594,7 +597,7 @@ class EX42Plan:
         env = doc.get("environment")
         if not isinstance(env, dict) or env.get("num_envs") != 6144:
             raise ValueError("EX-42 full plan requires 6144 environments")
-        if tuple(env.get("training_presets", {}).keys()) != FAMILIES:
+        if tuple(env.get("training_presets", {}).keys()) not in (FAMILIES, FAMILIES + OPTIONAL_FAMILIES):
             raise ValueError("EX-42 terrain preset families/order differ from the contract")
         stages = doc.get("stages")
         ids = tuple(row.get("id") for row in stages) if isinstance(stages, list) else None
@@ -782,12 +785,12 @@ class EX42Plan:
         if not isinstance(kinds, list) or not kinds:
             raise ValueError("EX-42 terrain manifest requires a nonempty per-kind inventory")
         seen: set[tuple[str, str]] = set()
-        counts = {family: 0 for family in FAMILIES}
+        counts = {family: 0 for family in FAMILIES + OPTIONAL_FAMILIES}
         for row in kinds:
             if not isinstance(row, dict) or any(key not in row for key in contract["each_kind_fields"]):
                 raise ValueError("EX-42 terrain kind row is incomplete")
             family, kind = row["family"], row.get("kind")
-            if family not in FAMILIES or not isinstance(kind, str) or not kind:
+            if family not in counts or not isinstance(kind, str) or not kind:
                 raise ValueError("EX-42 terrain kind identity invalid")
             if (family, kind) in seen:
                 raise ValueError(f"EX-42 duplicate terrain kind: {family}/{kind}")
@@ -819,6 +822,7 @@ class EX42Plan:
                 raise ValueError(f"EX-42 paper reference missing: {family}/{kind}")
             if type(row["physical_flag"]) is not bool:
                 raise ValueError(f"EX-42 physical flag must be an explicit boolean: {family}/{kind}")
+        counts = {family: n for family, n in counts.items() if family in FAMILIES or n or family in contract["kind_count_by_family"]}
         if counts != contract["kind_count_by_family"]:
             raise ValueError(f"EX-42 terrain inventory counts differ: {counts}")
 

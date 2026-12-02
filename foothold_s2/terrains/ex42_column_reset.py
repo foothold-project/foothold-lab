@@ -172,6 +172,57 @@ def apply_column_reset(env_cfg, table: list[dict[str, Any]]) -> None:
         params={"lo": lo, "hi": hi, "velocity_range": old["velocity_range"]})
 
 
+def front_ranges(column_index, env_ids, lo, hi, front_lut, yaw_half: float):
+    """(lo, hi) per env: the column row, with yaw narrowed to [-yaw_half, yaw_half] for the B1 front envs
+    (even env id on a front column, ex42_b1b2_switches.front_env_mask). Everything else is the column row."""
+    from foothold_s2.ex42_b1b2_switches import front_env_mask
+
+    low, high = lo[column_index].clone(), hi[column_index].clone()
+    front = front_env_mask(env_ids, column_index, front_lut)
+    yaw = AXES.index("yaw")
+    low[front, yaw] = -float(yaw_half)
+    high[front, yaw] = float(yaw_half)
+    return low, high
+
+
+def reset_root_state_by_column_front(env, env_ids, lo, hi, front_lut, yaw_half, velocity_range, asset_cfg=None):
+    """reset_root_state_by_column with the B1 front start on half of the envs of the front columns (start-review B1)."""
+    import torch
+
+    asset = env.scene[asset_cfg.name if asset_cfg is not None else "robot"]
+    ids = torch.as_tensor(env_ids, dtype=torch.long, device=asset.device).flatten()
+    root_states = asset.data.default_root_state[ids].clone()
+    columns = env.scene.terrain.terrain_types[ids].long()
+    low, high = front_ranges(columns, ids, lo.to(asset.device), hi.to(asset.device), front_lut, yaw_half)
+    samples = low + (high - low) * torch.rand(low.shape, device=low.device)
+    positions = root_states[:, 0:3] + env.scene.env_origins[ids] + samples[:, 0:3]
+    orientations = _quat_mul(root_states[:, 3:7],
+                             _quat_from_euler_wxyz(samples[:, 3], samples[:, 4], samples[:, 5]))
+    rng = torch.tensor([velocity_range.get(k, (0.0, 0.0)) for k in AXES], device=asset.device)
+    velocities = root_states[:, 7:13] + rng[:, 0] + (rng[:, 1] - rng[:, 0]) * torch.rand(
+        len(ids), 6, device=asset.device)
+    asset.write_root_pose_to_sim(torch.cat([positions, orientations], dim=-1), env_ids=ids)
+    asset.write_root_velocity_to_sim(velocities, env_ids=ids)
+
+
+def apply_front_reset(env_cfg, table: list[dict[str, Any]], front_columns, yaw_half: float) -> None:
+    """Swap the installed per-column reset for the B1 front version (Kit python). Needs apply_column_reset first."""
+    import torch
+    from isaaclab.managers import EventTermCfg
+
+    term = env_cfg.events.reset_base
+    if term.func is not reset_root_state_by_column:
+        raise ValueError("B1 front reset needs the per-column reset installed first")
+    if not front_columns:
+        raise ValueError("B1 front reset needs at least one column")
+    lut = torch.zeros(len(table), dtype=torch.bool)
+    lut[list(front_columns)] = True
+    env_cfg.events.reset_base = EventTermCfg(
+        func=reset_root_state_by_column_front, mode="reset",
+        params={"lo": term.params["lo"], "hi": term.params["hi"], "front_lut": lut, "yaw_half": float(yaw_half),
+                "velocity_range": term.params["velocity_range"]})
+
+
 def pin_column_reset_midpoint(event_cfg) -> None:
     """Make an evaluation reset deterministic inside each column's safe range."""
     import torch

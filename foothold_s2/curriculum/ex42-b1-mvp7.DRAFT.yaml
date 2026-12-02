@@ -10,9 +10,9 @@
 #
 # 띄우기 전에 남은 것 (이 가지에서 하지 않음):
 #   1. mesh: Kit 대기열에서 ex42_mesh_build --family A B C D E M --seed 42 (평가 빔 splice 판 b2m_rpy_lv 를 쓰려면 그 splice 도 다시)
-#   2. ex42_training_entry.required_mesh_families 는 A~E (점프 단계만 F) 밖의 계열을 거절한다. M 을 받게 고쳐야 한다
-#   3. ex42_prep.FAMILIES · training_presets 순서 검사는 M 을 모른다 (plan 전체 검증용)
-#   4. B1 의 「연속 23 열 절반만 면 법선 ±0.3 rad」 는 env 절반에만 다른 reset 을 거는 새 코드가 필요하다. 이 조각은 열 단위
+#   2. (feat/start-b1b2-1203 에서 함) ex42_training_entry.check_mesh_families 가 M 을 선택 계열로 받는다
+#   3. (feat/start-b1b2-1203 에서 함) ex42_prep.OPTIONAL_FAMILIES = M (training_presets 끝 · 지형 목록 계약이 셀 때만)
+#   4. (feat/start-b1b2-1203 에서 함) B1 의 「연속 23 열 절반만 면 법선 ±0.3 rad」 = EX42_B1_FRONT_KINDS (ex42_b1b2_switches). 이 조각은 열 단위
 #      reset (M 은 mvp_preset.RESET_RANGES 의 yaw ±0.05) 까지만 담는다
 #   5. 부모: 정본 Gamp3s2 m250 (3a5f4670d03a3f1e) · +500 회 · 시드 둘 (start-review 권고) · 판정 줄은 결과 전에 고정
 
