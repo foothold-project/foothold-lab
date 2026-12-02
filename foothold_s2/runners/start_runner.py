@@ -1942,7 +1942,14 @@ class StartRunner(OnPolicyRunner):
         np.random.set_state(s["numpy"])
         random.setstate(s["python"])
         if "cuda" in s and torch.cuda.is_available():
-            torch.cuda.set_rng_state_all([state.cpu() for state in s["cuda"]])
+            # A checkpoint saved with two visible cards carries two CUDA states; a one-card Pod
+            # (lp1203_c8a 12/03) has one default generator, so restore only the visible ones.
+            states = [state.cpu() for state in s["cuda"]]
+            visible = torch.cuda.device_count()
+            if len(states) != visible:
+                print(f"EX42_RNG_CUDA_COUNT saved={len(states)} visible={visible} "
+                      f"restored={min(len(states), visible)}", flush=True)
+            torch.cuda.set_rng_state_all(states[:visible])
 
     def state_dict(self, infos: dict | None = None) -> dict:
         policy_state = self.alg.policy.state_dict()
