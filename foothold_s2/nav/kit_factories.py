@@ -39,6 +39,26 @@ def task_level_reset_on_new_task(cfg: dict, environ=None) -> bool:
     raise ValueError(f"task_level_reset_on_new_task must be 0/1 (or on/off), got {v!r}")
 
 
+def pgcl_prop_k(cfg: dict, environ=None) -> int:
+    """개선안 A 스위치 (hipan-review 12/03 · 논문 밖): factory 설정 pgcl_prop_k 또는 환경 변수 HIPAN_PGCL_PROP_K (Pod 은 --remote-env). 0 (기본) = 끔 = 고정 간격 d0 + (k - 1) step.
+    K >= 1 = 중간 목표 간격 d = max(d0, L k / K), 수준 K 이상은 목표만 (pgcl 머리 설명)."""
+    env = os.environ if environ is None else environ
+    k = int(cfg.get("pgcl_prop_k", env.get("HIPAN_PGCL_PROP_K", 0)) or 0)
+    if k < 0:
+        raise ValueError(f"pgcl_prop_k must be >= 0, got {k}")
+    return k
+
+
+def heading_w(cfg: dict, environ=None) -> float:
+    """개선안 C 스위치 (hipan-review 12/03 · 논문 밖): factory 설정 heading_w 또는 환경 변수 HIPAN_HEADING_W (Pod 은 --remote-env). 0 (기본) = 끔.
+    w > 0 = 틱 보상 r_head = w x cos(몸 yaw - 지금 부목표 방향). 출발값 rewards_hl.HEADING_W_DEFAULT (0.05 = r3 최대 0.25 의 1/5) 근거는 그 머리 설명."""
+    env = os.environ if environ is None else environ
+    w = float(cfg.get("heading_w", env.get("HIPAN_HEADING_W", 0.0)) or 0.0)
+    if not (0.0 <= w <= 0.25):
+        raise ValueError(f"heading_w must be in [0, 0.25] (r3 max), got {w}")
+    return w
+
+
 def launch_app(cfg: dict, with_camera: bool):
     """Kit 을 헤드리스로 한 번 띄운다 (n1_kit_check 와 같은 AppLauncher 호출). 이미 떴으면 그대로."""
     global _APP
@@ -165,6 +185,11 @@ def _build(cfg: dict, with_camera: bool):
     print("TASK_CUT_AFTER_FAILS " + ("off (same task kept until 5 final successes)" if not nf else f"n={nf} (논문 밖: 같은 과제 연속 {nf} 번 실패하면 표에서 새 과제 · 수준 그대로)"), flush=True)
     task.level_reset_on_new_task = task_level_reset_on_new_task(cfg)
     print("TASK_LEVEL_RESET_ON_NEW_TASK " + ("on (새 과제를 뽑을 때 그 env 의 PGCL 수준 1 · 연속 성공 0 · --resume-levels 로 넣은 수준도 첫 과제에서 1 로)" if task.level_reset_on_new_task else "off (수준은 오르기만 · 옛 동작)"), flush=True)
+    pk = pgcl_prop_k(cfg)
+    task.set_pgcl_prop_k(pk)
+    print("PGCL_PROP_K " + ("off (고정 간격 d0 + (k - 1) step)" if not pk else f"K={pk} (논문 밖 · 개선안 A: 간격 max(d0, L k / {pk}) · 수준 {pk} 이상 목표만 · 단계 기록 nv_stage_frac_1..{pk} · nv_final_frac_L*)"), flush=True)
+    task.heading_w = heading_w(cfg)
+    print("HEADING_W " + ("off" if not task.heading_w else f"w={task.heading_w:g} (논문 밖 · 개선안 C: r_head = w cos(yaw - 부목표 방향) · r3 최대 0.25 대비 {task.heading_w / 0.25:.2f})"), flush=True)
     depth_fn = (lambda: th(raw.scene["depth_camera"].data.output["distance_to_image_plane"])) if with_camera else None
     return nav, task, depth_fn
 

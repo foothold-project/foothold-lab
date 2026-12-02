@@ -46,6 +46,14 @@ def _lv_key(level: int) -> str:
     return LV_KEYS[min(max(int(level), 1), 3) - 1]
 
 
+LEN_EDGES = (10.0, 20.0)             # 「목표만」 단계 기록의 과제 길이 칸 (m): 10 미만 · 10~20 · 20 이상 (평가 거리 구간 5~10 · 10~20 · 20~30 과 맞춤)
+LEN_KEYS = ("Llt10", "L10_20", "Lge20")
+
+
+def _len_key(length_m: float) -> str:
+    return LEN_KEYS[int(np.searchsorted(LEN_EDGES, float(length_m), side="right"))]
+
+
 LVF_KEYS = ("l3", "l4", "l5", "l6p")  # 수준 3 이상을 한 칸으로 묶으면 「수준이 쌓인 것」 과 「같은 수준에서 떨어진 것」 을 못 가른다 (11/19 1000 회 판): 3 · 4 · 5 · 6 이상을 따로 더 적는다 (옛 칸 l1 · l2 · l3p 는 그대로)
 
 
@@ -110,6 +118,7 @@ class NavTask:
         self.redraw_on_fall = False       # True = 넘어진 뒤 (과제를 못 끝냄) 에도 표에서 새 과제 · False (기본, 논문 IV-C2) = 같은 과제 유지: 새 과제는 PGCL 이 요청할 때만
         self.new_task_after_fails = 0     # N >= 1 이면 같은 과제를 연속 N 번 (넘어짐 · 시간 초과) 못 끝낸 env 는 표에서 새 과제 (planner HIPAN-STICKY-TASK-1120 처방 A · 논문 밖 가정). 0 (기본) = 끔 = 옛 동작 그대로. 수준은 그대로 둔다
         self.level_reset_on_new_task = False   # True 이면 reset_envs 가 새 과제를 뽑을 때 (첫 과제 · PGCL 5 연속 성공 · 처방 A 자름) 그 env 의 PGCL 수준 1 · 연속 성공 0 으로 (논문의 K 는 과제마다 경로 길이). False (기본) = 옛 동작 그대로 (수준은 오르기만)
+        self.heading_w = 0.0              # 논문 밖 r_head (개선안 C · rewards_hl.heading_align): w x cos(몸 yaw - 지금 부목표 방향). 0 (기본) = 끔 = 옛 동작
         self._fail_run = np.zeros(self.n, dtype=np.int64)   # env 별 같은 과제 연속 실패 수 (읽기용 통계 · 항상 센다. 성공 또는 새 과제가 뽑히면 0)
         self._first_try: set = set()      # 새 과제가 뽑힌 뒤 아직 첫 에피소드가 안 끝난 env (_fresh_task 표식을 reset 끝에 옮겨 둔다) = 「새 과제의 첫 시도」 통계용
         self.task_cut_fails = 0           # 연속 실패로 새 과제를 뽑은 수 (누적)
@@ -121,6 +130,14 @@ class NavTask:
         self.task_fallbacks = 0           # 실제 시작에서 길을 못 찾아 새 쌍으로 대신한 횟수 (누적)
         self.voxels = {i: a.voxels for i, a in enumerate(assets)}
         self.origin_xy = origin_xy        # (n, 2) env 별 origins 열의 x y (방 틀). None = 방 가운데 (옛 꼴). 시작점 K 개 방은 이 값을 낸다
+
+    def set_pgcl_prop_k(self, k: int) -> None:
+        """개선안 A: 모든 env 의 PGCL 을 과제 길이 비례 간격 (K = k 단계) 으로. 0 = 고정 간격 (옛 동작). 다음 start_episode 부터 간격에 반영된다."""
+        k = int(k)
+        if k < 0:
+            raise ValueError(f"pgcl prop_k must be >= 0, got {k}")
+        for p in self.pgcl:
+            p.prop_k = k
 
     def use_shared_visit(self) -> None:
         """visit_reset = "shared": 방 (asset) 마다 방문 격자 하나. 기본 (episode) 과 다르게 같은 방의 모든 env 가 함께 세고 reset 이 비우지 않는다."""
@@ -260,7 +277,8 @@ class NavTask:
                         "eps": 0, "cos": 0.0, "cos_n": 0, "cosd": 0.0, "cosd_n": 0, "cosa": np.zeros(3), "cosa_n": np.zeros(3, dtype=np.int64), "yerr": 0.0, "yok": 0, "yn": 0, "prog": 0.0, "dsub0": 0.0, "dsub1": 0.0, "plen": 0.0, "ep_ticks": 0.0,
                         "out": {"hold": 0, "level_up": 0, "final_success": 0, "new_task": 0},
                         "lv": {k: np.zeros(7) for k in LV_KEYS}, "lvf": {k: np.zeros(7) for k in LVF_KEYS},
-                        "ft": {k: np.zeros(2) for k in LV_KEYS + LVF_KEYS}, "cut": 0}     # ft: 새 과제의 첫 시도 수준별 [에피소드, 성공]     # 수준별 (l1 · l2 · l3p): [eps, prog, dend, succ, sub_reached, cos, cos_n]
+                        "ft": {k: np.zeros(2) for k in LV_KEYS + LVF_KEYS}, "cut": 0,
+                        "fin_t": {k: np.zeros(2) for k in LEN_KEYS}, "fin_e": {k: np.zeros(3) for k in LEN_KEYS}, "stage": {}}   # fin_t: 길이 칸별 [env 틱, 그중 목표만 단계] · fin_e: [에피소드, 목표만 단계 에피소드, 그중 성공] · stage: 단계별 env 틱     # ft: 새 과제의 첫 시도 수준별 [에피소드, 성공]     # 수준별 (l1 · l2 · l3p): [eps, prog, dend, succ, sub_reached, cos, cos_n]
         if getattr(self, "_ep_n", None) is None:
             self._ep_n = np.zeros(self.n, dtype=np.int64)
             self._pos_prev = np.full((self.n, 2), np.nan)
@@ -275,6 +293,10 @@ class NavTask:
             st.setdefault("dmin", []).append(float(self._dmin[i]))     # 끝까지 못 닿은 에피소드의 마지막 부목표 최소 거리
         self._dmin[i] = np.inf
         st["prog"] += p._i / len(p._sub)
+        fe = st["fin_e"][_len_key(p._length)]
+        fe[0] += 1
+        if p.is_final:
+            fe[1] += 1; fe[2] += float(p.all_reached)
         tgt = p._sub[min(p._i, len(p._sub) - 1)].point
         arrs = _lv_arrays(st, p.level)
         for lv in arrs:
@@ -347,6 +369,19 @@ class NavTask:
             out[f"nv_stuck3_{k}"] = int((stuck & (lv_now == j + 1)).sum())
             out[f"nv_lvl_n_{k}"] = int((lv_now == j + 1).sum())            # 지금 시점 그 수준 (l3p = 3 이상) 의 env 수
         out["nv_task_cut"] = int(st["cut"])
+        ft_all = sum(st["fin_t"][k][0] for k in LEN_KEYS)
+        out["nv_final_frac"] = float(sum(st["fin_t"][k][1] for k in LEN_KEYS) / ft_all) if ft_all else -1.0     # env 틱 중 「목표만」 단계 몫
+        for k in LEN_KEYS:                                                  # 과제 길이 칸별: 「목표만」 단계 틱 몫 · 에피소드 몫 · 그 단계 성공률 (없으면 -1)
+            n_t, f_t = st["fin_t"][k]; n_e, f_e, s_e = st["fin_e"][k]
+            out[f"nv_final_frac_{k}"] = float(f_t / n_t) if n_t else -1.0
+            out[f"nv_final_eps_{k}"] = int(f_e); out[f"nv_eps_{k}"] = int(n_e)
+            out[f"nv_final_succ_{k}"] = float(s_e / f_e) if f_e else -1.0
+        n_sg = sum(st["stage"].values())
+        pk = self.pgcl[0].prop_k if self.pgcl else 0
+        top = pk if pk else 6                                               # 단계별 env 틱 몫: 비례 간격이면 nv_stage_frac_1..K (K = 목표만), 고정 간격이면 1..5 와 6p (6 이상)
+        for sg in range(1, top + 1):
+            c = sum(v for k, v in st["stage"].items() if (k == sg if (pk or sg < top) else k >= sg))
+            out[f"nv_stage_frac_{sg}" + ("" if (pk or sg < top) else "p")] = float(c / n_sg) if n_sg else -1.0
         out["nv_dsub_min"] = float(np.median(st["dmin"])) if st.get("dmin") else -1.0      # 에피소드마다 (끝까지 못 닿은 것) 지금 부목표까지 최소 거리의 중앙값 · -1 = 해당 에피소드 없음
         if self.shape_w:
             out["nv_shape_scale"] = self.shape_scale
@@ -380,7 +415,7 @@ class NavTask:
 
     def _task_record(self, i: int) -> dict:
         p = self.pgcl[i]
-        return {"env": int(i), "room": int(self.room_id[i]), "level": int(p.level), "streak": int(p.streak), "fail_run": int(self._fail_run[i]), "cut_n": int(self._cut_n[i]),
+        return {"env": int(i), "room": int(self.room_id[i]), "level": int(p.level), "stage": int(p.stage), "is_final": bool(p.is_final), "streak": int(p.streak), "fail_run": int(self._fail_run[i]), "cut_n": int(self._cut_n[i]),
                 "start": [round(float(x), 3) for x in self.start[i]], "goal": [round(float(x), 3) for x in self.goal[i]], **self._path_facts(i)}
 
     def task_rows(self) -> list:
@@ -543,6 +578,9 @@ class NavTask:
                 lv[4] += int(passed[i])
         if self.shape_w:
             terms["r_shape"] = self._shape_reward(pos_room[:, :2], i_now=np.array([p._i for p in self.pgcl]))
+        if self.heading_w:
+            yaw = teacher_obs.yaw_from_quat_wxyz(state.quat_w)
+            terms["r_head"] = self.heading_w * rewards_hl.heading_align(yaw, pos_room[:, :2], self.subgoal, min_dist_m=self.reach_m)
         total = sum(terms.values())
         if done.any():
             terms = {k: (np.where(done, v if k == "r10" else 0.0, v)) for k, v in terms.items()}
@@ -658,6 +696,13 @@ class NavTask:
         st["ticks"] += 1
         lv = np.array([p.level for p in self.pgcl])
         st["lvl"] += [(lv == 1).mean(), (lv == 2).mean(), (lv >= 3).mean()]
+        for p in self.pgcl:                                                 # 단계 · 「목표만」 단계 몫 (읽기 전용, 영상 · 그림의 「지금 몇 단계」 재료)
+            if not p._sub:
+                continue
+            ft = st["fin_t"][_len_key(p._length)]
+            ft[0] += 1; ft[1] += float(p.is_final)
+            sg = int(p.stage)
+            st["stage"][sg] = st["stage"].get(sg, 0) + 1
         for k, v in terms.items():
             st["r"][k] = st["r"].get(k, 0.0) + float(np.mean(v))
         st["vcmd"] += float(np.linalg.norm(np.asarray(state.applied)[:, :2], axis=1).mean())

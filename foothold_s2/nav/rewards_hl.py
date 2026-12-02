@@ -21,6 +21,22 @@ VISIT_RES_M = 0.5
 ROOM_M = 20.0
 
 
+# 논문 밖 덧붙임 r_head (개선안 C, hipan-review 12/03 1 절 · 팀장 12/03 승인): w x cos(몸 yaw - 지금 부목표 방향).
+# 까닭: r3 는 평면 속력 크기만 봐서 옆걸음 0.5 m/s 와 정면 0.5 m/s 가 같은 점수이고 정면 정렬 항이 없다. m2400 전진 중 옆걸음 각 > 20° 가 38 %.
+# 크기: r3 최대 +0.25 (가중치 0.25 x exp(0)) 의 1/5 = 0.05. cos 라 범위는 -0.05 ~ +0.05: 등지면 깎이고, 돌아서는 동안 r3 를 잃는 손해 (최대 0.25) 보다 작아
+# 「먼저 돌기」 를 밀되 도달 · 속력 항을 덮지 않는다. 부목표 0.1 m 안 (방향이 정해지지 않음) 은 0.
+HEADING_W_DEFAULT = 0.05
+
+
+def heading_align(yaw, pos_xy, target_xy, min_dist_m: float = 0.1) -> np.ndarray:
+    """(N,) cos(yaw - atan2(target - pos)). yaw (N,) 은 몸 정면 방위 (월드), pos · target (N, 2) 는 같은 평행 이동 틀 (방 틀). 거리 min_dist_m 미만은 0."""
+    d = np.asarray(target_xy, float) - np.asarray(pos_xy, float)
+    nd = np.linalg.norm(d, axis=1)
+    y = np.asarray(yaw, float)
+    c = (np.cos(y) * d[:, 0] + np.sin(y) * d[:, 1]) / np.maximum(nd, 1e-12)
+    return np.where(nd >= min_dist_m, c, 0.0)
+
+
 class VisitGrid:
     """env 마다 0.5 m 격자 방문 수 (r2). 에피소드가 끝난 env 는 reset 으로 비운다."""
 

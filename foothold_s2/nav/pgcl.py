@@ -3,6 +3,9 @@
 경로 (m 점 열) 에서 d 간격 부목표를 뽑고, 듬성한 지형 띠 (SPARSE) 입구마다 진입 방향 부목표 둘 (입구 앞 0.5 m 와 입구, 경로 방향) 을 끼운다.
 수준 k 의 d = d0 + (k - 1) * step (논문: 1 m 에서 시작, 수준마다 +1 m). 수준 올림: 그 수준의 부목표를 순서대로 모두 닿아야 (0.1 m 안).
 마지막 수준: d 가 경로 길이 이상이면 목표만 남고, 거기서 연속 final_successes (가정 5 · 22 §4 표) 회 성공하면 새 시작 · 목표를 요청한다.
+선택 prop_k = K (>= 1, 기본 0 = 끔 = 위 식 그대로 · 논문 밖 · 개선안 A, hipan-review 12/03 5 절): d = max(d0, L * k / K) (L = 그 에피소드 경로 길이), 수준 K 이상이면 d = L (목표만).
+  까닭: 위 식은 20 m 과제가 마지막 수준에 닿으려면 수준 20 (19 번 수준 올림) 이 필요하다. 5 번 연속 실패 자름 · 새 과제마다 수준 1 과 겹치면 10 m 넘는 과제는 「목표만」 단계에 거의 못 간다
+  (m2050~m2200 과제 스냅샷 20~25 m 마지막 수준 0 건 · m2700 157 건 중 2 건, PLAN-1202). 비례 간격이면 어느 길이든 K - 1 번 올리면 마지막 단계다.
 teacher 만 본다 (student 는 최종 목표만).
 """
 from __future__ import annotations
@@ -74,10 +77,11 @@ def path_subgoals(points, d: float, g: gm.GradeMap | None = None) -> list:
 
 
 class PGCL:
-    def __init__(self, d0: float = 1.0, step: float = 1.0, reach_m: float = REACH_M, final_successes: int = 5):
-        if d0 <= 0 or step <= 0 or reach_m <= 0 or final_successes < 1:
-            raise ValueError("d0, step, reach_m > 0 and final_successes >= 1 required")
+    def __init__(self, d0: float = 1.0, step: float = 1.0, reach_m: float = REACH_M, final_successes: int = 5, prop_k: int = 0):
+        if d0 <= 0 or step <= 0 or reach_m <= 0 or final_successes < 1 or int(prop_k) < 0:
+            raise ValueError("d0, step, reach_m > 0, final_successes >= 1 and prop_k >= 0 required")
         self.d0, self.step, self.reach_m, self.final_successes = d0, step, reach_m, final_successes
+        self.prop_k = int(prop_k)          # 0 = 고정 간격 (d0 + (k - 1) step) · K >= 1 = 과제 길이 비례 (모듈 머리 설명)
         self.level = 1
         self.streak = 0
         self.needs_new_task = False
@@ -87,7 +91,16 @@ class PGCL:
 
     @property
     def d(self) -> float:
+        if self.prop_k:
+            if self.level >= self.prop_k:
+                return max(self.d0, self._length)                 # 마지막 단계: 정확히 L (부동소수 오차로 is_final 이 빠지지 않게)
+            return max(self.d0, self._length * self.level / self.prop_k)
         return self.d0 + (self.level - 1) * self.step
+
+    @property
+    def stage(self) -> int:
+        """기록용 단계 번호: 비례 간격이면 min(수준, K) (K = 목표만), 고정 간격이면 수준 그대로."""
+        return min(self.level, self.prop_k) if self.prop_k else self.level
 
     @property
     def is_final(self) -> bool:
