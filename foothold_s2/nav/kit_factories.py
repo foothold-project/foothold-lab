@@ -190,6 +190,12 @@ def _build(cfg: dict, with_camera: bool):
     print("PGCL_PROP_K " + ("off (고정 간격 d0 + (k - 1) step)" if not pk else f"K={pk} (논문 밖 · 개선안 A: 간격 max(d0, L k / {pk}) · 수준 {pk} 이상 목표만 · 단계 기록 nv_stage_frac_1..{pk} · nv_final_frac_L*)"), flush=True)
     task.heading_w = heading_w(cfg)
     print("HEADING_W " + ("off" if not task.heading_w else f"w={task.heading_w:g} (논문 밖 · 개선안 C: r_head = w cos(yaw - 부목표 방향) · r3 최대 0.25 대비 {task.heading_w / 0.25:.2f})"), flush=True)
+    if str(cfg.get("behavior_reward", os.environ.get("HIPAN_BEHAVIOR_REWARD", "0"))) in ("1", "True", "true"):   # [12/05 task_a9406ddbd145] m2400 행동 보상 셋 (local_1202 train-src kit_factories 와 같은 값) · 기본 끔
+        from foothold_s2.nav import behavior_reward
+        task.behavior_reward = behavior_reward.BehaviorReward(task.n, nav.hold * raw.step_dt)
+        print(f"BEHAVIOR_REWARD local_reverse={behavior_reward.REVERSE} local_dwell={behavior_reward.DWELL} blocked_scan={behavior_reward.TURN}", flush=True)
+    else:
+        print("BEHAVIOR_REWARD off", flush=True)
     depth_fn = (lambda: th(raw.scene["depth_camera"].data.output["distance_to_image_plane"])) if with_camera else None
     return nav, task, depth_fn
 

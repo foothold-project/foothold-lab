@@ -118,6 +118,7 @@ class NavTask:
         self.redraw_on_fall = False       # True = 넘어진 뒤 (과제를 못 끝냄) 에도 표에서 새 과제 · False (기본, 논문 IV-C2) = 같은 과제 유지: 새 과제는 PGCL 이 요청할 때만
         self.new_task_after_fails = 0     # N >= 1 이면 같은 과제를 연속 N 번 (넘어짐 · 시간 초과) 못 끝낸 env 는 표에서 새 과제 (planner HIPAN-STICKY-TASK-1120 처방 A · 논문 밖 가정). 0 (기본) = 끔 = 옛 동작 그대로. 수준은 그대로 둔다
         self.level_reset_on_new_task = False   # True 이면 reset_envs 가 새 과제를 뽑을 때 (첫 과제 · PGCL 5 연속 성공 · 처방 A 자름) 그 env 의 PGCL 수준 1 · 연속 성공 0 으로 (논문의 K 는 과제마다 경로 길이). False (기본) = 옛 동작 그대로 (수준은 오르기만)
+        self.behavior_reward = None       # [12/05 task_a9406ddbd145] local_1202 m2400 행동 보상 셋 이식 (HIPAN_BEHAVIOR_REWARD=1 일 때만 · 기본 끔 = 옛 동작)
         self.heading_w = 0.0              # 논문 밖 r_head (개선안 C · rewards_hl.heading_align): w x cos(몸 yaw - 지금 부목표 방향). 0 (기본) = 끔 = 옛 동작
         self._fail_run = np.zeros(self.n, dtype=np.int64)   # env 별 같은 과제 연속 실패 수 (읽기용 통계 · 항상 센다. 성공 또는 새 과제가 뽑히면 0)
         self._first_try: set = set()      # 새 과제가 뽑힌 뒤 아직 첫 에피소드가 안 끝난 env (_fresh_task 표식을 reset 끝에 옮겨 둔다) = 「새 과제의 첫 시도」 통계용
@@ -527,6 +528,8 @@ class NavTask:
             p.start_episode(self.path[i], self.assets[self.room_id[i]].grade)
             self.subgoal[i] = p.target.point
             self._note_episode_start(i, p, s)
+        if self.behavior_reward is not None:
+            self.behavior_reward.reset(ids)
         self.v_des[ids] = rewards_hl.sample_v_des(self.rng, len(ids), self.v_des_range)
         if self.visit_reset == "shared":
             pass                                                    # 선택: 방마다 하나를 모든 env 가 함께 쌓고 학습 내내 비우지 않는다 (use_shared_visit)
@@ -581,6 +584,12 @@ class NavTask:
         if self.heading_w:
             yaw = teacher_obs.yaw_from_quat_wxyz(state.quat_w)
             terms["r_head"] = self.heading_w * rewards_hl.heading_align(yaw, pos_room[:, :2], self.subgoal, min_dist_m=self.reach_m)
+        if self.behavior_reward is not None:                             # [12/05] local_1202 train-src nav_task.py 593 행과 같은 호출
+            terms.update(self.behavior_reward.step(
+                pos_room[:, :2], teacher_obs.yaw_from_quat_wxyz(state.quat_w),
+                np.asarray(state.applied)[:, 0], np.linalg.norm(np.asarray(state.vel_b)[:, :2], axis=1),
+                np.asarray(state.yaw_rate), done, np.asarray(self.goal),
+                [asset.grade for asset in self.assets], self.room_id, np.asarray(state.applied)[:, :3]))
         total = sum(terms.values())
         if done.any():
             terms = {k: (np.where(done, v if k == "r10" else 0.0, v)) for k, v in terms.items()}
