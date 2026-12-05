@@ -10,12 +10,13 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
 from foothold_s2.nav import room_generator as rg
 from foothold_s2.nav import teacher_maps as tm
+from foothold_s2.nav import vdes_obs as _vdes_obs
 
 ROOM_ORIGIN_XY = np.array([rg.ROOM_M / 2, rg.ROOM_M / 2])
 
@@ -26,13 +27,17 @@ class TeacherObsLayout:
     c_prev: int = 3
     x_m: int = 6
     subgoal: int = 2
+    v_des: int = field(default_factory=lambda: _vdes_obs.obs_cols())   # 0 (기본) · HIPAN_VDES_OBS=1 이면 1 (부목표 뒤)
     occ: tuple = (14, 11, 11)
     elev: tuple = (31, 21)
 
     @property
     def sizes(self) -> dict:
-        return {"o_p": self.o_p, "c_prev": self.c_prev, "x_m": self.x_m, "subgoal": self.subgoal,
-                "occ": int(np.prod(self.occ)), "elev": int(np.prod(self.elev))}
+        out = {"o_p": self.o_p, "c_prev": self.c_prev, "x_m": self.x_m, "subgoal": self.subgoal}
+        if self.v_des:
+            out["v_des"] = self.v_des
+        out.update({"occ": int(np.prod(self.occ)), "elev": int(np.prod(self.elev))})
+        return out
 
     @property
     def total(self) -> int:
@@ -77,9 +82,10 @@ def subgoal_in_body(pos_xy: np.ndarray, yaw: np.ndarray, subgoal_xy: np.ndarray)
     return np.stack([c * d[:, 0] + s * d[:, 1], -s * d[:, 0] + c * d[:, 1]], axis=1)
 
 
-def build(voxels: dict, room_id, state, c_prev, subgoal_xy, layout: TeacherObsLayout = TeacherObsLayout(),
-          map_cfg: tm.TeacherMapConfig = tm.TeacherMapConfig(), origin_xy=None) -> dict:
+def build(voxels: dict, room_id, state, c_prev, subgoal_xy, layout: TeacherObsLayout | None = None,
+          map_cfg: tm.TeacherMapConfig = tm.TeacherMapConfig(), origin_xy=None, v_des=None) -> dict:
     """(부분 dict, 평탄 (n, total) float32). voxels = {방 번호: RoomVoxels}. state = `NavState`. subgoal_xy = 방 틀 (n, 2)."""
+    layout = layout or TeacherObsLayout()
     n = len(state.pos_local)
     room_id = np.asarray(room_id)
     c_prev = np.asarray(c_prev, dtype=np.float64)
@@ -100,6 +106,10 @@ def build(voxels: dict, room_id, state, c_prev, subgoal_xy, layout: TeacherObsLa
              "x_m": np.concatenate([state.vel_b, state.ang_vel_b], axis=1).astype(np.float32),
              "subgoal": subgoal_obs_transform(subgoal_in_body(pos[:, :2], yaw, subgoal_xy)).astype(np.float32),
              "occ": occ, "elev": elev}
+    if layout.v_des:
+        if v_des is None or np.shape(v_des) != (n,):
+            raise ValueError("HIPAN_VDES_OBS=1 needs v_des (n,) for the observation")
+        parts["v_des"] = np.asarray(v_des, dtype=np.float32).reshape(n, 1)
     flat = np.concatenate([parts[k].reshape(n, -1).astype(np.float32) for k in layout.sizes], axis=1)
     if flat.shape[1] != layout.total or not np.isfinite(flat).all():
         raise RuntimeError("teacher observation has the wrong width or non-finite values")

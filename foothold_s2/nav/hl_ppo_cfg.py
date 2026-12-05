@@ -63,7 +63,7 @@ def build_encoder(cfg: TeacherPPO | None = None, layout: TeacherObsLayout | None
                                      nn.AdaptiveAvgPool3d(1), nn.Flatten())
             self.elev = nn.Sequential(nn.Conv2d(1, c1, 3, stride=2, padding=1), nn.ELU(), nn.Conv2d(c1, c2, 3, stride=2, padding=1), nn.ELU(),
                                       nn.AdaptiveAvgPool2d(1), nn.Flatten())
-            prop = layout.o_p + layout.c_prev + layout.x_m + layout.subgoal
+            prop = layout.o_p + layout.c_prev + layout.x_m + layout.subgoal + layout.v_des
             self.mix = nn.Sequential(nn.Linear(prop + 2 * c2, cfg.hidden[0]), nn.ELU(), nn.Linear(cfg.hidden[0], cfg.latent), nn.ELU())
 
         def forward(self, obs):
@@ -73,7 +73,7 @@ def build_encoder(cfg: TeacherPPO | None = None, layout: TeacherObsLayout | None
             occ = obs[:, a:b].reshape(-1, 1, *layout.occ)
             a, b = off["elev"]
             elev = obs[:, a:b].reshape(-1, 1, *layout.elev)
-            prop = torch.cat([obs[:, off[k][0]:off[k][1]] for k in ("o_p", "c_prev", "x_m", "subgoal")], dim=1)
+            prop = torch.cat([obs[:, off[k][0]:off[k][1]] for k in ("o_p", "c_prev", "x_m", "subgoal") + (("v_des",) if layout.v_des else ())], dim=1)
             return self.mix(torch.cat([prop, self.occ(occ), self.elev(elev)], dim=1))
 
     return Encoder()

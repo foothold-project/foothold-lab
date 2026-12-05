@@ -17,6 +17,7 @@ import numpy as np
 from foothold_s2.nav import grade_map as gm
 from foothold_s2.nav import room_generator as rg
 from foothold_s2.nav import gvd_astar, hl_rewards_term, pgcl, rewards_hl, teacher_maps, teacher_obs
+from foothold_s2.nav import vdes_obs
 
 
 def room_frame_origin_xy(env_origins_xy, rows, pitch_m: float = rg.ROOM_M + rg.ROOM_GAP_M) -> np.ndarray:
@@ -531,6 +532,8 @@ class NavTask:
         if self.behavior_reward is not None:
             self.behavior_reward.reset(ids)
         self.v_des[ids] = rewards_hl.sample_v_des(self.rng, len(ids), self.v_des_range)
+        if vdes_obs.fixed() is not None:                 # [12/05 갈래 V] 평가 전용: 에피소드 v_des 고정 (뽑기는 그대로 해서 rng 흐름은 같다)
+            self.v_des[ids] = vdes_obs.fixed()
         if self.visit_reset == "shared":
             pass                                                    # 선택: 방마다 하나를 모든 env 가 함께 쌓고 학습 내내 비우지 않는다 (use_shared_visit)
         elif self.visit_reset == "task":
@@ -722,4 +725,4 @@ class NavTask:
 
     def observation(self, state) -> dict:
         """teacher 관측 (부목표는 보상 갱신 뒤의 값). `step` 뒤에 부른다."""
-        return teacher_obs.build(self.voxels, self.room_id, state, self.cmd_prev, self.subgoal, origin_xy=self.origin_xy)
+        return teacher_obs.build(self.voxels, self.room_id, state, self.cmd_prev, self.subgoal, origin_xy=self.origin_xy, v_des=self.v_des)

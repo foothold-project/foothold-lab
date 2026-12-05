@@ -200,6 +200,10 @@ def train(env, ppo, *, out_dir, iterations, receipt: dict, resume=None, device="
         want = receipt["receipt_sha256"] if resume_receipt_sha256 is None else resume_receipt_sha256
         if ck["receipt_sha256"] != want:
             raise ValueError("resume checkpoint belongs to a different start receipt (lower policy, rooms or plan differ)")
+        from foothold_s2.nav import teacher_obs as _to, vdes_obs as _vd   # [12/05 갈래 V] 옛 2,401 칸 저장본 -> 0 열 끼워 이어 받기
+        _lay = _to.TeacherObsLayout()
+        if _vd.widen_checkpoint(ck, actor, critic, _lay.o_p + _lay.c_prev + _lay.x_m + _lay.subgoal):
+            log(f"VDES_WARMSTART zero column at {_lay.o_p + _lay.c_prev + _lay.x_m + _lay.subgoal} (obs {_lay.total})")
         actor.load_state_dict(ck["actor"]); critic.load_state_dict(ck["critic"]); log_std.data.copy_(ck["log_std"]); opt.load_state_dict(ck["optimizer"])
         it0, lr = int(ck["iteration"]), float(ck["lr"])
         if resume_levels is not None:        # 기본 꺼짐: 켜면 PGCL 수준 분포 (저장본 안의 것 또는 글로 준 분포) 를 이어 받는다. 끄면 옛 동작 (수준 1 부터)
