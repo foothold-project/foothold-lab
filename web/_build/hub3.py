@@ -1461,7 +1461,8 @@ def research_top(docs, skip=()):
     for cn, lb in now.get('canon_series') or ():
         canon = next((p for n, _m, p, _r in lin if n == cn), '')
         if canon:
-            meta_now += (' · <a href="%s">%s 문서 [계보 %d]</a>'
+            # 폰 폭에서는 「보행 정본 문서」 를 숨겨 [계보 N] 만 남긴다 (390 폭 잘림 · 12/06)
+            meta_now += (' · <a href="%s"><span class="rxmw3">%s 문서 </span>[계보 %d]</a>'
                          % (esc(canon), esc(lb), cn))
     run = next((p for n, _m, p, _r in lin if n == now.get('run_series')), '')
     if run:
