@@ -47,6 +47,8 @@ DOCS = [
     ('deliverables/final/nav-report.md', 'nav-report', 'NAV 실기항법 · 11월 30일'),
     ('deliverables/final/final-report.md', 'final-report', '산출물 제출 · 12월 1일 13:00'),
     ('deliverables/final/team-roles.md', 'team-roles', '산출물 제출 · 12월 1일 13:00'),
+    ('deliverables/final/final-presentation.md', 'final-presentation',
+     '최종발표 · 12월 10일'),
     ('deliverables/logs/progress-log.md', 'progress-log', '진행 기록'),
     ('deliverables/logs/mentoring-log.md', 'mentoring-log', '진행 기록'),
 ]

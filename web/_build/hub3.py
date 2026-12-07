@@ -43,16 +43,26 @@ BOARD = 'https://github.com/orgs/foothold-project/projects/1'
 #     최종 산출물 12/1   팀장 확정 일정 (11/20 00:19 전달): 산출물 12/1 (화) 13:00 ·
 #                        발표자료 12/8 (화) 13:00 · 최종 발표 12/10 (목) 오후 2 부.
 #                        옛 「학습 마감 11/25」 칸은 지금 원장에서 다시 확인하지 못해 뺐다.
+#   ★ 2026-12-06 팀장 15:40 「연구 칸 정본이 m15500 으로 되어 있다 · 최신 정본으로」
+#     로 다시 적음 (11/20 판이 11/29 · 12/06 두 번의 정본 교체를 못 따라감). 출처:
+#     보행 정본 Gamp3s2 m250 raw  decisions.tsv 3257 줄 (11/29 05:56 팀장 채택) · [계보 8]
+#     항법 정본 HiPAN E m5750     팀장 12/06 13:57 「지금 E m5750 으로 바꾸기」
+#                                 (foothold-app a021a0157) · #555 · [계보 9]
+#     남은 일정 12/8              팀장 확정 일정 (11/20 00:19 전달) 그대로.
+#                                 산출물 12/1 은 지나서 뺐다.
+#   정본이 둘 (하위 보행 · 상위 항법) 이라 문서 링크도 둘이다 (canon_series).
 #   정본 문서 링크는 파일 이름을 적지 않고 «계보 번호» 로 찾는다. 이름이 바뀌어도
 #   제목의 [계보 N] 이 같으면 길이 안 끊긴다. 못 찾으면 링크를 안 그린다.
 RESEARCH_NOW = {
-    'asof': '2026-11-20',
-    'canon_series': 6,
-    'run_series': 7,
+    'asof': '2026-12-06',
+    'canon_series': ((8, '보행 정본'), (9, '항법 정본')),
+    'run_series': None,
     'cards': [
-        ('정본 정책', 'm15500', '정본 3 · EX-42 E1F m250 · 지형 학습 전 기본 보행 (11/17 채택)'),
-        ('지금 실험', 'EX-42 · E2', '지형 학습 C 판 · 틈 셋 · 넓은 빔 · 평균대 · m1250 경계 졸업 전 (11/20)'),
-        ('최종 산출물', '12/1 13:00', '발표자료 12/8 13:00 · 최종 발표 12/10 (목) 오후 2 부'),
+        ('보행 정본', 'Gamp3s2 m250',
+         '하위 보행 · raw 저장본 · 누적 20,900 회 · 11/29 채택'),
+        ('항법 정본', 'HiPAN E m5750',
+         '상위 항법 · 1,200 과제 세 시드 도달 0.584 (전 정본 m3200 0.540) · 12/06 교체'),
+        ('남은 일정', '12/8 13:00', '발표자료 제출 · 최종 발표 12/10 (목) 오후 2 부'),
     ],
 }
 
@@ -1446,11 +1456,14 @@ def research_top(docs, skip=()):
     """
     now = RESEARCH_NOW
     lin = _lineage(docs)
-    canon = next((p for n, _m, p, _r in lin if n == now.get('canon_series')), '')
+    canon_ns = {cn for cn, _lb in now.get('canon_series') or ()}
     meta_now = esc(now.get('asof') or '')
-    if canon:
-        meta_now += (' · <a href="%s">정본 문서 [계보 %d]</a>'
-                     % (esc(canon), now['canon_series']))
+    for cn, lb in now.get('canon_series') or ():
+        canon = next((p for n, _m, p, _r in lin if n == cn), '')
+        if canon:
+            # 폰 폭에서는 「보행 정본 문서」 를 숨겨 [계보 N] 만 남긴다 (390 폭 잘림 · 12/06)
+            meta_now += (' · <a href="%s"><span class="rxmw3">%s 문서 </span>[계보 %d]</a>'
+                         % (esc(canon), esc(lb), cn))
     run = next((p for n, _m, p, _r in lin if n == now.get('run_series')), '')
     if run:
         meta_now += (' · <a href="%s">지금 실험 [계보 %d]</a>'
@@ -1478,7 +1491,7 @@ def research_top(docs, skip=()):
                 '<a class="rxa3%s" href="%s"><span class="rxi3"><span>[계보 %d]'
                 '</span>%s</span><b class="rxat3">%s</b>'
                 '<span class="rxag3" title="%s">%s</span></a>'
-                % (' on' if n == now.get('canon_series') else '', esc(page), n,
+                % (' on' if n in canon_ns else '', esc(page), n,
                    ('<span>%s</span>' % esc(tag)) if tag else '',
                    esc(ttl), esc(sub), esc(sub)))
         btns = ('<span class="rxmw3">왼쪽이 처음 · 오른쪽으로 쌓임</span>'
