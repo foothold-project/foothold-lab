@@ -69,8 +69,12 @@ GATES = [
         # ★ 2026-11-20 팀장 승인 팀 구성 (docs/ROLES.md 0 절 · 두 축 네 명). 9/4 「역할과 책임」 은 그때 제출본으로 둔다.
         ('deliverables/final/team-roles.md', '팀 구성 · 역할 및 업무'),
     ]),
+    # ★ 2026-12-04 팀장 승인. MVP 발표 화면과 같은 방식으로 최종 발표 덱을 건다
+    #   (DIRECT 로 새 창 · 문서 페이지는 «안내»).
     ('FINAL · 최종발표', datetime.date(2026, 12, 10),
-     '발표자료 제출 12/8 (화) 13:00 · 최종 발표 12/10 (목) 오후 2 부 · 12/11 수료식', []),
+     '발표자료 제출 12/8 (화) 13:00 · 최종 발표 12/10 (목) 오후 2 부 · 12/11 수료식', [
+        ('deliverables/final/final-presentation.md', '최종 발표 (12/08 제출본)'),
+    ]),
 ]
 
 CLS = {'대기': ('wait', '대기'), '초안': ('go', '진행중'),
@@ -84,6 +88,13 @@ DIRECT = {
     'deliverables/midterm/mvp-presentation.md': (
         '/assets/mvp-deck/index.html?v=20261002b',
         [('모바일 대본', '/assets/mvp-deck/script.html?v=20261002b')]),
+    'deliverables/final/final-presentation.md': (
+        # index.html 이 아니라 deck.html 로 건다. cleanUrls 가 /assets/final-deck/index.html 을
+        #   끝 / 없는 /assets/final-deck 로 돌려 덱의 상대경로 assets/ 가 /assets/assets/ 로 풀렸다
+        #   (2026-12-04 라이브 실측 404). deck.html 은 /assets/final-deck/deck 으로 서빙돼 폴더가 맞다.
+        # 2026-12-08 팀장 승인: 제출본 (31장 · 1080p) 을 새 경로 final-deck-1210 에 두고 12/04 판은 옆 링크로 남긴다.
+        '/assets/final-deck-1210/deck.html?v=20261208',
+        [('12/04 판', '/assets/final-deck/deck.html?v=20261204')]),
 }
 
 

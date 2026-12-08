@@ -453,7 +453,11 @@ def public_pages(vault, pages):
 # ★ 2026-10-02. MVP 발표 화면도 같은 부류다. 방향키·Space·클릭으로 단계를
 #   넘기고 N·P·F·B 를 쓴다. 오버레이가 슬라이드를 덮으면 발표 중에 사고가 난다.
 NO_UI = {'assets/deliverables/proposal-deck-presented.html',
-         'assets/mvp-deck/index.html'}
+         'assets/mvp-deck/index.html',
+         'assets/final-deck/index.html',
+         'assets/final-deck/deck.html',   # 2026-12-04 최종 발표 화면. 같은 부류
+         'assets/final-deck-1210/index.html',
+         'assets/final-deck-1210/deck.html'}   # 2026-12-08 제출본
 
 
 # ★ 2026-09-13. 이 빌드가 «안 만드는» 배포본 페이지. 볼트에 없고 배포본에만
