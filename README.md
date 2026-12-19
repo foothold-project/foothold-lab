@@ -66,7 +66,7 @@ flowchart LR
 | [`experiments/EX-42.yaml`](experiments/EX-42.yaml) | EX-42 단계 · 부모 저장본 sha · 커리큘럼 · 관문 파일 | 앞 저장본 m15500 → **START 정본 m20500** |
 | [`experiments/TEMPLATE.yaml`](experiments/TEMPLATE.yaml) | 새 실험 카드 틀 | |
 
-실험마다 한 번에 하나만 바꾸고 기준 곡선과 대조했습니다. 결정과 실측은 원장 (`inbox/jay/20261104-ex41-restart/decisions.tsv`) 에 시각과 함께 한 줄씩 쌓았고, 계보 문서는 그 행 번호를 근거로 답니다.
+실험마다 한 번에 하나만 바꾸고 기준 곡선과 대조했습니다. 결정과 실측은 실험 원장 (decisions.tsv) 에 시각과 함께 한 줄씩 쌓았고, 계보 문서는 그 행 번호를 근거로 답니다.
 
 ## 재현
 
@@ -143,7 +143,7 @@ START 학습기는 rsl_rl 3.1.2 `OnPolicyRunner` 를 물려받아 지각 (깊이
 - MVP 종합보고서 (rsl_rl 기준): [PDF](https://foothold-project.vercel.app/assets/deliverables/mvp-submission.pdf) · [html](https://foothold-project.vercel.app/assets/deliverables/mvp-submission-presented.html) · [MVP 발표 덱](https://foothold-project.vercel.app/assets/mvp-deck/index.html)
 - [전체 산출물 목록](https://foothold-project.vercel.app/deliverables.html) · [연구 기록 사이트](https://foothold-project.vercel.app)
 
-인공지능사관학교 7 기 실증 02 팀 FOOTHOLD 의 결과물이며, 2026-12-10 최종 발표에서 정보통신산업진흥원장상 (우수상) 을 받았습니다.
+인공지능사관학교 7 기 실증 02 팀 FOOTHOLD (팀장 오흥재 · 팀원 오현민 · 이민우 · 임석헌) 의 결과물이며, 2026-12-10 최종 발표에서 정보통신산업진흥원장상 (우수상) 을 받았습니다.
 
 ## 감사
 
