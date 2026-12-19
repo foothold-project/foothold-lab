@@ -120,6 +120,9 @@ VAULT_PAGE = {
     #   research- 로 시작해도 docs/research 에 md 가 없어 아래 규칙으로는 못 찾는다.
     'research-20261119-go2x-1-app-flow.html': ('research', '[실기 Go2 X 1] 앱과 로봇이 어떻게 이어지나',
                                                '명령 길 하나 · 만들 것 셋'),
+    # ★ 2026-12-08. 위 1 번의 11/19 판 (새 판 위 알림이 이리로 링크한다 · 팀장 02:20 승인).
+    'research-20261119-go2x-1-app-flow-v1.html': ('research', '[실기 Go2 X 1] 앱과 로봇이 어떻게 이어지나 (11/19 판)',
+                                                  '이전 판 · 그림 셋이 계획 단계일 때'),
     'research-20261119-go2x-2-jetson-setup.html': ('research', '[실기 Go2 X 2] Jetson 을 세우다',
                                                    'CycloneDDS · Tailscale · 녹화 다섯 벌'),
     'research-20261119-go2x-3-room-walk.html': ('research', '[실기 Go2 X 3] 숙소 방을 걸어 보다',

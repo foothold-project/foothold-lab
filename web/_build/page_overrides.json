@@ -81,6 +81,18 @@
     "「연재 *」 칸은 hub3 이 연구 허브의 연재 띠를 그릴 때 읽는다."
    ]
   },
+  "research-20261119-go2x-1-app-flow-v1.html": {
+   "소스": "_src/research-20261119-go2x-1-app-flow-v1.base.html",
+   "목적": "[실기 Go2 X 1] 의 11/19 판을 그대로 남긴다. 12/08 새 판 (그림 셋을 지금 구현으로) 위 알림이 이리로 링크한다",
+   "이슈": "foothold-project/foothold-lab#861",
+   "이관일": "2026-12-08",
+   "허용": {},
+   "입구": "tooling",
+   "메모": [
+    "11/19 판 소스를 바꾸지 않고 복사했다. 연재 칸은 달지 않는다 (연구 허브 연재 띠에는 새 판 하나만).",
+    "새 판 그림은 web/assets/go2x/app-flow-1208/ (diag-0219 · 팀장 2026-12-08 02:20 승인 · foothold-site PR #1)."
+   ]
+  },
   "research-20261119-go2x-2-jetson-setup.html": {
    "소스": "_src/research-20261119-go2x-2-jetson-setup.base.html",
    "목적": "손으로 쓴 연재 페이지 (그림 · 영상 · 3D 보기가 있어 md 로 못 쓴다) 를 소스에서 생성한다",
