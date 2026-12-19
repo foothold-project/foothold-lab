@@ -188,3 +188,5 @@ web/assets/mvp-deck/
 # 최종 발표 덱 (2026-12-04 팀장 승인). 원본은 /home/jay/data/foothold/final-deck-1204/deck2 ·
 # 덱이 실제로 참조하는 자산만 골라 담은 공개 사본이다. 배포본에 실물이 커밋된다.
 web/assets/final-deck/
+# 2026-12-08 제출본 (31장 · 1080p). 원본은 final-deck-1204/dist/_stage-1230 제출 폴더 · 배포본에 실물 커밋.
+web/assets/final-deck-1210/
