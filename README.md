@@ -48,7 +48,7 @@ flowchart LR
 | EX-41 | EX-40 위 커리큘럼 단계 | 저장본 m12000 | [계보 2](docs/research/20261103-ex40-ex41-curriculum-lineage-v1.md) |
 | EX-42 기본 보행 | 복원 지도로 0 단계 → E0 · E1 · E1F | 저장본 m15500 (지형 학습 직전). 느린 전진 0.1 m/s 를 64 대 중 55 ~ 59 대가 기준 안 | [계보 4](docs/research/20261108-lineage-4-ex42-stage0.md) · [5](docs/research/20261119-lineage-5-ex42-m12000-to-m15500.md) · [6](docs/research/20261119-lineage-6-canon3-m15500.md) |
 | EX-42 지형 | 지형을 행동 묶음으로 다시 짠 E2 · Sport 모드 걸음 스타일 보상 | **START 정본 m20500** (Gamp3s2 m250 raw · 누적 20,900). 13 명령 × 지도 셋에서 64 대 중 최소 63 대가 끝까지 섬 | [계보 7](docs/research/20261119-lineage-7-ex42-terrain-1119.md) · [계보 8](docs/research/20261129-lineage-8-canon-gamp3s2-m250.md) |
-| AME-2 | 이족 논문 구조를 Go2 에 맞게 재해석. teacher 정답 지도 + attention, student 추정 지도 | **AME-2 teacher m30001** (누적 30,001). 12 지형 × 10 단계 목표 도달 90.00 %. 실기: student · mapper ONNX 를 Jetson 에 올려 깊이 처리까지 돌림 (12/03). START → AME-2 전환 연결과 실기 보행 검증은 못 함 | [AME-2 Go2 v1~v6](docs/research/20261007-ame2-go2-v1-v6.md) |
+| AME-2 | 공개 코드의 이족 (G1) teacher 를 Go2 로 옮겨 재해석 (논문 실험은 사족 ANYmal-D). teacher 정답 지도 + attention, student 추정 지도 | **AME-2 teacher m30001** (누적 30,001). 12 지형 × 10 단계 목표 도달 90.00 %. 실기: student · mapper ONNX 를 Jetson 에 올려 깊이 처리까지 돌림 (12/03). START → AME-2 전환 연결과 실기 보행 검증은 못 함 | [AME-2 Go2 v1~v6](docs/research/20261007-ame2-go2-v1-v6.md) |
 | HiPAN | START 위 상위 항법 | HiPAN E m5750, 세 시드 도달 0.584 | [계보 9](docs/research/20261206-lineage-9-hipan-canon-e5750.md) |
 
 정본은 앞으로 비교하고 보완할 기준 저장본입니다. 모든 목표를 통과했다는 뜻은 아니어서, 계보 문서마다 진 칸과 알려진 약점을 함께 적었습니다.
@@ -105,7 +105,7 @@ git lfs pull          # 저장본 (.pt) · 영상 (.mp4) 은 LFS
 | 단계 | 장비 | 환경 수 | 근거 |
 |---|---|---|---|
 | MVP (rsl_rl) | 워크스테이션 AI-WS01 · RTX 5080 × 1 | 4,096 | 2026-08-05 실측: 21,248 ~ 21,385 steps/s, iteration 한 번 4.4 ~ 4.6 초, 1,500 iteration 약 113 분 |
-| START (EX-41 부터) | 워크스테이션 RTX 5080 × 2 | 3,072 × 2 = 6,144 | [`experiments/EX-42.yaml`](experiments/EX-42.yaml) `training` 칸 |
+| START (EX-42 E0 부터 두 장) | 워크스테이션 RTX 5080 × 2 | 3,072 × 2 = 6,144 | [`experiments/EX-42.yaml`](experiments/EX-42.yaml) `training` 칸 |
 | AME-2 teacher | Runpod | 4,096 (초기) | 저장본이 Runpod 볼륨에 있음 (foothold-go2 `release/policies` 조건표) |
 | HiPAN | Runpod | | 12/04 Pod 기록 |
 
