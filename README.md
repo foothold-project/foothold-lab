@@ -32,9 +32,9 @@ Training, evaluation and research notes behind the FOOTHOLD Go2 locomotion polic
 flowchart LR
   N["NVIDIA rsl_rl<br/>Go2 rough 정책"] --> V["MVP v1 · v2<br/>보상 · 명령 · 지형 조정<br/>(09/29)"]
   V -- "몸 감각만으로는<br/>디딜 곳을 못 고름" --> E40["EX-40<br/>처음부터 기본 명령<br/>m6000"]
-  E40 --> E41["EX-41<br/>정본 m12000"]
-  E41 --> E42["EX-42<br/>복원 지도 · 지형 학습<br/>m15500 → m20500"]
-  V --> A2["AME-2 재해석<br/>teacher m30001"]
+  E40 --> E41["EX-41<br/>m12000"]
+  E41 --> E42["EX-42<br/>복원 지도 · 지형 학습<br/>START 정본 m20500"]
+  V --> A2["AME-2 재해석<br/>정본 teacher m30001"]
   E42 --> H["HiPAN 항법<br/>E m5750"]
   E42 --> GO2["foothold-go2<br/>ONNX 묶음 → 실기"]
   A2 --> GO2
@@ -45,11 +45,11 @@ flowchart LR
 | 출발점 | NVIDIA Isaac Lab rsl_rl Go2 rough 정책 | 학습에 없던 여덟 지형 43.9 % | [v2 종합보고서](docs/research/20260928-v2-mvp-report.md) |
 | MVP v2 | 보상 (feet_air_time 0.01 → 0.1) · 명령 · 학습 지형 | 같은 여덟 지형 88.5 %, 징검돌만 8.0 % | 같은 문서 · [방향 전환 기록](docs/research/20260928-rl-lineage.md) |
 | EX-40 | 부모 없이 m0 부터 한 프로세스로 기본 명령 보행 | m6000 에서 평지 · 낮은 지형 13 명령을 지도 셋 모두로 거의 다 해냄 | [계보 0](docs/research/20261108-lineage-0-why-ex40.md) · [계보 1](docs/research/20261108-lineage-1-ex40.md) |
-| EX-41 | EX-40 위 커리큘럼 단계 | 정본 m12000 | [계보 2](docs/research/20261103-ex40-ex41-curriculum-lineage-v1.md) |
-| EX-42 기본 보행 | 복원 지도로 0 단계 → E0 · E1 · E1F | 정본 3 m15500. 느린 전진 0.1 m/s 를 64 대 중 55 ~ 59 대가 기준 안 | [계보 4](docs/research/20261108-lineage-4-ex42-stage0.md) · [5](docs/research/20261119-lineage-5-ex42-m12000-to-m15500.md) · [6](docs/research/20261119-lineage-6-canon3-m15500.md) |
+| EX-41 | EX-40 위 커리큘럼 단계 | 저장본 m12000 | [계보 2](docs/research/20261103-ex40-ex41-curriculum-lineage-v1.md) |
+| EX-42 기본 보행 | 복원 지도로 0 단계 → E0 · E1 · E1F | 저장본 m15500 (지형 학습 직전). 느린 전진 0.1 m/s 를 64 대 중 55 ~ 59 대가 기준 안 | [계보 4](docs/research/20261108-lineage-4-ex42-stage0.md) · [5](docs/research/20261119-lineage-5-ex42-m12000-to-m15500.md) · [6](docs/research/20261119-lineage-6-canon3-m15500.md) |
 | EX-42 지형 | 지형을 행동 묶음으로 다시 짠 E2 · Sport 모드 걸음 스타일 보상 | **START 정본 m20500** (Gamp3s2 m250 raw · 누적 20,900). 13 명령 × 지도 셋에서 64 대 중 최소 63 대가 끝까지 섬 | [계보 7](docs/research/20261119-lineage-7-ex42-terrain-1119.md) · [계보 8](docs/research/20261129-lineage-8-canon-gamp3s2-m250.md) |
 | AME-2 | 이족 논문 구조를 Go2 에 맞게 재해석. teacher 정답 지도 + attention, student 추정 지도 | **AME-2 teacher m30001** (누적 30,001). 12 지형 × 10 단계 목표 도달 90.00 % | [AME-2 Go2 v1~v6](docs/research/20261007-ame2-go2-v1-v6.md) |
-| HiPAN | START 위 상위 항법 | 정본 E m5750, 세 시드 도달 0.584 | [계보 9](docs/research/20261206-lineage-9-hipan-canon-e5750.md) |
+| HiPAN | START 위 상위 항법 | HiPAN E m5750, 세 시드 도달 0.584 | [계보 9](docs/research/20261206-lineage-9-hipan-canon-e5750.md) |
 
 정본은 앞으로 비교하고 보완할 기준 저장본입니다. 모든 목표를 통과했다는 뜻은 아니어서, 계보 문서마다 진 칸과 알려진 약점을 함께 적었습니다.
 
@@ -68,13 +68,13 @@ flowchart LR
 
 긴 학습은 실험 카드 하나로 정의하고, 카드가 학습 · 평가 · 영상 장치와 결과 폴더 규칙을 정합니다.
 
-| 카드 | 무엇 | 낸 정본 |
+| 카드 | 무엇 | 낸 저장본 |
 |---|---|---|
 | [`experiments/EX-41.yaml`](experiments/EX-41.yaml) | EX-41 운영 (학습 cuda:0 · 평가와 영상 cuda:1) | m12000 |
-| [`experiments/EX-42.yaml`](experiments/EX-42.yaml) | EX-42 단계 · 부모 저장본 sha · 커리큘럼 · 관문 파일 | m15500 → m20500 |
+| [`experiments/EX-42.yaml`](experiments/EX-42.yaml) | EX-42 단계 · 부모 저장본 sha · 커리큘럼 · 관문 파일 | 앞 저장본 m15500 → **START 정본 m20500** |
 | [`experiments/TEMPLATE.yaml`](experiments/TEMPLATE.yaml) | 새 실험 카드 틀 | |
 
-실험 규칙은 둘입니다. 한 번에 하나만 바꾸고, 결과는 기준 곡선과 대조해 기록에 남깁니다. 결정과 실측은 원장 (`inbox/jay/20261104-ex41-restart/decisions.tsv`) 에 시각과 함께 한 줄씩 쌓았고, 계보 문서는 그 행 번호를 근거로 답니다.
+실험마다 한 번에 하나만 바꾸고 기준 곡선과 대조했습니다. 결정과 실측은 원장 (`inbox/jay/20261104-ex41-restart/decisions.tsv`) 에 시각과 함께 한 줄씩 쌓았고, 계보 문서는 그 행 번호를 근거로 답니다.
 
 ## 재현
 
@@ -87,7 +87,7 @@ git lfs install
 git lfs pull          # 저장본 (.pt) · 영상 (.mp4) 은 LFS
 ```
 
-### 환경 (고정값)
+### 학습 환경
 
 | 항목 | 값 |
 |---|---|
@@ -99,6 +99,15 @@ git lfs pull          # 저장본 (.pt) · 영상 (.mp4) 은 LFS
 | 물리 | PhysX |
 
 장비 설정 예시는 [`machines/`](machines/) 에 있습니다 (`check_linux_env.py` 로 점검).
+
+### 학습 장비
+
+| 단계 | 장비 | 환경 수 | 근거 |
+|---|---|---|---|
+| MVP (rsl_rl) | 워크스테이션 AI-WS01 · RTX 5080 × 1 | 4,096 | 2026-08-05 실측: 21,248 ~ 21,385 steps/s, iteration 한 번 4.4 ~ 4.6 초, 1,500 iteration 약 113 분 |
+| START (EX-41 · EX-42) | 워크스테이션 GPU 2 장 | 3,072 × 2 = 6,144 | [`experiments/EX-42.yaml`](experiments/EX-42.yaml) `training` 칸 |
+| AME-2 teacher | Runpod | 4,096 (초기) | 저장본이 Runpod 볼륨에 있음 (foothold-go2 `release/policies` 조건표) |
+| HiPAN | Runpod | | 12/04 Pod 기록 |
 
 ### MVP 정책 (rsl_rl) 돌려 보기
 
