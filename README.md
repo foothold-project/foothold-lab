@@ -51,7 +51,7 @@ flowchart LR
 | AME-2 | 이족 논문 구조를 Go2 에 맞게 재해석. teacher 정답 지도 + attention, student 추정 지도 | **AME-2 teacher m30001** (누적 30,001). 12 지형 × 10 단계 목표 도달 90.00 % | [AME-2 Go2 v1~v6](docs/research/20261007-ame2-go2-v1-v6.md) |
 | HiPAN | START 위 상위 항법 | 정본 E m5750, 세 시드 도달 0.584 | [계보 9](docs/research/20261206-lineage-9-hipan-canon-e5750.md) |
 
-정본은 「모든 목표를 통과한 판」 이 아니라 「앞으로 비교할 기준 저장본」 입니다. 계보 문서마다 진 칸과 알려진 약점을 함께 적었습니다.
+정본은 앞으로 비교하고 보완할 기준 저장본입니다. 모든 목표를 통과했다는 뜻은 아니어서, 계보 문서마다 진 칸과 알려진 약점을 함께 적었습니다.
 
 <table>
   <tr>
