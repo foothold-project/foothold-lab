@@ -1,11 +1,3 @@
-<!--
-분류: 공개 README (foothold-lab · 학습 · 실험 허브)
-작성: Claude 작업자 (오흥재 지시, task_5ca367ec6f20) · 2026-12-19 20:4x
-근거: docs/research 계보 0~9 문서 · v2 종합보고서 (09/28) · experiments/EX-41 · EX-42.yaml · models/foothold-v2.json · 최종 발표 덱 (12/10)
-요지: FOOTHOLD 보행 정책의 학습 · 평가 · 연구 기록이 사는 곳. rsl_rl 출발점에서 START · AME-2 정책까지의 실험 계보와 재현 입구
-상태: 초안 · 이전 README (팀 내부 허브 안내) 는 git 이력에 있음
--->
-
 # FOOTHOLD · Lab
 
 **Go2 험지 보행 정책의 학습 · 실험 · 연구 기록**
