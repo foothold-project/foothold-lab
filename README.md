@@ -139,7 +139,7 @@ START 학습기는 rsl_rl 3.1.2 `OnPolicyRunner` 를 물려받아 지각 (깊이
 
 ## 산출물
 
-- 최종 발표 (12/10): [발표 덱 html](https://foothold-project.vercel.app/assets/final-deck-1210/deck.html) · [안내 쪽](https://foothold-project.vercel.app/deliverable-final-presentation.html) · [최종 보고서](https://foothold-project.vercel.app/deliverable-final-report.html)
+- 최종 발표 (12/10): [발표 덱 html](https://foothold-project.vercel.app/assets/final-deck-1210/deck.html) · [안내 쪽](https://foothold-project.vercel.app/deliverable-final-presentation.html) · [최종 보고서 (강화학습 실험 종합 보고서 PDF)](https://foothold-project.vercel.app/assets/deliverables/final-07-rl-experiment-report.pdf)
 - MVP 종합보고서 (rsl_rl 기준): [PDF](https://foothold-project.vercel.app/assets/deliverables/mvp-submission.pdf) · [html](https://foothold-project.vercel.app/assets/deliverables/mvp-submission-presented.html) · [MVP 발표 덱](https://foothold-project.vercel.app/assets/mvp-deck/index.html)
 - [전체 산출물 목록](https://foothold-project.vercel.app/deliverables.html) · [연구 기록 사이트](https://foothold-project.vercel.app)
 
