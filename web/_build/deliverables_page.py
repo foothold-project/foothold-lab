@@ -68,6 +68,16 @@ GATES = [
         ('deliverables/final/final-report.md', '최종 실증결과 보고서'),
         # ★ 2026-11-20 팀장 승인 팀 구성 (docs/ROLES.md 0 절 · 두 축 네 명). 9/4 「역할과 책임」 은 그때 제출본으로 둔다.
         ('deliverables/final/team-roles.md', '팀 구성 · 역할 및 업무'),
+        # ★ 2026-12-20 23:57 오흥재 지시. 12/01 제출본 (v5) 다섯과 12/01 23:10 수정판 (v6)
+        #   셋 (02 · 03 · 06) 을 최종 산출물 정본으로 싣는다. 08 멘토링 일지는 활동 증빙
+        #   그림에 팀 밖 사람 얼굴 · 회의 코드가 있어 공개 범위 확인 뒤에 넣는다.
+        ('deliverables/final/submission/final-01-project-plan.md', '01 프로젝트 기획서'),
+        ('deliverables/final/submission/final-02-wbs.md', '02 작업 분해 구조 (WBS · v6)'),
+        ('deliverables/final/submission/final-03-requirements.md', '03 요구사항 정의서 (v6)'),
+        ('deliverables/final/submission/final-04-bigdata-analysis.md', '04 빅데이터 분석 정의서'),
+        ('deliverables/final/submission/final-05-db-requirements.md', '05 데이터베이스 요구사항 분석서'),
+        ('deliverables/final/submission/final-06-screen-design.md', '06 서비스 앱 화면설계서 (v6)'),
+        ('deliverables/final/submission/final-07-rl-experiment-report.md', '07 강화학습 실험 종합 보고서'),
     ]),
     # ★ 2026-12-04 팀장 승인. MVP 발표 화면과 같은 방식으로 최종 발표 덱을 건다
     #   (DIRECT 로 새 창 · 문서 페이지는 «안내»).
