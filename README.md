@@ -25,7 +25,7 @@ flowchart LR
   N["NVIDIA rsl_rl<br/>Go2 rough 정책"] --> V["MVP v1 · v2<br/>보상 · 명령 · 지형 조정<br/>(09/29)"]
   V -- "몸 감각만으로는<br/>디딜 곳을 못 고름" --> E40["EX-40<br/>처음부터 기본 명령<br/>m6000"]
   E40 --> E41["EX-41<br/>m12000"]
-  E41 --> E42["EX-42<br/>복원 지도 · 지형 학습<br/>START 정본 m20500"]
+  E41 --> E42["EX-42<br/>복원 지도 · 지형 학습<br/>START 정본 m20900"]
   V --> A2["AME-2 재해석<br/>정본 teacher m30001"]
   E42 --> H["HiPAN 항법<br/>E m5750"]
   E42 --> GO2["foothold-go2<br/>ONNX 묶음 → 실기"]
@@ -39,7 +39,7 @@ flowchart LR
 | EX-40 | 부모 없이 m0 부터 한 프로세스로 기본 명령 보행 | m6000 에서 평지 · 낮은 지형 13 명령을 지도 셋 모두로 거의 다 해냄 | [계보 0](docs/research/20261108-lineage-0-why-ex40.md) · [계보 1](docs/research/20261108-lineage-1-ex40.md) |
 | EX-41 | EX-40 위 커리큘럼 단계 | 저장본 m12000 | [계보 2](docs/research/20261103-ex40-ex41-curriculum-lineage-v1.md) |
 | EX-42 기본 보행 | 복원 지도로 0 단계 → E0 · E1 · E1F | 저장본 m15500 (지형 학습 직전). 느린 전진 0.1 m/s 를 64 대 중 55 ~ 59 대가 기준 안 | [계보 4](docs/research/20261108-lineage-4-ex42-stage0.md) · [5](docs/research/20261119-lineage-5-ex42-m12000-to-m15500.md) · [6](docs/research/20261119-lineage-6-canon3-m15500.md) |
-| EX-42 지형 | 지형을 행동 묶음으로 다시 짠 E2 · Sport 모드 걸음 스타일 보상 | **START 정본 m20500** (Gamp3s2 m250 raw · 누적 20,900). 13 명령 × 지도 셋에서 64 대 중 최소 63 대가 끝까지 섬 | [계보 7](docs/research/20261119-lineage-7-ex42-terrain-1119.md) · [계보 8](docs/research/20261129-lineage-8-canon-gamp3s2-m250.md) |
+| EX-42 지형 | 지형을 행동 묶음으로 다시 짠 E2 · Sport 모드 걸음 스타일 보상 | **START 정본 m20900** (Gamp3s2 m250 raw · 누적 PPO 학습 20,900 회). 13 명령 × 지도 셋에서 64 대 중 최소 63 대가 끝까지 섬 | [계보 7](docs/research/20261119-lineage-7-ex42-terrain-1119.md) · [계보 8](docs/research/20261129-lineage-8-canon-gamp3s2-m250.md) |
 | AME-2 | 공개 코드의 이족 (G1) teacher 를 Go2 로 옮겨 재해석 (논문 실험은 사족 ANYmal-D). teacher 정답 지도 + attention, student 추정 지도 | **AME-2 teacher m30001** (누적 30,001). 12 지형 × 10 단계 목표 도달 90.00 %. 실기: student · mapper ONNX 를 Jetson 에 올려 깊이 처리까지 돌림 (12/03). START → AME-2 전환 연결과 실기 보행 검증은 못 함 | [AME-2 Go2 v1~v6](docs/research/20261007-ame2-go2-v1-v6.md) |
 | HiPAN | START 위 상위 항법 | HiPAN E m5750, 세 시드 도달 0.584 | [계보 9](docs/research/20261206-lineage-9-hipan-canon-e5750.md) |
 
@@ -51,7 +51,7 @@ flowchart LR
     <td width="50%"><img src="docs/media/train-parallel-10x.gif" alt="MVP 때 Isaac Lab 에서 여러 환경을 병렬로 학습하는 화면, 10 배속"></td>
   </tr>
   <tr>
-    <td><sub>START 시뮬 시험 장면 (m20500 · 복원 지도).</sub></td>
+    <td><sub>START 시뮬 시험 장면 (m20900 · 복원 지도).</sub></td>
     <td><sub>MVP 때 병렬 학습 화면 (4,096 환경 중 600 개만 그림, 10 배속).</sub></td>
   </tr>
 </table>
@@ -63,7 +63,7 @@ flowchart LR
 | 카드 | 무엇 | 낸 저장본 |
 |---|---|---|
 | [`experiments/EX-41.yaml`](experiments/EX-41.yaml) | EX-41 운영 (학습 cuda:0 · 평가와 영상 cuda:1) | m12000 |
-| [`experiments/EX-42.yaml`](experiments/EX-42.yaml) | EX-42 단계 · 부모 저장본 sha · 커리큘럼 · 관문 파일 | 앞 저장본 m15500 → **START 정본 m20500** |
+| [`experiments/EX-42.yaml`](experiments/EX-42.yaml) | EX-42 단계 · 부모 저장본 sha · 커리큘럼 · 관문 파일 | 앞 저장본 m15500 → **START 정본 m20900** |
 | [`experiments/TEMPLATE.yaml`](experiments/TEMPLATE.yaml) | 새 실험 카드 틀 | |
 
 실험마다 한 번에 하나만 바꾸고 기준 곡선과 대조했습니다. 결정과 실측은 실험 원장 (decisions.tsv) 에 시각과 함께 한 줄씩 쌓았고, 계보 문서는 그 행 번호를 근거로 답니다.
@@ -135,7 +135,7 @@ START 학습기는 rsl_rl 3.1.2 `OnPolicyRunner` 를 물려받아 지각 (깊이
 | `machines/` | 장비별 환경 설정 |
 | `tools/` · `web/` | 문서 · 사이트 생성 도구 (공개 사이트는 [foothold-site](https://github.com/foothold-project/foothold-site) 로 옮겨 냄) |
 
-`deliverables/FOOTHOLD_UnitreeGo2_RL_Data_Deliverable/` 에 든 저장본 (`model_15500.pt` · `model_27000.pt`) 은 11 월 제출 판입니다. 최종 정본은 START m20500 · AME-2 m30001 입니다.
+`deliverables/FOOTHOLD_UnitreeGo2_RL_Data_Deliverable/` 에 든 저장본 (`model_15500.pt` · `model_27000.pt`) 은 11 월 제출 판입니다. 최종 정본은 START m20900 · AME-2 m30001 입니다.
 
 ## 산출물
 
