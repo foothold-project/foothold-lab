@@ -54,6 +54,7 @@ DOCS = [
     ('deliverables/final/submission/final-05-db-requirements.md', 'final-05-db-requirements', '산출물 제출 · 12월 1일 13:00'),
     ('deliverables/final/submission/final-06-screen-design.md', 'final-06-screen-design', '산출물 제출 · 12월 1일 13:00'),
     ('deliverables/final/submission/final-07-rl-experiment-report.md', 'final-07-rl-experiment-report', '산출물 제출 · 12월 1일 13:00'),
+    ('deliverables/final/submission/final-08-mentoring-log.md', 'final-08-mentoring-log', '산출물 제출 · 12월 1일 13:00'),
     ('deliverables/final/final-presentation.md', 'final-presentation',
      '최종발표 · 12월 10일'),
     ('deliverables/logs/progress-log.md', 'progress-log', '진행 기록'),
