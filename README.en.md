@@ -96,6 +96,11 @@ Each decision is written as problem · what we looked at · decision · result �
 - Decision: proprioception alone cannot pick footholds, so the next stage would observe the terrain through a height map. The late-September [direction document](docs/research/20260929-locomotion-direction.md) compared AME-2, MARG and START.
 - Meaning: the MVP ended with its limit named as a single cell. Source: [v2 report](docs/research/20260928-v2-mvp-report.md)
 
+<p align="center">
+  <img src="docs/media/mvp-unseen.en.png" width="860" alt="Mean success of the NVIDIA public policy, v1 and v2 in four groups. All 48 cells 41.2 · 88.9 · 94.2; six terrains all three trained on 50.8 · 99.3 · 100.0; eight terrains none trained on 43.9 · 86.7 · 88.5; the seven without stepping stones 50.1 · 99.1 · 100.0">
+</p>
+<p align="center"><sub>Difficulty 0.5 · 100 episodes per terrain per speed · values are success %. Source: v2 report figure 2 (docs/assets/visual/v2-generalization-summary.svg)</sub></p>
+
 ### 2. Drop fine-tuning on NVIDIA, train from scratch
 
 - Problem: the first MVP release, foothold-v1, was fine-tuned for 1,501 iterations from the NVIDIA checkpoint and knew one command: forward 0.5 ~ 1.5 m/s. Lateral and yaw command ranges were zero.
@@ -124,6 +129,11 @@ Each decision is written as problem · what we looked at · decision · result �
 - Result: wide beams went from 0 to 32 of 32 (L2). Gamp3s2 m250 cut low-speed roll-rate RMS from 0.312 to 0.249, beat s4 on five of seven terrain cells, and survived the 3.0-step push in walking 706 vs 586 times out of 768. It also lost cells: box L3 (GT 238 → 175 / 256), fast spins at 1.5 and 2.0, balance beam L5 (GT 15 / 32), and slow lateral +0.1 with a tracking ratio of 0.460. Under HiPAN, reach dropped from 49.5 % to 44.8 %. It was adopted on 11/29 as START m20900.
 - Meaning: the release did not win everywhere. It was chosen on gait style, push recovery and terrain walking, and the lost cells are the next to-do list. Source: [lineage 7](docs/research/20261119-lineage-7-ex42-terrain-1119.md) · [lineage 8](docs/research/20261129-lineage-8-canon-gamp3s2-m250.md)
 
+<p align="center">
+  <img src="docs/media/start-release-choice.en.png" width="820" alt="Why the release was chosen, and the cell it lost. Low-speed roll-rate RMS from E2b to the adopted run: slow forward 0.312 → 0.249, slow lateral 0.382 → 0.312, slow turn 0.331 → 0.291. Survival of the 3.0-step push (of 768) from s4 to the adopted run: standing 541 → 612, walking 586 → 706. Box L3 end survival (of 256) from E2b to the adopted run: GT 238 → 175, PRED 244 → 183, a loss">
+</p>
+<p align="center"><sub>The comparison run differs per panel (E2b for low speed and box, s4 for pushes). Source: lineage 8, tables in sections 2 and 3. Figure source: docs/media/src/release_choice_fig.py</sub></p>
+
 ### 6. Take AME-2 off the main line, rebuild it from public code
 
 - Problem: the AME-2 paper reports about 60 RTX 4090-days of training for ANYmal-D and 30 for TRON1. On our hardware that is roughly 43 and 21 days, so the same iteration count was out of reach before the deadline. Our own build, v1 ~ v14 (9/24 ~ 10/7), produced a four-leg hopping gait when asked to learn 12 rough terrains from scratch, and after retreating to flat ground reached 85.10 % goal reach.
@@ -146,7 +156,7 @@ Each decision is written as problem · what we looked at · decision · result �
 | A run that fuses the stock Classic and Sports gaits into better scores. Gamp3s2 used the 11/23 stock-gait recordings as AMP reference but only improved gait style | Real-robot gait recordings can be fed into training as a discriminator reference | Re-run with a mixed reference, splitting weight and duration |
 | Multiple terrains at L5 and above. Balance beam L5 is GT 15 / 32, box L3 got worse than the parent, and two 12/04 branches with more terrain (2,000 iterations) were worse than the release on the hole cells and were not adopted | Widening terrain can break cells that already worked, so every comparison has to use the release's cells | Make the release's cells a gate whenever terrain is widened |
 | AME-2 walking on the real robot. Student and mapper ran on the Jetson, but the START → AME-2 switch and a real walking test remain | The teacher/student split was confirmed in simulation up to 90.00 % | Wire the switch in the mode manager, start with a suspended-robot test |
-| On real stairs going down, m20900 stepped down more heavily than the earlier m15500 (observation by team lead 오흥재, no measurement on record) | A run that scores better in simulation can be worse at one specific real-world motion | Add the stair-descent posture to the simulation evaluation |
+| On real stairs going down, m20900 stepped down more heavily than the earlier m15500 (observation by team lead Oh Heungjae, no measurement on record) | A run that scores better in simulation can be worse at one specific real-world motion | Add the stair-descent posture to the simulation evaluation |
 
 Repeated operational mistakes and the guards against them (fake-input tests that passed while the first real Isaac launch crashed, recording on the display GPU slowing training, and more) are collected in the [failure log](inbox/jay/20261019-design/FAILURE-LOG.md) (Korean) under R and M numbers.
 
@@ -244,12 +254,12 @@ The checkpoints in `deliverables/FOOTHOLD_UnitreeGo2_RL_Data_Deliverable/` (`mod
 
 | Name | Position | Role |
 |---|---|---|
-| 오흥재 (team lead) | Physical AI Robotics Lead | Team lead · START gait policy training · real Go2 X integration |
-| 임석헌 | Robot Learning Engineer | AME-2 port to the quadruped · rough-terrain policy training |
-| 오현민 | Robot Operations Engineer | Robot control · connectivity · app and simulation integration |
-| 이민우 | Autonomous Navigation Engineer | LiDAR-based autonomy (Point-LIO · SLAM · Nav2 · A*) |
+| Oh Heungjae (오흥재), team lead | Physical AI Robotics Lead | Team lead · START gait policy training · real Go2 X integration |
+| Lim Seokheon (임석헌) | Robot Learning Engineer | AME-2 port to the quadruped · rough-terrain policy training |
+| Oh Hyeonmin (오현민) | Robot Operations Engineer | Robot control · connectivity · app and simulation integration |
+| Lee Minwoo (이민우) | Autonomous Navigation Engineer | LiDAR-based autonomy (Point-LIO · SLAM · Nav2 · A*) |
 
-Names are written in Korean as in the official team document. Roles follow the [team document](deliverables/final/team-roles.md) (Korean).
+Roles follow the [team document](deliverables/final/team-roles.md) (Korean).
 
 | Repository | Purpose |
 |---|---|
