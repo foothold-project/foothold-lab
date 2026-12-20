@@ -1,0 +1,8 @@
+# 스크립트가 hidden 으로 숨기는데 안전망 한 줄이 없는 페이지.
+# 고칠 한 줄:  [hidden]{display:none!important}
+#
+# 2026-12-21 worker-v: 12/10 최종 발표 덱 (12/08 제출본) 은 foothold-site 에 바이트 그대로
+#   올린 것이라 고치지 않는다 (오흥재 「12/10 발표 덱도 당연히 남기고」). 빌드가 이 덱을
+#   처음 본 날이라 명부에 둔다. 덱을 다시 낼 때 위 한 줄을 넣고 여기서 지운다.
+assets/final-deck-1210/deck.html
+assets/final-deck-1210/index.html
