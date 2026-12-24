@@ -103,6 +103,9 @@ def run(args, adapter, runtime, device):
         raw.reset()
         obs = env.get_observations()
 
+        if getattr(adapter, "resets_memory", False):
+            policy_nn.reset(torch.ones(n_env, device=raw.device))
+
         n_joint = robot.data.joint_pos_target.shape[1]
         width = 2 + 1 + 3 + n_joint
         buf = torch.zeros((n_env, n_steps, width), device=raw.device)

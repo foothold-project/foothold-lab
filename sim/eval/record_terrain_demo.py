@@ -49,6 +49,10 @@ p.add_argument("--terrain_set", default="unseen10",
                     "집합마다 환경 설정 클래스가 다르다.")
 p.add_argument("--trace_csv", type=str, default="",
                help="프레임별 계측을 이 자리에 적는다. HUD 를 나중에 얹을 때 쓴다. 안 주면 아무 일도 안 한다.")
+p.add_argument("--start_map", default="", choices=("", "eval_gt", "eval_pred", "probe_prop_only"),
+               help="START 계보 체크포인트를 찍을 때 지도 입력. 주면 env 와 정책을 "
+                    "foothold_s2.eval.adapters.StartAdapter (9월 종료 · 마찰 조건) 로 올린다. "
+                    "지형 · 카메라 · 계측은 그대로다. 안 주면 예전 그대로다.")
 p.add_argument("--gate_m", type=float, default=3.0,
                help="HUD 가 그리는 통과선. 평가 하네스의 --min_progress_m 과 맞춘다.")
 p.add_argument("--max_lateral_drift", type=float, default=0.75,
@@ -440,10 +444,38 @@ def initialize_camera(sim, eye, target):
         finally: viewport.updates_enabled = updates_enabled
 
 
+def make_start_env(cfg):
+    """START 판. 지형 생성기와 출발 흔들기는 `configure` 가 정한 9월 값을 그대로 넘긴다."""
+    import foothold_s2.tasks  # noqa: F401
+    from foothold_s2.eval import adapters
+
+    adapter = adapters.StartAdapter(args.checkpoint, "sep26", args.start_map)
+    adapter.render_mode = "rgb_array"; adapter.viewer_resolution = (args.width, args.height)
+    # 어댑터는 curriculum=True 로 바꾸는데, 그러면 같은 시드라도 타일 모양이 9월 컷과 달라진다. 9월 값으로 되돌린다.
+    inner = adapter._configure_command
+
+    def keep_tiles(env_cfg, base_cmd):
+        inner(env_cfg, base_cmd); env_cfg.scene.terrain.terrain_generator.curriculum = False
+        # 화면만 9월과 맞춘다. 깊이는 광선으로 재므로 정책 입력은 조명과 무관하다.
+        for name in [n for n in vars(env_cfg.scene) if "light" in n]: setattr(env_cfg.scene, name, None)
+        env_cfg.scene.sky_light = cfg.scene.sky_light
+        env_cfg.scene.terrain.visual_material = cfg.scene.terrain.visual_material
+
+    adapter._configure_command = keep_tiles
+    built = adapter.make_env(generator=cfg.scene.terrain.terrain_generator, num_envs=args.num_envs,
+                             duration_s=args.eval_duration, seed=args.seed, difficulty=args.difficulty,
+                             base_cmd=[(args.command_vx, 0.0, 0.0)] * args.num_envs,
+                             spawn_xy_range=args.spawn_xy_range, yaw_range_deg=args.yaw_range_deg,
+                             joint_pos_scale=args.joint_pos_scale, device=args.device)
+    return adapter, built
+
+
 def main():
     os.makedirs(args.output_dir, exist_ok=True); previews = os.path.join(args.output_dir, "previews"); os.makedirs(previews, exist_ok=True)
     cfg = ENV_CFG_CLASS(); agent = load_cfg_from_registry(TASK, "rsl_rl_cfg_entry_point"); configure(cfg, agent)
-    env_started = time.perf_counter(); raw = ManagerBasedRLEnv(cfg=cfg, render_mode="rgb_array")
+    env_started = time.perf_counter(); start = None
+    if args.start_map: start, built = make_start_env(cfg); raw = built["raw"]
+    else: raw = ManagerBasedRLEnv(cfg=cfg, render_mode="rgb_array")
     if args.terrain == "plane":
         expected = origins(raw.device); raw.scene.terrain.env_origins[:] = expected; raw.reset()
         err = float(torch.max(torch.abs(raw.scene.env_origins.detach().cpu() - expected.cpu())).item())
@@ -468,9 +500,16 @@ def main():
     TRACK_VIEWS = ('track_side', 'track_q', 'track_top', 'track_foot', 'track_high')
     moving_camera = VIEW in ("dolly", "aisle", "macro", "hero", "lead", "foot", "orbit", "rise", "climb", "retreat") or VIEW in TRACK_VIEWS
     if not moving_camera: initialize_camera(raw.sim, cam["eye_m"], cam["target_m"])
-    env = RslRlVecEnvWrapper(raw, clip_actions=agent.clip_actions); checkpoint = retrieve_file_path(args.checkpoint)
-    runner = OnPolicyRunner(env, agent.to_dict(), log_dir=None, device=agent.device); runner.load(checkpoint)
-    policy = runner.get_inference_policy(device=raw.device); policy_nn = runner.alg.policy; obs = env.get_observations()
+    if start is not None:
+        from foothold_s2.eval import runtime
+        checkpoint = args.checkpoint; pin = runtime.CommandPin(args.num_envs, raw.device, [(args.command_vx, 0.0, 0.0)] * args.num_envs)
+        term = start.pin_command(raw, pin); env, policy, policy_nn, obs = start.load_policy(built, checkpoint)
+        raw.reset(); runtime.EpisodeRunner._write_command(term, pin.want); obs = env.get_observations()
+        policy_nn.reset(torch.ones(args.num_envs, dtype=torch.long, device=raw.device))
+    else:
+        env = RslRlVecEnvWrapper(raw, clip_actions=agent.clip_actions); checkpoint = retrieve_file_path(args.checkpoint)
+        runner = OnPolicyRunner(env, agent.to_dict(), log_dir=None, device=agent.device); runner.load(checkpoint)
+        policy = runner.get_inference_policy(device=raw.device); policy_nn = runner.alg.policy; obs = env.get_observations()
     policy_ready = time.perf_counter()
     for _ in range(args.warmup_frames): raw.render()
     warmup_done = time.perf_counter()
@@ -678,7 +717,7 @@ def main():
             target = (px + 0.15 * fx, py + 0.15 * fy, 0.12)
         return eye, target
 
-    renders, steps = [], []; saved = {}; rec_start = time.perf_counter()
+    done_frames = []; renders, steps = [], []; saved = {}; rec_start = time.perf_counter()
     try:
         t = time.perf_counter()
         if moving_camera:
@@ -714,6 +753,8 @@ def main():
                     actions = policy(obs)
                 obs, _, dones, _ = env.step(actions)
                 policy_nn.reset(dones)
+            if start is not None: runtime.EpisodeRunner._write_command(term, pin.want)
+            if bool(dones[0]): done_frames.append({"frame": i, "terms": [n for n in raw.termination_manager.active_terms if bool(raw.termination_manager.get_term(n)[0])]})
             steps.append(time.perf_counter() - t); t = time.perf_counter()
             if moving_camera:
                 eye, target = (camera_track() if VIEW in TRACK_VIEWS
@@ -819,7 +860,7 @@ def main():
     check = {"status": "pending external av inspection", "preview_frames": saved}
     formation = {"columns": args.columns, "rows": args.rows}
     if ORIGINS_CSV: formation = {"origins_csv": ORIGINS_CSV, "rows": args.num_envs}
-    data = {"argv": ORIGINAL_ARGV, "cut": args.cut, "terrain": args.terrain,
+    data = {"start_map": args.start_map or None, "start_checks": start.checks if start is not None else None, "done_frames": done_frames, "argv": ORIGINAL_ARGV, "cut": args.cut, "terrain": args.terrain,
             "difficulty_range": globals().get("_DIFFICULTY_RANGE"), "eval_spec_version": globals().get("_SPEC_VERSION"), "trace_csv": args.trace_csv or None, "gap_aware_scan": not bool(args.legacy_miss_scan),
             "height_scan_miss_value": globals().get("_MISS_VALUE"), "video": os.path.basename(video), "bytes": os.path.getsize(video), "num_envs": args.num_envs, "formation": formation, "formation_extent_m": {"width": width, "depth": depth}, "spacing_m": args.spacing, "camera": cam, "gate_line": {"progress_m": 10.0, "visible": GATE_MODE == "on"}, "resolution": [args.width, args.height], "fps": fps, "frames": count, "video_duration_s": count / fps, "seed": args.seed, "command_vx_mps": args.command_vx, "eval_duration_s": args.eval_duration, "spawn_xy_range_m": args.spawn_xy_range, "yaw_range_deg": args.yaw_range_deg, "joint_pos_scale": args.joint_pos_scale, "policy_checkpoint": checkpoint, "policy_sha256": sha256(checkpoint), "env_origins_max_error_m": err, "encoding": {"codec": "libx264", "crf": args.crf, "preset": args.preset}, "timing_s": {"app_and_imports": env_started - STARTED, "environment_creation_and_reset": env_ready - env_started, "policy_load": policy_ready - env_ready, "render_warmup": warmup_done - policy_ready, "recording_total": rec_end - rec_start, "render_per_frame_mean": statistics.mean(renders), "render_per_frame_median": statistics.median(renders), "simulation_step_mean": statistics.mean(steps), "process_total": rec_end - STARTED}, "frame_inspection": check}
     with open(os.path.join(args.output_dir, stem + ".json"), "w", encoding="utf-8") as f: json.dump(data, f, ensure_ascii=False, indent=2)

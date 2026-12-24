@@ -591,6 +591,113 @@ class S2Adapter(S1Adapter):
         return env, policy, policy, obs
 
 
+class StartAdapter(S2Adapter):
+    """START 최종 계보 (EX-42 · m15500 · E2b · m20900) 를 9월 지형 시험에 태우는 판.
+
+    env 는 EX-42 평가기와 같은 `FootholdS2-Go2-S2-SB-v0` 이다. 깊이 증강 · 관측 잡음 · 커리큘럼은 끈다.
+    `cond` 가 조건을 정한다.
+      sep26  9월 시험과 맞춘 판: 종료는 시간과 몸통 접촉 (1 N) 뿐, 마찰 0.8/0.6, 지연 0. 평지 축 2 는 9월처럼 질량 -1~3 kg 무작위를 둔다.
+      train  START 학습 때 조건: START 종료 (기울기 1.5 rad · 발이 지면 0.25 m 아래), 마찰 0.2~1.2 · 질량 -1~3 kg ·
+             무게중심 +-5 cm · 게인과 모터 세기 0.9~1.1 · 행동 지연 0~15 ms. 밀기는 넣지 않는다 (9월 시험에 없음).
+    """
+
+    CONDS = ("sep26", "train")
+    rebuilds_obs = False       # GRU 와 관측 이력이 있어 관측을 다시 짓지 않는다
+    resets_memory = True       # 축 2 가 시나리오를 바꿀 때 지각 상태를 지운다
+
+    def __init__(self, checkpoint, cond="sep26", map_mode="eval_pred"):
+        import foothold_s2.sb_tasks  # noqa: F401  (task 등록)
+        from foothold_s2.tasks.s2_sb_cfg import FootholdS2SBEnvCfg
+
+        if cond not in self.CONDS:
+            raise ValueError("cond 는 %s 중 하나: %r" % (self.CONDS, cond))
+
+        IsaacLabAdapter.__init__(self, name="start-" + cond, env_cfg_class=FootholdS2SBEnvCfg)
+        self.task_id = "FootholdS2-Go2-S2-SB-v0"
+        self.checkpoint, self.cond, self.map_mode = checkpoint, cond, map_mode
+        self._plane = False
+        self._friction = {"static": 0.8, "dynamic": 0.6, "combine_mode": "average"} if cond == "sep26" else None
+
+    def make_env(self, **kwargs):
+        from foothold_s2.eval import ex42_friction
+
+        self._plane = bool(kwargs.get("plane"))
+        built = super().make_env(**kwargs)
+        built["checkpoint_state"] = self._state
+
+        if self._friction is not None:
+            view = built["raw"].scene["robot"].root_physx_view
+            mats = view.get_material_properties().clone()
+            mats[..., 0], mats[..., 1] = self._friction["static"], self._friction["dynamic"]
+            view.set_material_properties(mats, torch.arange(mats.shape[0], dtype=torch.int32))
+
+            if self._plane:       # 무한 평면의 재질 prim 은 지형 메시와 경로가 달라 로봇 쪽만 되읽는다
+                back = view.get_material_properties()
+                assert bool((back[..., 0] - 0.8).abs().max() < 1e-6 and (back[..., 1] - 0.6).abs().max() < 1e-6)
+                self.checks["friction_readback"] = "robot 0.8/0.6"
+            else:
+                got = ex42_friction.verify(built["raw"], self._friction)
+                self.checks["friction_readback"] = {k: got[k] for k in ("static", "dynamic", "combine_mode", "state")}
+
+        self.checks["termination_terms"] = list(built["raw"].termination_manager.active_terms)
+
+        return built
+
+    def _configure_command(self, env_cfg, base_cmd):
+        super()._configure_command(env_cfg, base_cmd)       # 명령 고정 · DR 전부 끔
+        import isaaclab.envs.mdp as mdp
+        from isaaclab.managers import SceneEntityCfg
+        from isaaclab.managers import TerminationTermCfg as DoneTerm
+
+        from foothold_s2.eval import ex41_eval_loader, ex42_friction
+        from foothold_s2.sensors import start_obs
+
+        start_obs.AUG.enabled = False
+        env_cfg.curriculum.terrain_levels = None
+        self._state, self.checks["pose_cmd"] = ex41_eval_loader.load_checkpoint_for_eval(env_cfg, self.checkpoint)
+
+        if self.cond == "sep26":
+            term = env_cfg.terminations
+            term.bad_orientation = None
+            term.foot_below_ground = None
+            term.base_contact = DoneTerm(func=mdp.illegal_contact, params={
+                "sensor_cfg": SceneEntityCfg("contact_forces", body_names="base"), "threshold": 1.0})
+            ex42_friction.configure(env_cfg, self._friction)
+
+            if self._plane:
+                env_cfg.events.add_base_mass = self._mass_event()
+
+            self.changes.append("9월 조건: 종료 = time_out + base_contact(1 N), 마찰 0.8/0.6 average, 지연 0"
+                                + (", 질량 -1~3 kg 무작위" if self._plane else ", 질량 무작위 끔"))
+        else:
+            from foothold_s2.tasks.delayed_action import DelayedJointPositionActionCfg
+            from foothold_s2.tasks.s1_env_cfg import EventCfg
+
+            source = EventCfg()
+
+            for name in ("base_com", "actuator_gains", "motor_strength"):
+                setattr(env_cfg.events, name, getattr(source, name))
+
+            env_cfg.events.physics_material = source.physics_material       # gp.PIE["friction"] = 0.2~1.2
+            env_cfg.events.add_base_mass = self._mass_event()
+            env_cfg.actions.joint_pos = DelayedJointPositionActionCfg(
+                asset_name="robot", joint_names=[".*"], scale=0.25, use_default_offset=True, max_delay_s=0.015)
+            self.changes.append("학습 때 조건: START 종료, 마찰 0.2~1.2 · 질량 -1~3 kg · 무게중심 +-5 cm · 게인 · 모터 0.9~1.1 "
+                                "무작위 (env 마다 한 번), 지연 0~15 ms, 밀기 없음")
+
+    @staticmethod
+    def _mass_event():
+        from isaaclab.managers import SceneEntityCfg
+
+        from foothold_s2.tasks.s1_env_cfg import EventCfg
+
+        event = EventCfg().add_base_mass
+        event.params = {"asset_cfg": SceneEntityCfg("robot", body_names="base"),
+                        "mass_distribution_params": (-1.0, 3.0), "operation": "add"}
+
+        return event
+
+
 def deep_copy_generator(generator):
     return copy.deepcopy(generator)
 

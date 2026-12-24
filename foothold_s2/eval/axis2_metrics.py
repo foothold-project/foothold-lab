@@ -47,6 +47,24 @@ def yaw_follow(wz_b, cmd_wz, grid=YAW_GRID, tolerance=1.0e-6):
     return out
 
 
+def stop_time_s(speed, cmd, dt, settle_speed_mps=0.05, window_s=1.0):
+    """명령이 처음 0 이 된 뒤 `window_s` 내내 문턱 아래인 첫 창까지의 시간. 없으면 None (9월 `sim/eval` 정의와 같다)."""
+    zero = np.all(np.abs(np.asarray(cmd, dtype=float)) < 1.0e-9, axis=1)
+
+    if not zero.any():
+        return None
+
+    start = int(np.argmax(zero))
+    window = max(1, int(round(window_s / dt)))
+    ok = (zero & (np.asarray(speed, dtype=float) < settle_speed_mps))[start:]
+
+    for index in range(len(ok) - window + 1):
+        if ok[index:index + window].all():
+            return index * dt
+
+    return None
+
+
 def env_metrics(vx_b, vy_b, wz_b, cmd, joint_target, dt, fell_at_s):
     """env 한 대. 표본이 2 개 미만이면 `degenerate` 로 낙상 여부만 남긴다."""
     n = len(vx_b)
@@ -65,6 +83,7 @@ def env_metrics(vx_b, vy_b, wz_b, cmd, joint_target, dt, fell_at_s):
         "samples": n,
         "residual_speed_mps": float(np.mean(speed[max(0, n - tail_len):])),
         "joint_target_delta_tail": float(np.mean(deltas[max(0, len(deltas) - tail_len):])),
+        "stop_time_s": stop_time_s(speed, cmd, dt),
         "yaw_follow": yaw_follow(wz_b, np.asarray(cmd, dtype=float)[:, 2]),
     }
 
@@ -90,6 +109,7 @@ def aggregate_scenario(per_env):
         "envs_with_timeseries": len(full),
         "envs_degenerate": len(per_env) - len(full),
         "residual_speed_mps": _clean_mean(e["residual_speed_mps"] for e in full),
+        "stop_reached_count": sum(1 for e in full if e["stop_time_s"] is not None),
         "joint_target_delta_tail": _clean_mean(e["joint_target_delta_tail"] for e in full),
         "yaw_follow_ratio": {k: _clean_mean(v) for k, v in sorted(merged.items())},
     }

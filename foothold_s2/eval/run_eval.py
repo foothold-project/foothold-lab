@@ -30,7 +30,9 @@ from foothold_s2.eval import cells, manifest, rsj
 
 parser = argparse.ArgumentParser(description="FOOTHOLD 평가 (41 설계).")
 parser.add_argument("axis", choices=["axis1", "axis2", "axis3", "start"])
-parser.add_argument("--policy", choices=["e1", "nvidia", "v2", "s1blind", "s1scan"], default="e1")
+parser.add_argument("--policy", choices=["e1", "nvidia", "v2", "s1blind", "s1scan", "start"], default="e1")
+parser.add_argument("--start_cond", choices=["sep26", "train"], default="sep26", help="--policy start 의 종료 · 마찰 · 무작위 조건 (adapters.StartAdapter)")
+parser.add_argument("--map_mode", choices=["eval_gt", "eval_pred", "probe_prop_only"], default="eval_pred", help="--policy start 의 지도: 정답 · 복원 · 끔")
 parser.add_argument("--checkpoint", required=True)
 parser.add_argument("--label", default=None)
 parser.add_argument("--out", required=True)
@@ -80,6 +82,9 @@ from foothold_s2.eval import adapters, axis2_run, runtime, start_sheet, terrain_
 def make_adapter(set_name=None):
     if args.policy == "e1":
         return adapters.E1Adapter()
+
+    if args.policy == "start":
+        return adapters.StartAdapter(args.checkpoint, args.start_cond, args.map_mode)
 
     if args.policy.startswith("s1"):
         return adapters.S1Adapter(args.policy[2:])
@@ -143,6 +148,9 @@ def finish(out_dir, record):
         "environment": manifest.environment_record(),
         "terrain_sources": terrain_sets.source_record(),
         "label": args.label,
+        "start_cond": args.start_cond if args.policy == "start" else None,
+        "map_mode": args.map_mode if args.policy == "start" else None,
+        "seed": args.seed,
         "note": args.note,
         "fbg_margin_m": gp.TERMINATION["foot_below_ground_m"] if args.policy.startswith("s1") else None,
         "clip_actions": _s1_clip_actions() if args.policy.startswith("s1") else None,   # foot_below_ground 종료 문턱 (S1 계열 env 만)
