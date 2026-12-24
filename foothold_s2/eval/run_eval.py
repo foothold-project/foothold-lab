@@ -33,6 +33,9 @@ parser.add_argument("axis", choices=["axis1", "axis2", "axis3", "start"])
 parser.add_argument("--policy", choices=["e1", "nvidia", "v2", "s1blind", "s1scan", "start"], default="e1")
 parser.add_argument("--start_cond", choices=["sep26", "train"], default="sep26", help="--policy start 의 종료 · 마찰 · 무작위 조건 (adapters.StartAdapter)")
 parser.add_argument("--map_mode", choices=["eval_gt", "eval_pred", "probe_prop_only"], default="eval_pred", help="--policy start 의 지도: 정답 · 복원 · 끔")
+parser.add_argument("--scan", choices=["true", "flat", "error"], default="true", help="--policy nvidia · v2 의 높이 입력: 정답 · 평지 상수 · 정답 + START 복원 오차 (scan_override)")
+parser.add_argument("--scan_value", type=float, default=None)
+parser.add_argument("--scan_bank", default=None)
 parser.add_argument("--checkpoint", required=True)
 parser.add_argument("--label", default=None)
 parser.add_argument("--out", required=True)
@@ -64,6 +67,9 @@ parser.add_argument("--tile_episodes", type=int, default=50)
 AppLauncher.add_app_launcher_args(parser)
 args = parser.parse_args()
 
+if args.scan != "true" and args.policy not in ("nvidia", "v2"):
+    parser.error("--scan 은 --policy nvidia · v2 에만 쓴다")
+
 if args.gate:
     args.episodes = 200      # 관문 칸당 판 수 (stats.GATE_N)
 
@@ -90,7 +96,10 @@ def make_adapter(set_name=None):
         return adapters.S1Adapter(args.policy[2:])
 
     # axis3 의 병합 생성기는 unseen10 쪽 환경 설정 클래스를 바탕으로 한다 (merged_generator 와 같은 선택).
-    return terrain_sets.isaaclab_adapter(args.policy, set_name or "unseen10")
+    adapter = terrain_sets.isaaclab_adapter(args.policy, set_name or "unseen10")
+    adapter.scan = None if args.scan == "true" else dict(mode=args.scan, value=args.scan_value, bank=args.scan_bank, seed=args.seed)
+
+    return adapter
 
 
 def device_of():

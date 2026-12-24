@@ -307,6 +307,11 @@ class IsaacLabAdapter:
         if not plane and self.apply_gap_aware is not None:
             self.changes.append("gap-aware height scan 규격 2, 빗나간 광선 값: %r" % (self.apply_gap_aware(env_cfg),))
 
+        if getattr(self, "scan", None):
+            from foothold_s2.eval import scan_override
+
+            self.changes.append(scan_override.install(env_cfg, **self.scan))
+
         env_cfg.sim.device = device
         agent_cfg.device = device
 
