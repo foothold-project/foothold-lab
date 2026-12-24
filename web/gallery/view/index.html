@@ -449,6 +449,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <div id="axistab"></div>
 </header>
 
+<div id="about"></div>
 <div id="body"></div>
 
 <footer>
@@ -498,6 +499,25 @@ document.addEventListener('DOMContentLoaded',function(){
   if (tabs) document.getElementById('axistab').appendChild(tabs);
 
   const base = G.at(picked.folder + '/');
+
+  /* 판이 무리 이름을 스스로 밝히면 그 이름을 쓴다. 정책마다 배운 지형이 달라
+   * 「미경험」 이 모든 판에 맞지는 않는다. 안 밝힌 판은 예전 그대로다. */
+  Object.assign(G.SET_NAME, man.terrain_set_names || {});
+  const setLabel = key => (G.SET_NAME[key] || key) + ' ' + man.terrain_sets[key].length + '종';
+
+  /* 판 설명. 색인이 `about` 을 적은 판에만 있다. 조건을 바꿔도 안 지워지게
+   * `#body` 밖에 둔다. */
+  if (man.about) {
+    const box = document.getElementById('about');
+    try {
+      const res = await fetch(base + man.about, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(String(res.status));
+      box.innerHTML = await res.text();
+      box.className = 'about';
+    } catch (err) {
+      box.appendChild(G.warn('판 설명을 읽지 못했습니다. ' + err.message, true));
+    }
+  }
   document.getElementById('crumbv').textContent = 'gallery-' + man.version;
   document.getElementById('title').textContent = 'gallery-' + man.version;
   document.getElementById('lede').textContent =
@@ -781,7 +801,7 @@ document.addEventListener('DOMContentLoaded',function(){
       G.el('h2', {}, [
         G.el('span', { class: 'mono', text: name }),
         G.el('span', { class: 'kind ' + (set6 ? 'k6' : 'k10'),
-                       text: set6 ? '기존 험지 6종' : '미경험 험지 10종' })
+                       text: setLabel(from[0].ev.terrain_set) })
       ]),
       G.el('div', { class: 'tstat' }, [
         G.el('span', {}, [
@@ -944,7 +964,7 @@ document.addEventListener('DOMContentLoaded',function(){
         G.el('span', { class: 'mono', text: ev.terrain }),
         G.el('span', { text: ev.speed_mps.toFixed(1) + ' m/s' }),
         G.el('span', { class: 'tag ' + (ev.terrain_set === 'rough6' ? 'main' : 'compare'),
-                       text: ev.terrain_set === 'rough6' ? '기존 험지 6종' : '미경험 험지 10종' })
+                       text: setLabel(ev.terrain_set) })
       ]), cap.children[1]);
     }
 

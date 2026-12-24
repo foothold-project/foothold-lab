@@ -136,6 +136,9 @@ check('지형과 무리를 한 번에 바꾸는 통로가 있다',
       /typeof axis === 'object'/.test(VIEW), true);
 check('지형 칩 건수가 무리 선택을 무시한다', VIEW.indexOf('countTerrain') >= 0, true);
 
+check('무리 이름을 화면에 박아 두지 않는다 (판이 정한 이름이 이긴다)',
+      VIEW.indexOf('man.terrain_set_names') >= 0 && !/미경험 험지 \d+종'/.test(VIEW), true);
+
 /* 돈 칸 수를 «세어서» 적는다. 손으로 적은 수는 칸이 늘면 거짓말이 된다.
  * 실제로 그랬다. 13이라 적어 두었는데 16칸이 돌고 있었다. */
 console.log(fails ? '\n  [!] ' + ran + '칸 중 ' + fails + '칸 실패'
