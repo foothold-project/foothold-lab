@@ -437,3 +437,17 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--rule);
 /* 무리를 «왜 갈랐나» 한 줄. 칩 줄 바로 아래에 붙는다. */
 .a2why{font-size:.72rem;color:var(--ink-3);line-height:1.55;
   margin:.1rem 0 .7rem 0;padding-left:.2rem}
+
+/* ── 판 설명 (색인의 `about`) ─────────────────────────────── */
+.about{margin:0 0 32px;font-size:.92rem;color:var(--ink-2)}
+.about h2{font-size:1.18rem;font-weight:800;letter-spacing:-.02em;color:var(--ink);margin-bottom:8px}
+.about h3{font-size:1rem;font-weight:800;color:var(--ink);margin:24px 0 8px}
+.about p{margin:0 0 10px}
+.about ul{margin:0;padding-left:1.2em}
+.about li{margin-bottom:6px}
+.about .tw{overflow-x:auto;margin:10px 0 14px}
+.about table{border-collapse:collapse;width:100%;min-width:480px;font-variant-numeric:tabular-nums}
+.about th,.about td{border-bottom:1px solid var(--rule);padding:.6rem .55rem;text-align:right}
+.about th:first-child{text-align:left}
+.about thead th{font-size:.72rem;letter-spacing:.04em;color:var(--ink-3)}
+.about tbody th{font-weight:800;color:var(--ink)}
