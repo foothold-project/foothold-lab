@@ -88,6 +88,20 @@ def env_metrics(vx_b, vy_b, wz_b, cmd, joint_target, dt, fell_at_s):
     }
 
 
+def tracked_vx(vx_b, dt, skip_s):
+    """저속 고정: 앞 `skip_s` 를 버린 평균 전진 속도. 남는 표본이 없으면 None (9월 `slow_walk_metrics`)."""
+    rest = np.asarray(vx_b, dtype=float)[int(round(skip_s / dt)):]
+
+    return float(rest.mean()) if len(rest) else None
+
+
+def slow_ratio(per_env, commanded):
+    values = [e.get("tracked_vx_mps") for e in per_env]
+    ratio = _clean_mean([None if v is None else v / commanded for v in values])
+
+    return {"commanded_vx_mps": commanded, "tracked_vx_mps": _clean_mean(values), "tracking_ratio": ratio}
+
+
 def aggregate_scenario(per_env):
     """시나리오 하나로 접는다. 평균만 낸다 (env 별 값은 per_env 에 그대로 남는다)."""
     if not per_env:
@@ -109,6 +123,7 @@ def aggregate_scenario(per_env):
         "envs_with_timeseries": len(full),
         "envs_degenerate": len(per_env) - len(full),
         "residual_speed_mps": _clean_mean(e["residual_speed_mps"] for e in full),
+        "stop_time_s": _clean_mean(e["stop_time_s"] for e in full),
         "stop_reached_count": sum(1 for e in full if e["stop_time_s"] is not None),
         "joint_target_delta_tail": _clean_mean(e["joint_target_delta_tail"] for e in full),
         "yaw_follow_ratio": {k: _clean_mean(v) for k, v in sorted(merged.items())},

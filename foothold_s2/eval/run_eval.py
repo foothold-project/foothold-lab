@@ -53,6 +53,7 @@ parser.add_argument("--speed", type=float, default=0.5)
 # 축 2
 parser.add_argument("--scenario", default="all")
 parser.add_argument("--num_envs", type=int, default=64)
+parser.add_argument("--film_dir", default=None, help="축 2: 시나리오마다 env 0 을 따라 찍는다 (cmd13_film)")
 # 축 3
 parser.add_argument("--group", choices=list(cells.TERRAIN_GROUPS), default="continuous")
 parser.add_argument("--cmd", default="0.5,0,0")
@@ -72,6 +73,10 @@ if args.scan != "true" and args.policy not in ("nvidia", "v2"):
 
 if args.gate:
     args.episodes = 200      # 관문 칸당 판 수 (stats.GATE_N)
+
+if args.film_dir:
+    args.enable_cameras = True
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sim", "eval"))
 
 started_at = time.strftime("%Y-%m-%d %H:%M:%S")
 os.makedirs(args.out, exist_ok=True)

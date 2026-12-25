@@ -42,11 +42,34 @@ def _hold(t):
     return (0.0, 0.0, 0.0)
 
 
+def _turn_steps(t, steps, rest):
+    """9월 `sim/eval/eval_command_response.py` 의 `_turn_steps_profile` 과 같다."""
+    if t < 1.5:
+        return (0.0, 0.0, 0.0)
+
+    period = 3.0 + rest
+    index = int((t - 1.5) // period)
+
+    if index >= len(steps) or (t - 1.5) - index * period >= 3.0:
+        return (0.0, 0.0, 0.0)
+
+    return (0.0, 0.0, steps[index])
+
+
+# 저속 고정 넷: 앞 5 초를 버리고 남은 구간의 전진 속도로 추종비를 낸다 (9월 정의).
+SLOW = {"slow010": 0.10, "slow020": 0.20, "slow030": 0.30, "slow040": 0.40}
+SLOW_SKIP_S = 5.0
+
+
 SCENARIOS = {
     "stop": (_stop, 10.0),
     "ramp": (_ramp, 20.0),
     "turn": (_turn, 18.0),
     "hold": (_hold, 20.0),
+    # 아래 여섯은 자가 없는 기록용이다. `all` 에 안 들어가고 이름을 적어야 돈다.
+    "turn_rest": (lambda t: _turn_steps(t, TURN_STEPS, 1.5), 25.0),
+    "turn_rev": (lambda t: _turn_steps(t, TURN_STEPS[::-1], 0.0), 18.0),
+    **{name: (lambda t, v=v: (v, 0.0, 0.0), 20.0) for name, v in SLOW.items()},
 }
 
 # 축 2 는 푸시만 끈다. 질량 · 무게중심 무작위는 학습 그대로 둔다 (v2 프로브가 학습 사건을 두는 것과 같은 방침).
@@ -67,6 +90,8 @@ def run(args, adapter, runtime, device):
         raise RuntimeError("모르는 시나리오 %r (있는 것 %r)" % (unknown, list(SCENARIOS)))
 
     n_env = args.num_envs
+    film_dir = getattr(args, "film_dir", None)
+    adapter.film = bool(film_dir)
     longest = max(SCENARIOS[n][1] for n in names)
     built = adapter.make_env(generator=None, num_envs=n_env, duration_s=longest + 1.0, seed=args.seed,
                              difficulty=args.difficulty, base_cmd=[(0.0, 0.0, 0.0)] * n_env,
@@ -91,6 +116,12 @@ def run(args, adapter, runtime, device):
     rebuild = getattr(adapter, "rebuilds_obs", False)
     summary = {}
     per_scenario_env = {}
+    film = None
+
+    if film_dir:
+        from foothold_s2.eval import cmd13_film
+
+        film = cmd13_film.Film(raw, film_dir, args.policy)
 
     for name in names:
         profile, duration = SCENARIOS[name]
@@ -113,6 +144,9 @@ def run(args, adapter, runtime, device):
         n_valid = torch.zeros(n_env, dtype=torch.long, device=raw.device)
         fell_at = torch.full((n_env,), float("nan"), device=raw.device)
         env_index = torch.arange(n_env, device=raw.device)
+
+        if film:
+            film.begin(name, profile(0.0), env=0)
 
         for step in range(n_steps):
             t = step * dt
@@ -147,6 +181,9 @@ def run(args, adapter, runtime, device):
             # 「inference tensor 를 밖에서 고친다」 로 죽는다 (옛 축 2 하네스와 같은 구조).
             obs, _r, dones, _e = env.step(action)
 
+            if film:
+                film.frame(dones, profile(t))
+
             if not rebuild:
                 policy_nn.reset(dones)
 
@@ -156,9 +193,12 @@ def run(args, adapter, runtime, device):
                 fell_at[newly] = t + dt
                 alive = alive & ~newly
 
-            if not alive.any():
+            if not alive.any() and film is None:
                 print("[axis2] %s: %.2f s 에 전부 넘어짐" % (name, t + dt), flush=True)
                 break
+
+        if film:
+            film.end()
 
         per_env = []
         data = buf.cpu().numpy().astype(np.float64)
@@ -177,8 +217,14 @@ def run(args, adapter, runtime, device):
             per_env.append(axis2_metrics.env_metrics(d[:, 0], d[:, 1], d[:, 2], d[:, 3:6], d[:, 6:],
                                                      dt, fell[e]))
 
+            if name in SLOW:
+                per_env[-1]["tracked_vx_mps"] = axis2_metrics.tracked_vx(d[:, 0], dt, SLOW_SKIP_S)
+
         per_scenario_env[name] = per_env
         summary[name] = axis2_metrics.aggregate_scenario(per_env)
+
+        if name in SLOW:
+            summary[name].update(axis2_metrics.slow_ratio(per_env, SLOW[name]))
 
     cells_table = axis2_metrics.judge_cells(summary)
 

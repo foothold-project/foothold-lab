@@ -318,6 +318,11 @@ class IsaacLabAdapter:
         if plane:
             import gymnasium as gym
 
+            if getattr(self, "film", False):
+                from foothold_s2.eval import cmd13_film
+
+                cmd13_film.prepare(env_cfg, 1280, 720, plane=True)
+
             gym_env = gym.make(self.task_id, cfg=env_cfg)
             raw = gym_env.unwrapped
         else:
