@@ -458,7 +458,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <header>
   <div class="crumb"><a href="/">FOOTHOLD</a> · <a href="/gallery/">갤러리</a> · 축 2</div>
   <div class="eyebrow">Command Response</div>
-  <h1>평지에서 명령에만 반응시킨다</h1>
+  <h1 id="title">평지에서 명령에만 반응시킨다</h1>
   <p class="lede" id="lede"></p>
   <div id="axistab"></div>
 </header>
@@ -549,7 +549,13 @@ document.addEventListener('DOMContentLoaded',function(){
   const scOf = {};
   (data.scenarios || []).forEach(s => { scOf[s.id] = s; });
 
-  document.getElementById('lede').textContent =
+  /* 색인이 제 설명 (`title` · `about`) 을 가진 판은 그것을 쓴다. 없는 판 (v2) 은
+   * 아래 평지 설명 그대로다. */
+  const nameOf = m => ((data.models || {})[m] || {}).label || m;
+  if (data.title) document.getElementById('title').textContent = data.title;
+  if (data.counts.cells !== 27) MODES[1].hint = data.counts.cells + ' 칸을 한 표에 · 숫자로 훑기';
+
+  if (!data.about) document.getElementById('lede').textContent =
     '지형을 섞으면 정지 실패가 명령 탓인지 지형 탓인지 안 갈린다. 그래서 ' +
     '평평한 바닥에 세워 놓고 명령만 준다. 시나리오 ' + data.counts.scenarios +
     ' 종 x 판 ' + data.counts.models + ' = ' + data.counts.cells +
@@ -604,6 +610,7 @@ document.addEventListener('DOMContentLoaded',function(){
   function meaning(cell, sc) {
     const h = cell.headline;
     if (h.value === null || h.value === undefined) return '측정값 없음';
+    if (h.good === 'high') return '';
 
     if (h.good === 'one') {
       const d = h.value - 1;
@@ -671,6 +678,15 @@ document.addEventListener('DOMContentLoaded',function(){
     ]);
   }
 
+  /* 합격선이 있는 판의 칸. 규칙은 `G.judgedCell` 하나다 (`gallery.js`). */
+  function judged(cell) {
+    const j = G.judgedCell(cell);
+    if (!j) return [];
+    return [G.el('div', { class: 'a2sub' }, [
+              G.el('span', { class: 'tag ' + (j.pass ? 'main' : 'stop'), text: j.verdict })])]
+      .concat(j.lines.map(t => G.el('div', { class: 'a2sub', text: t })));
+  }
+
   /* ── 주소 ──────────────────────────────────────────────── */
   function push(replace) {
     G.writeParams({
@@ -689,6 +705,10 @@ document.addEventListener('DOMContentLoaded',function(){
 
   /* ── 무엇을 볼 수 있는 화면인가 (접힌 상자 하나) ────────── */
   function intro() {
+    if (data.about) {
+      return G.el('section', { class: 'about' },
+                  data.about.map(text => G.el('p', { text: text })));
+    }
     const d = G.el('details', { class: 'a2intro' });
     d.appendChild(G.el('summary', { text: '이 화면에서 무엇을 알 수 있나' }));
     const inn = G.el('div', { class: 'in' });
@@ -776,7 +796,7 @@ document.addEventListener('DOMContentLoaded',function(){
       wrap.appendChild(row);
       /* **왜 갈랐는지를 그 줄 옆에 적는다.** 접힌 상자에만 있으면 안 읽는다
        * (팀장 물음: 「아홉 관문 3종, 확장 문턱 미정 6종은 왜 나눈거야?」). */
-      wrap.appendChild(G.el('div', { class: 'a2why' },
+      if (g.note) wrap.appendChild(G.el('div', { class: 'a2why' },
                             [G.el('span', { text: g.note.replace(/\*\*/g, '') })]));
     });
 
@@ -796,7 +816,7 @@ document.addEventListener('DOMContentLoaded',function(){
       const n = (data.cells || []).filter(c => c.model === m).length;
       const chip = G.el('button', { class: 'chip', type: 'button',
                                     'aria-pressed': on ? 'true' : 'false' },
-                        [G.el('span', { text: m }),
+                        [G.el('span', { text: nameOf(m) }),
                          G.el('span', { class: 'n', text: String(n) })]);
       chip.addEventListener('click', () => go({ model: on ? null : m }));
       mrow.appendChild(chip);
@@ -828,7 +848,7 @@ document.addEventListener('DOMContentLoaded',function(){
     const t = G.el('table', { class: 'a2grid' });
     const head = G.el('thead');
     const hr = G.el('tr', {}, [G.el('th', { text: '시나리오' })]);
-    visibleModels().forEach(m => hr.appendChild(G.el('th', { text: m })));
+    visibleModels().forEach(m => hr.appendChild(G.el('th', { text: nameOf(m) })));
     head.appendChild(hr);
     t.appendChild(head);
 
@@ -862,6 +882,7 @@ document.addEventListener('DOMContentLoaded',function(){
         const b = bar(cell, sc);
         if (b) btn.appendChild(b);
         btn.appendChild(G.el('div', { class: 'a2sub', text: meaning(cell, sc) }));
+        judged(cell).forEach(n => btn.appendChild(n));
         /* 칸을 누르면 그 시나리오만 목록으로 펼친다. 거기서 그 자리에서
          * 함께 재생한다. **화면을 다른 데로 안 보낸다.** */
         btn.addEventListener('click',
@@ -929,7 +950,7 @@ document.addEventListener('DOMContentLoaded',function(){
     visibleModels().forEach(m => {
       const cell = cellOf[id + '|' + m];
       const col = G.el('div', { class: 'a2col' });
-      col.appendChild(G.el('div', { class: 'who', text: m }));
+      col.appendChild(G.el('div', { class: 'who', text: nameOf(m) }));
 
       if (!cell) {
         col.appendChild(G.el('span', { class: 'tag stop', text: '미측정' }));
@@ -941,6 +962,7 @@ document.addEventListener('DOMContentLoaded',function(){
       const b = bar(cell, sc);
       if (b) col.appendChild(b);
       col.appendChild(G.el('div', { class: 'a2sub', text: meaning(cell, sc) }));
+      judged(cell).forEach(n => col.appendChild(n));
       col.appendChild(G.el('div', { class: 'a2sub',
         text: 'env ' + cell.envs + ' 칸 · 컷 ' +
               (cell.clip.seconds || 0).toFixed(1) + '초' }));
@@ -1047,7 +1069,11 @@ document.addEventListener('DOMContentLoaded',function(){
 
     ids.forEach(id => body.appendChild(scenarioBlock(id)));
 
-    body.appendChild(G.el('p', { class: 'cmpnote' }, [
+    if (data.clip_note) {
+      body.appendChild(G.el('p', { class: 'cmpnote' }, [
+        G.el('b', { text: data.clip_note[0] }), G.el('span', { text: data.clip_note[1] })
+      ]));
+    } else body.appendChild(G.el('p', { class: 'cmpnote' }, [
       G.el('b', { text: '컷과 숫자는 같은 실행에서 나왔습니다. ' }),
       G.el('span', { text: '위 숫자는 그 실행의 env ' + data.protocol.num_envs +
         ' 칸 집계이고, 컷은 그중 한 칸입니다. 한 칸이 ' +
