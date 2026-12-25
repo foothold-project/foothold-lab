@@ -21,4 +21,23 @@ assert.deepStrictEqual(bad.lines, ['끝까지 선 수 50 / 64', '찍은 한 대:
 
 const page = fs.readFileSync(path.join(GAL, 'axis2', 'index.html'), 'utf8');
 assert(page.indexOf('G.judgedCell(') >= 0, '화면이 judgedCell 을 부른다');
+
+/* 묶음이 제 설명 · 제 정책 목록을 가진 판만 갈라 그린다. 화면이 그 둘을 본다. */
+assert(page.indexOf('groupOf[scOf[id].group]') >= 0 && page.indexOf('modelsOf(id)') >= 0, '묶음별 정책 목록');
+
+/* v3 색인: 시나리오 이름이 겹치지 않고, 칸마다 영상 · 표지가 있고, 합격 표시는 명령 13 종에만 있다. */
+const idx = path.join(GAL, 'v3', 'axis2.json');
+if (fs.existsSync(idx)) {
+  const d = JSON.parse(fs.readFileSync(idx, 'utf8'));
+  const ids = d.scenarios.map(s => s.id);
+  assert.strictEqual(new Set(ids).size, ids.length, '시나리오 이름이 겹친다');
+  const only = Object.fromEntries(d.groups.map(g => [g.id, g.models || Object.keys(d.models)]));
+  d.scenarios.forEach(s => assert.deepStrictEqual(
+    d.cells.filter(c => c.scenario === s.id).map(c => c.model).sort(), only[s.group].slice().sort(), s.id));
+  d.cells.forEach(c => {
+    assert.strictEqual(!!c.judged, c.group === 'cmd13', c.id);
+    assert(c.group === 'cmd13' || !('pass' in c), c.id);
+    [c.clip.file, c.clip.poster].forEach(f => assert(fs.existsSync(path.join(GAL, 'v3', f)), f));
+  });
+}
 console.log('axis2-judged 통과');

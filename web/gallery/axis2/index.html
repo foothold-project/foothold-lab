@@ -551,6 +551,15 @@ document.addEventListener('DOMContentLoaded',function(){
 
   /* 색인이 제 설명 (`title` · `about`) 을 가진 판은 그것을 쓴다. 없는 판 (v2) 은
    * 아래 평지 설명 그대로다. */
+  /* 묶음이 제 정책 목록 (`models`) 을 가지면 그 묶음에는 그 정책만 세운다. 안 잰 것이
+   * 아니라 성립하지 않는 칸이라 「미측정」 으로 세우면 틀린 말이 된다. */
+  const groupOf = {};
+  (data.groups || []).forEach(g => { groupOf[g.id] = g; });
+  const modelsOf = id => {
+    const only = (groupOf[scOf[id].group] || {}).models;
+    return visibleModels().filter(m => !only || only.indexOf(m) >= 0);
+  };
+  const cellCount = ids => ids.reduce((n, id) => n + modelsOf(id).length, 0);
   const nameOf = m => ((data.models || {})[m] || {}).label || m;
   if (data.title) document.getElementById('title').textContent = data.title;
   if (data.counts.cells !== 27) MODES[1].hint = data.counts.cells + ' 칸을 한 표에 · 숫자로 훑기';
@@ -575,13 +584,13 @@ document.addEventListener('DOMContentLoaded',function(){
    * 다시 그릴 때 **전부 멈춘다.** 안 그러면 사라진 칸이 계속 돈다. */
   const groups = [];
 
-  function newSectionGroup() {
+  function newSectionGroup(solo) {
     const tags = {};
     const box = { ui: null, tags: tags };
     box.group = G.syncGroup({
       onClock: t => { if (box.ui) box.ui.clock.textContent = t; },
       onButton: t => {
-        if (box.ui) box.ui.button.textContent = t;
+        if (box.ui) box.ui.button.textContent = solo && t === '함께 재생' ? '재생' : t;
         /* 재생 중에는 칸 위의 ▶ 를 숨긴다. */
         Object.values(tags).forEach(o => {
           if (o.wrap) o.wrap.classList.toggle('playing', t === '멈춤');
@@ -608,6 +617,7 @@ document.addEventListener('DOMContentLoaded',function(){
   /* 값이 무엇을 뜻하나. **한 줄로.** 색으로 좋고 나쁨을 말하지 않는다
    * (문턱을 안 정한 칸이 있어서 어디부터 나쁜지 우리가 모른다). */
   function meaning(cell, sc) {
+    if (cell.big) return '';
     const h = cell.headline;
     if (h.value === null || h.value === undefined) return '측정값 없음';
     if (h.good === 'high') return '';
@@ -627,6 +637,7 @@ document.addEventListener('DOMContentLoaded',function(){
    * (이 표본은 배포 판정의 표본이 아니다 · 아래 「어떻게 읽나」). */
   function bar(cell, sc) {
     const spec = sc.bar;
+    if (!spec) return null;
     const v = cell.headline.value;
     if (!spec || v === null || v === undefined) return null;
 
@@ -671,6 +682,8 @@ document.addEventListener('DOMContentLoaded',function(){
   }
 
   function bigNumber(cell) {
+    if (cell.big) return G.el('div', {}, [G.el('div', { class: 'a2unit', text: cell.big.label }),
+                                          G.el('div', { class: 'a2big', text: cell.big.text })]);
     const mt = (data.metrics || {})[cell.headline.metric] || {};
     return G.el('div', {}, [
       G.el('div', { class: 'a2unit', text: mt.label || cell.headline.metric }),
@@ -680,6 +693,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
   /* 합격선이 있는 판의 칸. 규칙은 `G.judgedCell` 하나다 (`gallery.js`). */
   function judged(cell) {
+    if (cell.lines) return cell.lines.map(t => G.el('div', { class: 'a2sub', text: t }));
     const j = G.judgedCell(cell);
     if (!j) return [];
     return [G.el('div', { class: 'a2sub' }, [
@@ -750,7 +764,8 @@ document.addEventListener('DOMContentLoaded',function(){
   function visibleScenarios() {
     return (data.scenarios || [])
       .filter(s => !state.group || s.group === state.group)
-      .map(s => s.id);
+      .map(s => s.id)
+      .filter(id => modelsOf(id).length);
   }
 
   function visibleModels() {
@@ -775,7 +790,7 @@ document.addEventListener('DOMContentLoaded',function(){
         class: 'chip whole', type: 'button',
         'aria-pressed': whole ? 'true' : 'false'
       }, [G.el('span', { text: '무리 전체' }),
-          G.el('span', { class: 'n', text: String(list.length * visibleModels().length) })]);
+          G.el('span', { class: 'n', text: String(cellCount(list.map(s => s.id))) })]);
       chip0.addEventListener('click', () => go(whole
         ? { group: null }
         : { group: g.id, scenario: null }));
@@ -786,7 +801,7 @@ document.addEventListener('DOMContentLoaded',function(){
         const chip = G.el('button', {
           class: 'chip', type: 'button', 'aria-pressed': on ? 'true' : 'false'
         }, [G.el('span', { text: s.label }),
-            G.el('span', { class: 'n', text: String(visibleModels().length) })]);
+            G.el('span', { class: 'n', text: String(modelsOf(s.id).length) })]);
         chip.addEventListener('click', () => go(on
           ? { scenario: null }
           : { scenario: s.id, group: null }));
@@ -845,10 +860,11 @@ document.addEventListener('DOMContentLoaded',function(){
 
   /* ── 격자 모드 ─────────────────────────────────────────── */
   function gridView(ids) {
+    const cols = visibleModels().filter(m => ids.some(id => modelsOf(id).indexOf(m) >= 0));
     const t = G.el('table', { class: 'a2grid' });
     const head = G.el('thead');
     const hr = G.el('tr', {}, [G.el('th', { text: '시나리오' })]);
-    visibleModels().forEach(m => hr.appendChild(G.el('th', { text: nameOf(m) })));
+    cols.forEach(m => hr.appendChild(G.el('th', { text: nameOf(m) })));
     head.appendChild(hr);
     t.appendChild(head);
 
@@ -866,7 +882,7 @@ document.addEventListener('DOMContentLoaded',function(){
       ]);
       tr.appendChild(th);
 
-      visibleModels().forEach(m => {
+      cols.forEach(m => {
         const cell = cellOf[id + '|' + m];
         const td = G.el('td');
 
@@ -902,13 +918,14 @@ document.addEventListener('DOMContentLoaded',function(){
   function scenarioBlock(id) {
     const sc = scOf[id];
     const sec = G.el('div', { class: 'a2sec' });
-    const box = newSectionGroup();
+    const solo = ((groupOf[sc.group] || {}).models || []).length === 1;
+    const box = newSectionGroup(solo);
 
     const h = G.el('div', { class: 'a2head' }, [
       G.el('h3', { text: sc.label }),
       G.el('span', { class: 'mono', text: id }),
       sc.duration_s ? G.el('span', { class: 'mono', text: sc.duration_s + '초' }) : null,
-      G.el('span', { class: 'tag warn', text: data.badge })
+      G.el('span', { class: 'tag warn', text: sc.badge || data.badge })
     ]);
     sec.appendChild(h);
 
@@ -936,18 +953,19 @@ document.addEventListener('DOMContentLoaded',function(){
       sec.appendChild(G.el('div', { class: 'a2gate' }, [
         G.el('span', { text: '넘어야 하는 값 · ' }),
         G.el('span', { class: 'mono', text: sc.thresholds.map(t =>
-          t.metric + ' ' + t.op + ' ' + t.limit +
+          (t.label || t.metric) + ' ' + t.op + ' ' + t.limit +
           (t.per_step ? ' (요 명령 네 크기 각각)' : '')).join('  ·  ') })
       ]));
     }
 
     /* **이 섹션의 조종간.** 페이지를 안 넘기고 여기서 셋을 같이 돌린다. */
     box.ui = G.transport(box.group);
+    if (solo) box.ui.button.textContent = '재생';
     sec.appendChild(box.ui.row);
 
-    const cols = G.el('div', { class: 'a2cols' });
+    const cols = G.el('div', { class: 'a2cols' + (solo ? ' solo' : '') });
 
-    visibleModels().forEach(m => {
+    modelsOf(id).forEach(m => {
       const cell = cellOf[id + '|' + m];
       const col = G.el('div', { class: 'a2col' });
       col.appendChild(G.el('div', { class: 'who', text: nameOf(m) }));
@@ -963,7 +981,7 @@ document.addEventListener('DOMContentLoaded',function(){
       if (b) col.appendChild(b);
       col.appendChild(G.el('div', { class: 'a2sub', text: meaning(cell, sc) }));
       judged(cell).forEach(n => col.appendChild(n));
-      col.appendChild(G.el('div', { class: 'a2sub',
+      if (!cell.lines) col.appendChild(G.el('div', { class: 'a2sub',
         text: 'env ' + cell.envs + ' 칸 · 컷 ' +
               (cell.clip.seconds || 0).toFixed(1) + '초' }));
 
@@ -984,9 +1002,9 @@ document.addEventListener('DOMContentLoaded',function(){
       wrap.appendChild(video);
 
       const play = G.el('button', { class: 'a2play', type: 'button',
-                                    'aria-label': '이 시나리오 세 판을 함께 재생' }, [
+                                    'aria-label': solo ? '이 시나리오 재생' : '이 시나리오 세 판을 함께 재생' }, [
         G.el('span', { class: 'ico', text: '▶' }),
-        G.el('span', { text: '함께 재생' })
+        G.el('span', { text: solo ? '재생' : '함께 재생' })
       ]);
       play.addEventListener('click', () => box.group.toggle());
       wrap.appendChild(play);
@@ -1041,13 +1059,14 @@ document.addEventListener('DOMContentLoaded',function(){
     body.appendChild(modeRow());
 
     let ids = visibleScenarios();
-    if (state.scenario) ids = [state.scenario];
+    if (state.scenario) ids = modelsOf(state.scenario).length ? [state.scenario] : [];
+    const even = ids.every(id => modelsOf(id).length === visibleModels().length);
 
     const tally = G.el('div', { class: 'tally' }, [
-      G.el('b', { text: String(ids.length * visibleModels().length) }),
+      G.el('b', { text: String(cellCount(ids)) }),
       G.el('span', { text: ' 칸' }),
       G.el('span', { class: 'a2sub',
-        text: '  (시나리오 ' + ids.length + ' x 판 ' + visibleModels().length + ')' })
+        text: '  (시나리오 ' + ids.length + (even ? ' x 판 ' + visibleModels().length : '') + ')' })
     ]);
     body.appendChild(tally);
 
@@ -1057,8 +1076,22 @@ document.addEventListener('DOMContentLoaded',function(){
       return;
     }
 
+    /* 묶음이 제 설명을 가진 판은 묶음마다 제목과 설명을 앞에 세운다. 없는 판 (v2) 은
+     * 한 덩어리 그대로다. */
+    const parts = [];
+    ids.forEach(id => {
+      const g = groupOf[scOf[id].group] || {};
+      const last = parts[parts.length - 1];
+      if (last && (last.group === g || !g.about)) last.ids.push(id);
+      else parts.push({ group: g, ids: [id] });
+    });
+    const groupHead = g => {
+      if (g.about) body.appendChild(G.el('section', { class: 'about a2group' },
+        [G.el('h2', { text: g.label })].concat(g.about.map(t => G.el('p', { text: t })))));
+    };
+
     if (state.mode === 'grid') {
-      body.appendChild(gridView(ids));
+      parts.forEach(p => { groupHead(p.group); body.appendChild(gridView(p.ids)); });
       body.appendChild(G.el('div', { class: 'note' }, [
         G.el('span', { text: '칸을 누르면 그 시나리오만 목록으로 펼칩니다. ' +
           '재생은 그 자리에서 합니다.' })
@@ -1067,7 +1100,10 @@ document.addEventListener('DOMContentLoaded',function(){
       return;
     }
 
-    ids.forEach(id => body.appendChild(scenarioBlock(id)));
+    parts.forEach(p => {
+      groupHead(p.group);
+      p.ids.forEach(id => body.appendChild(scenarioBlock(id)));
+    });
 
     if (data.clip_note) {
       body.appendChild(G.el('p', { class: 'cmpnote' }, [
@@ -1083,7 +1119,7 @@ document.addEventListener('DOMContentLoaded',function(){
   }
 
   function foot() {
-    document.getElementById('foot').textContent =
+    document.getElementById('foot').textContent = data.foot ||
       '하네스 ' + data.protocol.harness + ' · env ' + data.protocol.num_envs +
       ' · 시드 ' + data.protocol.seed + ' · ' + data.protocol.terrain +
       ' · 평가 ' + (data.evaluated_at ? data.evaluated_at.slice(0, 10) : '미기록');
