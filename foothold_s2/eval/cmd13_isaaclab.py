@@ -27,15 +27,19 @@ parser.add_argument("--eval-seed", type=int, default=42)
 parser.add_argument("--steps", type=int, default=300)
 parser.add_argument("--scan", choices=["true", "flat"], default="true")
 parser.add_argument("--scan_value", type=float, default=None)
+parser.add_argument("--film-dir", default=None, help="주면 명령마다 정한 한 대를 따라 찍는다 (cmd13_film)")
 AppLauncher.add_app_launcher_args(parser)
 args = parser.parse_args()
+if args.film_dir:
+    args.enable_cameras = True
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sim", "eval"))
 os.makedirs(args.out, exist_ok=True)
 app = AppLauncher(args).app
 
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from foothold_s2.eval import adapters, ex42_friction, fixed_terrain, manifest, map_mode_cells, terrain_sets  # noqa: E402
+from foothold_s2.eval import adapters, cmd13_film, ex42_friction, fixed_terrain, manifest, map_mode_cells, terrain_sets  # noqa: E402
 from foothold_s2.eval.ex42_mesh_eval import attach  # noqa: E402
 
 ENVS = 64
@@ -55,6 +59,8 @@ class Cmd13Adapter(adapters.IsaacLabAdapter):
         env_cfg.terminations = copy.deepcopy(start.terminations)
         self.mesh = attach(env_cfg, args.mesh_dir)
         ex42_friction.configure(env_cfg, FRICTION)
+        if args.film_dir:
+            cmd13_film.prepare(env_cfg)
 
 
 ad = Cmd13Adapter(name=args.policy, env_cfg_class=base.env_cfg_class, apply_gap_aware=base.apply_gap_aware, std_form=base.std_form)
@@ -68,13 +74,14 @@ env, policy, _nn, _obs = ad.load_policy(built, args.checkpoint)
 robot, term, dt, dev = raw.scene["robot"], raw.command_manager.get_term("base_velocity"), raw.step_dt, raw.device
 contact = raw.scene.sensors["contact_forces"]
 base_id = contact.body_names.index("base")
+film = cmd13_film.Film(raw, args.film_dir, args.policy) if args.film_dir else None
 res = {"policy": args.policy, "checkpoint": args.checkpoint, "checkpoint_sha256": manifest.file_sha256(args.checkpoint), "envs": ENVS,
        "steps": args.steps, "policy_dt_s": dt, "eval_seed": args.eval_seed, "scan": args.scan, "scan_value": args.scan_value,
        "command_suite": "extended", "mesh_sha256": ad.mesh["mesh_sha256"], "evaluation_friction": friction, "adapter_changes": ad.changes,
        "adapter_checks": ad.checks, "termination_terms": list(raw.termination_manager.active_terms),
        "event_terms": {k: list(v) for k, v in raw.event_manager.active_terms.items()}, "source_sha256": manifest.file_sha256(__file__), "modes": {args.scan: {}}}
 
-for cname, cmd in map_mode_cells.commands("extended").items():
+for index, (cname, cmd) in enumerate(map_mode_cells.commands("extended").items()):
     torch.manual_seed(args.eval_seed)
     env.reset()
     res["fixed_terrain"] = fixed_terrain.apply(raw, None, cols=ad.mesh["eval_cols"])
@@ -93,6 +100,8 @@ for cname, cmd in map_mode_cells.commands("extended").items():
     start_xy, start_quat = (xy0 - origin).cpu().numpy(), robot.data.root_quat_w.cpu().numpy()
     reasons = {n: 0 for n in raw.termination_manager.active_terms}
     log = {k: [] for k in ("vx", "vy", "wz", "al", "xy")}
+    if film:
+        film.begin(cname, cmd, index, tiles)
     for _k in range(args.steps):
         term.vel_command_b[:, :3] = want
         with torch.inference_mode():
@@ -107,6 +116,10 @@ for cname, cmd in map_mode_cells.commands("extended").items():
         for key, value in (("vx", robot.data.root_lin_vel_b[:, 0]), ("vy", robot.data.root_lin_vel_b[:, 1]),
                            ("wz", robot.data.root_ang_vel_b[:, 2]), ("al", alive), ("xy", robot.data.root_pos_w[:, :2])):
             log[key].append(value.clone())
+        if film:
+            film.frame(dones)
+    if film:
+        film.end()
     vx, vy, wz, al, xy = (torch.stack(log[k]).cpu().numpy() for k in ("vx", "vy", "wz", "al", "xy"))
     row = map_mode_cells.summarize(cmd, tiles, vx, vy, wz, al, alive.cpu().numpy(), dt, xy0.cpu().numpy(), xy[-1], xy)
     row["alive_envs_at_end"] = int(alive.sum())

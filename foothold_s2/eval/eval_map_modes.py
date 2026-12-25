@@ -68,6 +68,7 @@ parser.add_argument("--push-ladder-command", choices=("walk_0.5", "walk_1.0", "w
 parser.add_argument("--push-ladder-directions", choices=("full", "cardinal"), default="full")
 parser.add_argument("--eval-seed", type=int, default=42, help="명령마다 env.reset 앞에서 torch.manual_seed 에 주는 값(시작 위치 · 관측 잡음, 행동은 평균). 기본 42 = 기존과 같음. 지형 기하 시드(SPARSE_GEOMETRY_SEED)는 따로 고정이라 안 바뀐다")
 parser.add_argument("--start-yaw-zero", action="store_true", help="E1 wide fixed cells and EX-42 named-kind cells only: set every env start yaw to +x (0 rad) after the fixed-terrain reset; position and joints stay (lead 11/15 팀장 21:49)")
+parser.add_argument("--film-dir", default=None, help="extended 명령에서 eval_pred 판만, 명령마다 정한 한 대를 따라 찍는다 (cmd13_film)")
 parser.add_argument("--out", required=True)
 AppLauncher.add_app_launcher_args(parser)
 args = parser.parse_args()
@@ -170,6 +171,9 @@ elif args.push_ladder_terrain or args.push_ladder_map_mode:
     parser.error("push-ladder selectors require --push-ladder")
 # Create the destination before Kit and before _save_env_arrays writes NPZ files.
 os.makedirs(args.out, exist_ok=True)
+if args.film_dir:
+    args.enable_cameras = True
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sim", "eval"))
 app = AppLauncher(args).app
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if REPO not in sys.path:
@@ -262,6 +266,9 @@ ex42_friction.configure(env_cfg, friction_policy)
 checkpoint_state, checkpoint_preparation = ex41_eval_loader.load_checkpoint_for_eval(env_cfg, args.checkpoint)
 args.ex41_checkpoint_state = checkpoint_state
 args.ex41_checkpoint_preparation = checkpoint_preparation
+if args.film_dir:
+    from foothold_s2.eval import cmd13_film
+    cmd13_film.prepare(env_cfg)
 env, raw = eval_dr_mode.make_wrapped_env_after_dr_ready(
     gym.make, RslRlVecEnvWrapper, args.task, env_cfg, agent_cfg.clip_actions, dr_mode)
 friction_receipt = ex42_friction.install_and_verify(raw, friction_policy)
@@ -465,6 +472,7 @@ if args.terrain_skill_v2:
     run_terrain_skill_v2(args, env, raw, robot, term, agent_cfg, adapters, fixed_terrain,
                          terrain_names, dr_off, curriculum_off, _run_identity())
     os._exit(0)
+film = cmd13_film.Film(raw, args.film_dir, "m20900") if args.film_dir else None
 for mode in args.modes.split(","):
     runner, sd = adapters.load_s2_runner(
         env, agent_cfg.to_dict(), args.checkpoint, args.device,
@@ -608,6 +616,9 @@ for mode in args.modes.split(","):
 
         START_XY0 = (robot.data.root_pos_w[:, :2] - raw.scene.env_origins[:, :2]).cpu().numpy()          # X27j: 이 명령의 첫 step 직전 시작 자리(칸 원점 기준 xy)
 
+        filming = film is not None and mode == "eval_pred"
+        if filming:
+            film.begin(cname, cmd, CMD_NAMES.index(cname), tiles)
         for k in range(S):
             term.vel_command_b[:, :3] = torch.tensor(cmd, device=dev)
             map_mode_cells.assert_heading_off_for_fixed_eval(term)
@@ -650,6 +661,10 @@ for mode in args.modes.split(","):
             TILT[k] = torch.atan2(g[:, :2].norm(dim=1), -g[:, 2]).abs()
             XY[k] = robot.data.root_pos_w[:, :2]
             alive = alive & ~dones.bool()
+            if filming:
+                film.frame(dones)
+        if filming:
+            film.end()
 
         if mode in ("eval_pred", "probe_prop_only", "none") and counts["gt"] != 0:
             raise RuntimeError("%s 인데 정책 입력에 GT 가 %d 번 들어갔다" % (mode, counts["gt"]))
