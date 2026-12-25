@@ -395,6 +395,15 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--rule);
 @media (max-width:900px){.a2cols{grid-template-columns:1fr}
   .a2grid tbody th{width:auto}}
 
+.a2group{margin-top:44px}
+/* 정책 하나만 있는 묶음. 네 대가 한 화면에 든 영상이라 넓게 놓고 글을 왼쪽에 둔다. */
+.a2cols.solo{grid-template-columns:1fr}
+.a2cols.solo .a2col{display:grid;grid-template-columns:minmax(15rem,1fr) 2.4fr;column-gap:1.2rem;
+  align-content:start;grid-auto-rows:min-content}
+.a2cols.solo .a2col>*{grid-column:1}
+.a2cols.solo .a2vid{grid-column:2;grid-row:1/span 40;margin-top:0;align-self:start}
+@media (max-width:900px){.a2cols.solo .a2col{display:block}.a2cols.solo .a2vid{margin-top:.55rem}}
+
 /* 축 2 목록의 표지 단추. `.poster` 는 축 1 격자 크기에 맞춰져 있어서 그대로
    쓰면 칸을 넘친다 (실측: 로봇이 화면 폭을 다 먹었다). 여기서 못 박는다. */
 .a2col .poster{margin-top:.55rem;aspect-ratio:16/9;width:100%;height:auto;
