@@ -1,0 +1,1864 @@
+{
+ "schema": "foothold-gallery-axis2/1",
+ "version": "v3",
+ "axis": "command",
+ "label": "축 2 · 명령 응답",
+ "built_at": "2026-12-25T16:44:31",
+ "evaluated_at": "2026-12-24T11:33:08+00:00",
+ "judged": true,
+ "badge": "시뮬레이션 · 시드 42",
+ "title": "명령 13 종을 세 정책에 똑같이 준다",
+ "about": [
+  "명령 13 종마다 세 정책이 같은 명령을 받고 6 초 동안 걷는 모습입니다. 지형은 계단 · 상자 · 경사 · 거친 땅 (레벨 0 ~ 2) 이고 시드는 42 입니다. 모든 값은 시뮬레이션에서 잰 것입니다.",
+  "칸의 수치는 2026-12-24 에 명령마다 64 대로 잰 값입니다. 「끝까지 선 수」 는 6 초 동안 넘어지거나 발이 땅 밑으로 빠지지 않은 대수이고, 「속도 비」 는 명령한 방향으로 낸 속도를 명령값으로 나눈 것의 중앙값입니다 (1 이면 명령대로). 정지 명령은 2 ~ 4 초에 멈춰 있던 로봇의 몫입니다.",
+  "합격선은 START 의 11 월 26 일 단계 성적에서 정한 것입니다. 끝까지 선 수가 그 기록보다 6 대 넘게 줄지 않고, 속도 오차 중앙값이 그 기록보다 0.05125 m/s (회전은 0.05 rad/s) 넘게 나빠지지 않으면 합격입니다. 합격 수는 START m20900 13, NVIDIA 공개 정책 11, MVP v2 3 이고 시드 43 에서도 같습니다. MVP v2 는 전진 (0.4 ~ 1.5 m/s) 과 회전만 배웠고 후진과 옆걸음은 배우지 않았습니다.",
+  "같게 두지 못한 것이 있습니다. 출발 위치와 방향은 세 정책이 같은 범위에서 뽑지만, START m20900 에서 뽑힌 값은 나머지 두 정책과 다릅니다. 모터 설정은 각 정책이 학습 때 쓴 것입니다.",
+  "영상은 64 대 가운데 결과를 보기 전에 정한 규칙으로 고른 한 대이고, 12 월 24 일 시험을 다시 돌리며 찍은 것으로 64 대의 움직임이 그때와 같습니다. 한 대를 찍은 것이라 칸의 수치와 다르게 보일 수 있습니다."
+ ],
+ "clip_note": [
+  "칸의 수치는 2026-12-24 에 잰 값입니다. ",
+  "컷은 64 대 가운데 한 대입니다."
+ ],
+ "protocol": {
+  "harness": "foothold_s2/eval/eval_map_modes.py · cmd13_isaaclab.py",
+  "num_envs": 64,
+  "seed": 42,
+  "terrain": "계단 · 상자 · 경사 · 거친 땅 레벨 0 ~ 2",
+  "filming_rule": "명령을 시험 순서로 놓고 지형을 계단 · 상자 · 경사 · 거친 땅으로 돌려 배정한다. 그 종류에서 가장 높은 레벨의 가장 작은 번호를 찍는다. 세 정책이 같은 번호다"
+ },
+ "models": {
+  "baseline": {
+   "checkpoint_sha256": "f2aa77bf0349c10ec2a00071162e37123d0cf80f3447c3989c17a618e1b24ad2",
+   "label": "NVIDIA 공개 정책"
+  },
+  "foothold-v2": {
+   "checkpoint_sha256": "e5c213219b4529464b7d3f3cce8f7a61c78fa4f2f7df7c64cfe12944c5ab2fee",
+   "label": "MVP v2"
+  },
+  "start-m20900": {
+   "checkpoint_sha256": "3a5f4670d03a3f1e7f61eb5c9c6e58f92cb620599b8dbdc30ab2b384766b094e",
+   "label": "START m20900"
+  }
+ },
+ "metrics": {
+  "speed_ratio": {
+   "label": "속도 비",
+   "unit": "",
+   "what": "명령한 방향으로 낸 속도 / 명령값의 중앙값"
+  },
+  "stationary_share": {
+   "label": "멈춘 몫",
+   "unit": "",
+   "what": "2 ~ 4 초에 멈춰 있던 로봇의 몫"
+  }
+ },
+ "groups": [
+  {
+   "id": "cmd13",
+   "label": "명령 13 종",
+   "note": ""
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "fwd0.5",
+   "label": "전진 0.5 m/s",
+   "group": "cmd13",
+   "command": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 46 · 계단 레벨 2",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "fwd1.0",
+   "label": "전진 1.0 m/s",
+   "group": "cmd13",
+   "command": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 56 · 상자 레벨 2",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "back0.5",
+   "label": "후진 0.5 m/s",
+   "group": "cmd13",
+   "command": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 46 · 계단 레벨 2",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "back1.0",
+   "label": "후진 1.0 m/s",
+   "group": "cmd13",
+   "command": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 56 · 상자 레벨 2",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "side+0.5",
+   "label": "왼쪽 옆걸음 0.5 m/s",
+   "group": "cmd13",
+   "command": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 41 · 경사 레벨 1",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "side-0.5",
+   "label": "오른쪽 옆걸음 0.5 m/s",
+   "group": "cmd13",
+   "command": [
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 60 · 거친 땅 레벨 2",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "diag-fwd+side+",
+   "label": "앞 왼쪽 대각 0.5 · 0.5 m/s",
+   "group": "cmd13",
+   "command": [
+    0.5,
+    0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 46 · 계단 레벨 2",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "diag-fwd+side-",
+   "label": "앞 오른쪽 대각 0.5 · 0.5 m/s",
+   "group": "cmd13",
+   "command": [
+    0.5,
+    -0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 56 · 상자 레벨 2",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "diag-back+side+",
+   "label": "뒤 왼쪽 대각 0.5 · 0.5 m/s",
+   "group": "cmd13",
+   "command": [
+    -0.5,
+    0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 41 · 경사 레벨 1",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "diag-back+side-",
+   "label": "뒤 오른쪽 대각 0.5 · 0.5 m/s",
+   "group": "cmd13",
+   "command": [
+    -0.5,
+    -0.5,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 60 · 거친 땅 레벨 2",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "spin+1.2",
+   "label": "왼쪽 제자리 회전 1.2 rad/s",
+   "group": "cmd13",
+   "command": [
+    0.0,
+    0.0,
+    1.2
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 41 · 경사 레벨 1",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "spin-1.2",
+   "label": "오른쪽 제자리 회전 1.2 rad/s",
+   "group": "cmd13",
+   "command": [
+    0.0,
+    0.0,
+    -1.2
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 60 · 거친 땅 레벨 2",
+   "watch": null,
+   "headline_metric": "speed_ratio",
+   "good": "one",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   }
+  },
+  {
+   "id": "stop",
+   "label": "정지",
+   "group": "cmd13",
+   "command": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "duration_s": 6.0,
+   "commanded_vx_mps": null,
+   "skip_s": null,
+   "what": "찍은 로봇 env 46 · 계단 레벨 2",
+   "watch": null,
+   "headline_metric": "stationary_share",
+   "good": "high",
+   "headline_threshold": null,
+   "thresholds": [],
+   "bar": {
+    "kind": "ratio0",
+    "min": 0.0,
+    "max": 1.0
+   }
+  }
+ ],
+ "cells": [
+  {
+   "id": "fwd0.5|baseline",
+   "scenario": "fwd0.5",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 63,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.92,
+    "good": "one"
+   },
+   "raw_value": 0.92069,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.82
+   },
+   "clip": {
+    "file": "axis2/clips/fwd0.5-baseline.mp4",
+    "poster": "axis2/posters/fwd0.5-baseline.jpg",
+    "bytes": 1933074,
+    "sha256": "c0e68df2dbd08981a4f1ee2056ccf15c9d99f7327babe3906f44acfceca7b330",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "fwd1.0|baseline",
+   "scenario": "fwd1.0",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.93,
+    "good": "one"
+   },
+   "raw_value": 0.927779,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 56,
+    "kind": "boxes",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.94
+   },
+   "clip": {
+    "file": "axis2/clips/fwd1.0-baseline.mp4",
+    "poster": "axis2/posters/fwd1.0-baseline.jpg",
+    "bytes": 2719801,
+    "sha256": "b597bb412e76b47e5167f89ad60f36e903635222a09b90ee3a10536e0a238043",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "back0.5|baseline",
+   "scenario": "back0.5",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.86,
+    "good": "one"
+   },
+   "raw_value": 0.857302,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.8
+   },
+   "clip": {
+    "file": "axis2/clips/back0.5-baseline.mp4",
+    "poster": "axis2/posters/back0.5-baseline.jpg",
+    "bytes": 2315877,
+    "sha256": "f5e568a100e57996e183c71be23f3af87ddd83712be25ae7e79deaa05adb4f63",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "back1.0|baseline",
+   "scenario": "back1.0",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 63,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.92,
+    "good": "one"
+   },
+   "raw_value": 0.919971,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 56,
+    "kind": "boxes",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.92
+   },
+   "clip": {
+    "file": "axis2/clips/back1.0-baseline.mp4",
+    "poster": "axis2/posters/back1.0-baseline.jpg",
+    "bytes": 2968596,
+    "sha256": "cf018108cadab917c3d3f5225f6e833682d4fd76ffeecc82229e6ec8173f48f6",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "side+0.5|baseline",
+   "scenario": "side+0.5",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.9,
+    "good": "one"
+   },
+   "raw_value": 0.90432,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 41,
+    "kind": "hf_pyramid_slope",
+    "level": 1,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.93
+   },
+   "clip": {
+    "file": "axis2/clips/sidep0.5-baseline.mp4",
+    "poster": "axis2/posters/sidep0.5-baseline.jpg",
+    "bytes": 1664819,
+    "sha256": "93577825e626cda296f21d3875052e58729ac126d767044376378521efeac340",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "side-0.5|baseline",
+   "scenario": "side-0.5",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.82,
+    "good": "one"
+   },
+   "raw_value": 0.823207,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 60,
+    "kind": "random_rough",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.85
+   },
+   "clip": {
+    "file": "axis2/clips/sidem0.5-baseline.mp4",
+    "poster": "axis2/posters/sidem0.5-baseline.jpg",
+    "bytes": 2696510,
+    "sha256": "3ead3dc30e3a4d394a46fc86ebd7ff76e626318f6bf9d578a51bc00c2f1a23f4",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "diag-fwd+side+|baseline",
+   "scenario": "diag-fwd+side+",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.92,
+    "good": "one"
+   },
+   "raw_value": 0.918788,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.82
+   },
+   "clip": {
+    "file": "axis2/clips/diagmfwdpsidep-baseline.mp4",
+    "poster": "axis2/posters/diagmfwdpsidep-baseline.jpg",
+    "bytes": 2276682,
+    "sha256": "32d56c1a1aa6e5f8f333654b4db74ec7383a161529f9466b5eccb3acecd26ced",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "diag-fwd+side-|baseline",
+   "scenario": "diag-fwd+side-",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.92,
+    "good": "one"
+   },
+   "raw_value": 0.916759,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 56,
+    "kind": "boxes",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.92
+   },
+   "clip": {
+    "file": "axis2/clips/diagmfwdpsidem-baseline.mp4",
+    "poster": "axis2/posters/diagmfwdpsidem-baseline.jpg",
+    "bytes": 2443392,
+    "sha256": "5df92d6fd15b0b559970d3a9d17be69368276b5f4810a673ff08e69d11dd71ef",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "diag-back+side+|baseline",
+   "scenario": "diag-back+side+",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.9,
+    "good": "one"
+   },
+   "raw_value": 0.89931,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 41,
+    "kind": "hf_pyramid_slope",
+    "level": 1,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.89
+   },
+   "clip": {
+    "file": "axis2/clips/diagmbackpsidep-baseline.mp4",
+    "poster": "axis2/posters/diagmbackpsidep-baseline.jpg",
+    "bytes": 1766610,
+    "sha256": "c915c446d7dd140dd206ac1256d9a30e38586a129c80538ed1fe750388f73f77",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "diag-back+side-|baseline",
+   "scenario": "diag-back+side-",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.9,
+    "good": "one"
+   },
+   "raw_value": 0.904122,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 60,
+    "kind": "random_rough",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.91
+   },
+   "clip": {
+    "file": "axis2/clips/diagmbackpsidem-baseline.mp4",
+    "poster": "axis2/posters/diagmbackpsidem-baseline.jpg",
+    "bytes": 3012762,
+    "sha256": "faf3be8d4b109fe0a4b45750d0d86c0150a0c29085707f7a168e8bcdd6f8a450",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "spin+1.2|baseline",
+   "scenario": "spin+1.2",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "넘어짐",
+    "앞뒤 속도",
+    "회전 속도"
+   ],
+   "alive_at_end": 17,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.74,
+    "good": "one"
+   },
+   "raw_value": 0.741132,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 41,
+    "kind": "hf_pyramid_slope",
+    "level": 1,
+    "same_run": true,
+    "fell_at_s": 2.76,
+    "speed_ratio": 0.74
+   },
+   "clip": {
+    "file": "axis2/clips/spinp1.2-baseline.mp4",
+    "poster": "axis2/posters/spinp1.2-baseline.jpg",
+    "bytes": 1348714,
+    "sha256": "01b3a18b92998308293039b8cf04df6054d27d2eab39af1f106be3873310a9d7",
+    "seconds": 6.0,
+    "reset_frames": [
+     138
+    ]
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "spin-1.2|baseline",
+   "scenario": "spin-1.2",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "회전 속도"
+   ],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.76,
+    "good": "one"
+   },
+   "raw_value": 0.757314,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 60,
+    "kind": "random_rough",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.67
+   },
+   "clip": {
+    "file": "axis2/clips/spinm1.2-baseline.mp4",
+    "poster": "axis2/posters/spinm1.2-baseline.jpg",
+    "bytes": 1931250,
+    "sha256": "f5b1efcae9cfba95a4641ce95d8c9a51d4bd3b993a087a84ca23435b01b06442",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "stop|baseline",
+   "scenario": "stop",
+   "group": "cmd13",
+   "model": "baseline",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "stationary_share",
+    "value": 1.0,
+    "good": "high"
+   },
+   "raw_value": 1.0,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": null
+   },
+   "clip": {
+    "file": "axis2/clips/stop-baseline.mp4",
+    "poster": "axis2/posters/stop-baseline.jpg",
+    "bytes": 1032290,
+    "sha256": "4566b01873441682acc80bcef121d74e210de314ba96397e8fa31a37e731f422",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_nvidia_s42 (true)"
+  },
+  {
+   "id": "fwd0.5|foothold-v2",
+   "scenario": "fwd0.5",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.92,
+    "good": "one"
+   },
+   "raw_value": 0.917288,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.9
+   },
+   "clip": {
+    "file": "axis2/clips/fwd0.5-foothold-v2.mp4",
+    "poster": "axis2/posters/fwd0.5-foothold-v2.jpg",
+    "bytes": 1853797,
+    "sha256": "7a417fa4f28a14b41b20553a2d4b30a60d73f78d48cffa6231f51dfe9e0052fc",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "fwd1.0|foothold-v2",
+   "scenario": "fwd1.0",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.96,
+    "good": "one"
+   },
+   "raw_value": 0.964109,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 56,
+    "kind": "boxes",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.97
+   },
+   "clip": {
+    "file": "axis2/clips/fwd1.0-foothold-v2.mp4",
+    "poster": "axis2/posters/fwd1.0-foothold-v2.jpg",
+    "bytes": 2682910,
+    "sha256": "e989de7e17e604433826720826ed75e6bbbe56908a000eb6f04bf96056340714",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "back0.5|foothold-v2",
+   "scenario": "back0.5",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "앞뒤 속도"
+   ],
+   "alive_at_end": 63,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.1,
+    "good": "one"
+   },
+   "raw_value": 0.10162,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.11
+   },
+   "clip": {
+    "file": "axis2/clips/back0.5-foothold-v2.mp4",
+    "poster": "axis2/posters/back0.5-foothold-v2.jpg",
+    "bytes": 1237454,
+    "sha256": "997107db0eb101631b7d95b658cbe7fd6e144c5d6ab97367cda69dbeb9fe4f0c",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "back1.0|foothold-v2",
+   "scenario": "back1.0",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "넘어짐",
+    "앞뒤 속도"
+   ],
+   "alive_at_end": 50,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.08,
+    "good": "one"
+   },
+   "raw_value": 0.078877,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 56,
+    "kind": "boxes",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.05
+   },
+   "clip": {
+    "file": "axis2/clips/back1.0-foothold-v2.mp4",
+    "poster": "axis2/posters/back1.0-foothold-v2.jpg",
+    "bytes": 1319007,
+    "sha256": "59b6a10d0f34d085b068bb40b1f7abb216b4674edbd1ea2d764b0ee89c54b51e",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "side+0.5|foothold-v2",
+   "scenario": "side+0.5",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "옆 속도"
+   ],
+   "alive_at_end": 63,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.4,
+    "good": "one"
+   },
+   "raw_value": 0.397543,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 41,
+    "kind": "hf_pyramid_slope",
+    "level": 1,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.41
+   },
+   "clip": {
+    "file": "axis2/clips/sidep0.5-foothold-v2.mp4",
+    "poster": "axis2/posters/sidep0.5-foothold-v2.jpg",
+    "bytes": 1434527,
+    "sha256": "619ac74180c53a5e9c8d3b3caf3963a0d579796a28a016b976dfe806e1247f98",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "side-0.5|foothold-v2",
+   "scenario": "side-0.5",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "옆 속도"
+   ],
+   "alive_at_end": 61,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.01,
+    "good": "one"
+   },
+   "raw_value": 0.005253,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 60,
+    "kind": "random_rough",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": -0.0
+   },
+   "clip": {
+    "file": "axis2/clips/sidem0.5-foothold-v2.mp4",
+    "poster": "axis2/posters/sidem0.5-foothold-v2.jpg",
+    "bytes": 1284125,
+    "sha256": "e4ab3fa1a149ac4c154a40ba84ee3a44a94738a1966dcd9240be944bc9e6b7c5",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "diag-fwd+side+|foothold-v2",
+   "scenario": "diag-fwd+side+",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "옆 속도"
+   ],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.66,
+    "good": "one"
+   },
+   "raw_value": 0.663377,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.7
+   },
+   "clip": {
+    "file": "axis2/clips/diagmfwdpsidep-foothold-v2.mp4",
+    "poster": "axis2/posters/diagmfwdpsidep-foothold-v2.jpg",
+    "bytes": 2113468,
+    "sha256": "d31947028b77583ff3152d3244680aa3dc5cc732fb7d4e3dff1f09d863450902",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "diag-fwd+side-|foothold-v2",
+   "scenario": "diag-fwd+side-",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "옆 속도"
+   ],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.63,
+    "good": "one"
+   },
+   "raw_value": 0.632056,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 56,
+    "kind": "boxes",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.66
+   },
+   "clip": {
+    "file": "axis2/clips/diagmfwdpsidem-foothold-v2.mp4",
+    "poster": "axis2/posters/diagmfwdpsidem-foothold-v2.jpg",
+    "bytes": 2252746,
+    "sha256": "0207403f1e7d0a7b197565a09e4d31d0be64036e6c3f397f377fc4a82a5b37e8",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "diag-back+side+|foothold-v2",
+   "scenario": "diag-back+side+",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "넘어짐",
+    "앞뒤 속도",
+    "옆 속도",
+    "회전 속도"
+   ],
+   "alive_at_end": 12,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.31,
+    "good": "one"
+   },
+   "raw_value": 0.309101,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 41,
+    "kind": "hf_pyramid_slope",
+    "level": 1,
+    "same_run": true,
+    "fell_at_s": 3.76,
+    "speed_ratio": 0.39
+   },
+   "clip": {
+    "file": "axis2/clips/diagmbackpsidep-foothold-v2.mp4",
+    "poster": "axis2/posters/diagmbackpsidep-foothold-v2.jpg",
+    "bytes": 1642517,
+    "sha256": "6376ba0da730c0c750773f08e68f44630cac72e90e606fd1a2bb3cf155777aba",
+    "seconds": 6.0,
+    "reset_frames": [
+     188
+    ]
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "diag-back+side-|foothold-v2",
+   "scenario": "diag-back+side-",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "앞뒤 속도",
+    "옆 속도"
+   ],
+   "alive_at_end": 57,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.05,
+    "good": "one"
+   },
+   "raw_value": 0.053017,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 60,
+    "kind": "random_rough",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.11
+   },
+   "clip": {
+    "file": "axis2/clips/diagmbackpsidem-foothold-v2.mp4",
+    "poster": "axis2/posters/diagmbackpsidem-foothold-v2.jpg",
+    "bytes": 1746423,
+    "sha256": "211e15f5932bc3434a797ffa3f6fcd49a083cab21cabe5fa380ee68200081582",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "spin+1.2|foothold-v2",
+   "scenario": "spin+1.2",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "넘어짐",
+    "회전 속도"
+   ],
+   "alive_at_end": 51,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.3,
+    "good": "one"
+   },
+   "raw_value": 0.295807,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 41,
+    "kind": "hf_pyramid_slope",
+    "level": 1,
+    "same_run": true,
+    "fell_at_s": 5.66,
+    "speed_ratio": 0.21
+   },
+   "clip": {
+    "file": "axis2/clips/spinp1.2-foothold-v2.mp4",
+    "poster": "axis2/posters/spinp1.2-foothold-v2.jpg",
+    "bytes": 1296028,
+    "sha256": "a4c629c7330149b01a2735b0bee9b72cf402bcea14b78e2725a506dba39e18f0",
+    "seconds": 6.0,
+    "reset_frames": [
+     283
+    ]
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "spin-1.2|foothold-v2",
+   "scenario": "spin-1.2",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": false,
+   "fail_reasons": [
+    "옆 속도",
+    "회전 속도"
+   ],
+   "alive_at_end": 63,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.66,
+    "good": "one"
+   },
+   "raw_value": 0.659559,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 60,
+    "kind": "random_rough",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.65
+   },
+   "clip": {
+    "file": "axis2/clips/spinm1.2-foothold-v2.mp4",
+    "poster": "axis2/posters/spinm1.2-foothold-v2.jpg",
+    "bytes": 2230372,
+    "sha256": "0926f61816fcbc6b90730307a86c2e67b0b850006a29916872830442b607ec9e",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "stop|foothold-v2",
+   "scenario": "stop",
+   "group": "cmd13",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "stationary_share",
+    "value": 1.0,
+    "good": "high"
+   },
+   "raw_value": 1.0,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": null
+   },
+   "clip": {
+    "file": "axis2/clips/stop-foothold-v2.mp4",
+    "poster": "axis2/posters/stop-foothold-v2.jpg",
+    "bytes": 708443,
+    "sha256": "349d1e53385e97d6c768a10a1ed7e5402a5db989f912f1b917e28f2475908a67",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_v2_s42 (true)"
+  },
+  {
+   "id": "fwd0.5|start-m20900",
+   "scenario": "fwd0.5",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.99,
+    "good": "one"
+   },
+   "raw_value": 0.990603,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.99
+   },
+   "clip": {
+    "file": "axis2/clips/fwd0.5-start-m20900.mp4",
+    "poster": "axis2/posters/fwd0.5-start-m20900.jpg",
+    "bytes": 1512856,
+    "sha256": "d8d158a293a617582517bf6d47d6787e0a74f5fbbad7b9e61a9455e2ed4f0f73",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "fwd1.0|start-m20900",
+   "scenario": "fwd1.0",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.98,
+    "good": "one"
+   },
+   "raw_value": 0.976983,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 56,
+    "kind": "boxes",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.96
+   },
+   "clip": {
+    "file": "axis2/clips/fwd1.0-start-m20900.mp4",
+    "poster": "axis2/posters/fwd1.0-start-m20900.jpg",
+    "bytes": 2994860,
+    "sha256": "120a7d62be71403aa1b1fe74b384013764924ef02b1d11a842390315b7eca651",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "back0.5|start-m20900",
+   "scenario": "back0.5",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.92,
+    "good": "one"
+   },
+   "raw_value": 0.920916,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.85
+   },
+   "clip": {
+    "file": "axis2/clips/back0.5-start-m20900.mp4",
+    "poster": "axis2/posters/back0.5-start-m20900.jpg",
+    "bytes": 1598943,
+    "sha256": "a9de15aa33bc59976af54ba5f4801dd6c39379b044342c276c0ead03a9918512",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "back1.0|start-m20900",
+   "scenario": "back1.0",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 63,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.94,
+    "good": "one"
+   },
+   "raw_value": 0.936559,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 56,
+    "kind": "boxes",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.95
+   },
+   "clip": {
+    "file": "axis2/clips/back1.0-start-m20900.mp4",
+    "poster": "axis2/posters/back1.0-start-m20900.jpg",
+    "bytes": 3268618,
+    "sha256": "3ea38eb4c469236c55c9aa4183789a54ff7c554a08320fcb377964c6b4d52461",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "side+0.5|start-m20900",
+   "scenario": "side+0.5",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.97,
+    "good": "one"
+   },
+   "raw_value": 0.97333,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 41,
+    "kind": "hf_pyramid_slope",
+    "level": 1,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 1.01
+   },
+   "clip": {
+    "file": "axis2/clips/sidep0.5-start-m20900.mp4",
+    "poster": "axis2/posters/sidep0.5-start-m20900.jpg",
+    "bytes": 1880159,
+    "sha256": "d4949cd6bfc4c78da97ed1155f8744719a5c845ce9c8ecb378a5a6dd699016eb",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "side-0.5|start-m20900",
+   "scenario": "side-0.5",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.91,
+    "good": "one"
+   },
+   "raw_value": 0.91228,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 60,
+    "kind": "random_rough",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.89
+   },
+   "clip": {
+    "file": "axis2/clips/sidem0.5-start-m20900.mp4",
+    "poster": "axis2/posters/sidem0.5-start-m20900.jpg",
+    "bytes": 2548459,
+    "sha256": "9e6e945705e769b35fd4e488c57c074d242b1f30b0cf896f546256f89d3abdfc",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "diag-fwd+side+|start-m20900",
+   "scenario": "diag-fwd+side+",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.95,
+    "good": "one"
+   },
+   "raw_value": 0.945092,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.87
+   },
+   "clip": {
+    "file": "axis2/clips/diagmfwdpsidep-start-m20900.mp4",
+    "poster": "axis2/posters/diagmfwdpsidep-start-m20900.jpg",
+    "bytes": 1774667,
+    "sha256": "bd84b2af2c438a92b35d35ee27cd3706203ef595837e0f0ce1d490a53dca739d",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "diag-fwd+side-|start-m20900",
+   "scenario": "diag-fwd+side-",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.93,
+    "good": "one"
+   },
+   "raw_value": 0.932336,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 56,
+    "kind": "boxes",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.92
+   },
+   "clip": {
+    "file": "axis2/clips/diagmfwdpsidem-start-m20900.mp4",
+    "poster": "axis2/posters/diagmfwdpsidem-start-m20900.jpg",
+    "bytes": 2796078,
+    "sha256": "90b63e5410e18fb0ffc151b04fcf1f150066648dd710061c6cb30252e1d122f9",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "diag-back+side+|start-m20900",
+   "scenario": "diag-back+side+",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.89,
+    "good": "one"
+   },
+   "raw_value": 0.891619,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 41,
+    "kind": "hf_pyramid_slope",
+    "level": 1,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.9
+   },
+   "clip": {
+    "file": "axis2/clips/diagmbackpsidep-start-m20900.mp4",
+    "poster": "axis2/posters/diagmbackpsidep-start-m20900.jpg",
+    "bytes": 1909566,
+    "sha256": "6124dd93ffebb9384425ec635fc576a4ffd261ec60c4de7720cddeb96b3cc3c2",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "diag-back+side-|start-m20900",
+   "scenario": "diag-back+side-",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.89,
+    "good": "one"
+   },
+   "raw_value": 0.889147,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 60,
+    "kind": "random_rough",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.9
+   },
+   "clip": {
+    "file": "axis2/clips/diagmbackpsidem-start-m20900.mp4",
+    "poster": "axis2/posters/diagmbackpsidem-start-m20900.jpg",
+    "bytes": 2819298,
+    "sha256": "e481f5158217119d3089489161ba4accadbc6584f7ec349b1ca5974484bd9d33",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "spin+1.2|start-m20900",
+   "scenario": "spin+1.2",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 0.98,
+    "good": "one"
+   },
+   "raw_value": 0.975092,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 41,
+    "kind": "hf_pyramid_slope",
+    "level": 1,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 0.98
+   },
+   "clip": {
+    "file": "axis2/clips/spinp1.2-start-m20900.mp4",
+    "poster": "axis2/posters/spinp1.2-start-m20900.jpg",
+    "bytes": 1362856,
+    "sha256": "8e9e63e21f6e2d20356720c66173b33e028ff93f86466fbb7efec97ddd38a7db",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "spin-1.2|start-m20900",
+   "scenario": "spin-1.2",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "speed_ratio",
+    "value": 1.01,
+    "good": "one"
+   },
+   "raw_value": 1.01233,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 60,
+    "kind": "random_rough",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": 1.0
+   },
+   "clip": {
+    "file": "axis2/clips/spinm1.2-start-m20900.mp4",
+    "poster": "axis2/posters/spinm1.2-start-m20900.jpg",
+    "bytes": 1868036,
+    "sha256": "90032166633f929d9ae12da2724c3b1bd31b9954e6b6fd70677cf84eb41eee39",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "stop|start-m20900",
+   "scenario": "stop",
+   "group": "cmd13",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": true,
+   "pass": true,
+   "fail_reasons": [],
+   "alive_at_end": 64,
+   "headline": {
+    "metric": "stationary_share",
+    "value": 1.0,
+    "good": "high"
+   },
+   "raw_value": 1.0,
+   "extra": {},
+   "yaw_follow_ratio": {},
+   "filmed": {
+    "env": 46,
+    "kind": "pyramid_stairs",
+    "level": 2,
+    "same_run": true,
+    "fell_at_s": null,
+    "speed_ratio": null
+   },
+   "clip": {
+    "file": "axis2/clips/stop-start-m20900.mp4",
+    "poster": "axis2/posters/stop-start-m20900.jpg",
+    "bytes": 908252,
+    "sha256": "602d1097f1e9469f4bd7e9172e3c4b24039cc58cd06040533b3acfaf707fb255",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "reeval/runs/c13_m20900 (eval_pred)"
+  }
+ ],
+ "counts": {
+  "cells": 39,
+  "scenarios": 13,
+  "models": 3,
+  "clips": 39
+ },
+ "facets": {
+  "scenario": [
+   "fwd0.5",
+   "fwd1.0",
+   "back0.5",
+   "back1.0",
+   "side+0.5",
+   "side-0.5",
+   "diag-fwd+side+",
+   "diag-fwd+side-",
+   "diag-back+side+",
+   "diag-back+side-",
+   "spin+1.2",
+   "spin-1.2",
+   "stop"
+  ],
+  "group": [
+   "cmd13"
+  ],
+  "model": [
+   "baseline",
+   "foothold-v2",
+   "start-m20900"
+  ]
+ }
+}

@@ -49,8 +49,9 @@ def score(tab, folder, mode, line):
 def r2_table(path):
     """R2 표 A 의 v2 · NVIDIA · m20900 복원 열을 읽는다."""
     out = {}
+    lines = open(path, encoding="utf-8").read().split("\n## 4. 표 A", 1)[1].splitlines()
     for name, label in R2_ROW.items():
-        line = next(ln for ln in open(path, encoding="utf-8") if ln.startswith("| %s |" % label))
+        line = next(ln for ln in lines if ln.startswith("| %s |" % label))
         cells = [c.strip() for c in line.split("|")[2:]]
         for model, i in (("foothold-v2", 0), ("baseline", 1), ("start-m20900", 3)):
             m = re.match(r"(\*\*)?(\d+) · (-?[\d.]+)", cells[i])
