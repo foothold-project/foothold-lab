@@ -652,3 +652,22 @@ G.axisTabs = function (opts) {
 G.hasAxis2 = function (entry) {
   return !!(entry && entry.axis2 && entry.axis2.index);
 };
+
+/* 축 2 의 한 칸을 합격 표시와 글줄로. **채점은 여기서 안 한다.** 색인이 적어 준
+ * 합격 여부와 까닭을 옮길 뿐이다. 합격선이 없는 판 (v2) 은 null 이라 안 그린다. */
+G.judgedCell = function (cell) {
+  if (!cell || !cell.judged) return null;
+  const why = cell.fail_reasons || [];
+  const f = cell.filmed || {};
+  const lines = ['끝까지 선 수 ' + cell.alive_at_end + ' / ' + cell.envs];
+  const own = [];
+  if (f.fell_at_s !== null && f.fell_at_s !== undefined) {
+    own.push(f.fell_at_s.toFixed(2) + ' 초에 넘어져 다시 시작');
+  }
+  if (f.speed_ratio !== null && f.speed_ratio !== undefined) {
+    own.push('속도 비 ' + f.speed_ratio.toFixed(2));
+  }
+  if (own.length) lines.push('찍은 한 대: ' + own.join(' · '));
+  return { pass: !!cell.pass, lines: lines,
+           verdict: cell.pass ? '합격' : '불합격 · ' + why.join(' · ') };
+};
