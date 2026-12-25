@@ -41,3 +41,16 @@ def test_last_partial_window_is_not_a_stop():
     speed = np.full(100, 0.5)
     speed[-20:] = 0.0
     assert axis2_metrics.stop_time_s(speed, np.zeros((100, 3)), 0.02) is None
+
+
+def test_first_sample_zero_command_is_not_the_stop():
+    """reset 직후 한 표본만 0 인 명령 기록 (START 계열) 도 같은 값이다."""
+    dt, cmd = 0.02, np.zeros((500, 3))
+    cmd[:200, 0] = 1.0
+    speed = np.r_[np.full(228, 0.9), np.full(272, 0.01)]
+    want = axis2_metrics.stop_time_s(speed, cmd, dt)
+    cmd[0] = 0.0
+    speed[0] = 0.0
+    assert abs(want - 0.56) < 1e-9
+    assert axis2_metrics.stop_time_s(speed, cmd, dt) == want
+    assert axis2_metrics.stop_time_s(np.zeros(500), np.zeros((500, 3)), dt) == 0.0

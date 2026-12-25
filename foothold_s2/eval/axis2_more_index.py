@@ -47,7 +47,7 @@ def september(work, gallery, skip):
         for name in names:
             head, seconds = sep.HEADLINE[name], None
             for model, who in WHO.items():
-                run = os.path.join(work, "runs2", "%s-%s" % (who, "gate" if group == "gate9" else "ext"))
+                run = os.path.join(work, "runs2fix" if (who, group) == ("start", "gate9") else "runs2", "%s-%s" % (who, "gate" if group == "gate9" else "ext"))
                 if skip and not os.path.isfile(os.path.join(run, "axis2_summary.json")):
                     continue
                 row = json.load(open(os.path.join(run, "axis2_summary.json")))[name]

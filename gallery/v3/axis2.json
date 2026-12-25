@@ -3,7 +3,7 @@
  "version": "v3",
  "axis": "command",
  "label": "축 2 · 명령 응답",
- "built_at": "2026-12-25T17:31:20",
+ "built_at": "2026-12-25T17:42:00",
  "evaluated_at": "2026-12-24T11:33:08+00:00",
  "judged": true,
  "badge": "시뮬레이션 · 시드 42",
@@ -2373,7 +2373,7 @@
     "good": "low"
    },
    "extra": {
-    "stop_time_s": 4.56,
+    "stop_time_s": 0.56,
     "residual_speed_mps": 0.004394,
     "joint_target_delta_tail": 0.001316
    },
@@ -2389,7 +2389,7 @@
     "seconds": 10.0,
     "reset_frames": []
    },
-   "source": "runs2/start-gate"
+   "source": "runs2fix/start-gate"
   },
   {
    "id": "sep-hold|baseline",
@@ -2473,7 +2473,7 @@
     "seconds": 20.0,
     "reset_frames": []
    },
-   "source": "runs2/start-gate"
+   "source": "runs2fix/start-gate"
   },
   {
    "id": "sep-turn|baseline",
@@ -2581,7 +2581,7 @@
     "seconds": 18.0,
     "reset_frames": []
    },
-   "source": "runs2/start-gate"
+   "source": "runs2fix/start-gate"
   },
   {
    "id": "sep-slow010|baseline",

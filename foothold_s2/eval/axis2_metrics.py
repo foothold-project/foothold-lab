@@ -51,6 +51,10 @@ def stop_time_s(speed, cmd, dt, settle_speed_mps=0.05, window_s=1.0):
     """명령이 처음 0 이 된 뒤 `window_s` 내내 문턱 아래인 첫 창까지의 시간. 없으면 None (9월 `sim/eval` 정의와 같다)."""
     zero = np.all(np.abs(np.asarray(cmd, dtype=float)) < 1.0e-9, axis=1)
 
+    # START 계열은 맨 첫 표본의 명령이 reset 때의 0 이다. 그 한 칸을 「명령이 0 이 된 때」 로 읽으면 값이 명령 시간만큼 커진다.
+    if len(zero) > 1 and zero[0] and not zero[1]:
+        zero[0] = False
+
     if not zero.any():
         return None
 
