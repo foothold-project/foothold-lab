@@ -24,7 +24,7 @@ START = "start-m20900"
 WHO = {"baseline": "nvidia", "foothold-v2": "v2", START: "start"}
 PUSH = "/home/jay/data/foothold/lead_axes_1127/push/cand1_%s%s/push_ladder.npz"
 BEAM = "/home/jay/data/foothold/planner_night_eval_1125/noise_ns/%s_bbeam_s%d/env_arrays_eval_pred_fwd0.5.npz"
-WATCH = {"stop": "4 초에 명령이 0 이 됩니다. 그 뒤에 서는지, 넘어지는지를 봅니다.",
+WATCH = {"stop": "4 초에 명령이 0 이 됩니다. 그 뒤에 서는지, 넘어지는지를 봅니다. 「서는 데 걸린 시간」 은 속도가 1 초 동안 이어서 0.05 m/s 아래였던 첫 시점까지입니다.",
          "hold": "20 초 내내 명령이 0 입니다. 서 있는 동안 흔들리거나 미끄러지는지를 봅니다.",
          "turn": "회전 명령이 -1.0, -0.5, 0, +0.5, +1.0 rad/s 순서로 3 초마다 바뀝니다. 따라 도는지, 도는 중에 넘어지는지를 봅니다.",
          "turn_rest": "회전 명령 사이에 1.5 초씩 쉽니다. 쉬면 덜 넘어지는지를 봅니다.",
@@ -84,7 +84,7 @@ def push(work):
             new = np.load(again)
             if not all(np.array_equal(packs[0][k], new[k], equal_nan=True) for k in packs[0].files):
                 raise SystemExit("밀기 촬영 판이 11/27 기록과 다르다: " + key)
-        held = [max(l for l in np.unique(z["magnitude_mps"]) if z["alive"][-1][z["magnitude_mps"] == l].mean() >= 0.9) for z in packs]
+        held = [json.load(open((PUSH % (key, s)).replace(".npz", ".json")))["summary"]["maximum_tolerated_worst_direction_mps"] for s in ("", "_s43", "_s44")]
         for level in (2.5, 3.0):
             n, alive = 0, 0
             each = []
@@ -98,7 +98,7 @@ def push(work):
                         "what": "2 초에 네 방향으로 몸통 속도를 %.1f m/s 만큼 한 번에 더합니다. 7 초 동안 봅니다" % level,
                         "watch": "한 화면의 네 대가 서로 다른 방향으로 밀립니다. 밀린 뒤 다시 서는지를 봅니다." if key == "stand" else "한 화면의 네 대가 걷다가 서로 다른 방향으로 밀립니다. 밀린 뒤 계속 걷는지를 봅니다.",
                         "big": {"label": "끝까지 선 수 (시드 42 · 43 · 44)", "text": "%d / %d" % (alive, n)},
-                        "lines": ["시드마다 %s / %d" % (" · ".join(map(str, each)), n // 3), "방향 넷에 시드마다 64 대씩", "열에 아홉이 버틴 가장 센 밀기: 시드마다 %s m/s" % " · ".join("%.1f" % v for v in held)],
+                        "lines": ["시드마다 %s / %d" % (" · ".join(map(str, each)), n // 3), "방향 넷에 시드마다 64 대씩", "네 방향 모두 열에 아홉 이상 버틴 가장 센 밀기: 시드마다 %s m/s" % " · ".join("%.1f" % v for v in held)],
                         "source": "lead_axes_1127/push/cand1_%s" % key})
     return out
 
@@ -167,7 +167,7 @@ def beam(work):
         out.append({"id": film, "film": film, "label": "빔 위에서 " + label, "badge": "EX-42 · 2026-11-30 기록", "envs": n,
                     "what": "빔 레벨 5 · 전진 0.7 m/s · 12 초 · 복원 지도", "watch": watch,
                     "big": {"label": "2.4 초 뒤에 떨어진 로봇 (시드 42 · 43)", "text": "%d / %d" % (late, n)},
-                    "lines": ["끝까지 빔 위에 남은 로봇 %d / %d" % (int(alive.all(0).sum()), n)], "source": "planner_night_eval_1125/noise_ns/%s_bbeam_s42 · s43" % run})
+                    "lines": ["끝까지 떨어지지 않은 로봇 %d / %d" % (int(alive.all(0).sum()), n)], "source": "planner_night_eval_1125/noise_ns/%s_bbeam_s42 · s43" % run})
     return out
 
 
@@ -209,7 +209,7 @@ def main():
     doc["badge"] = "시뮬레이션 · 시드 42"
     doc["groups"] = [first,
         {"id": "gate9", "label": "9 월 시험: 자가 있는 셋", "note": "", "about": [
-            "9 월에 MVP v2 를 고를 때 쓴 시험을 세 정책에 다시 걸었습니다. 평지, 64 대, 시드 42 로 9 월과 조건이 같고, 값은 모두 2026-12-25 에 같은 도구로 잰 것입니다. START m20900 은 복원 지도를 썼습니다.",
+            "9 월에 MVP v2 를 고를 때 쓴 시험을 세 정책에 다시 걸었습니다. 평지, 64 대, 시드 42 로 9 월과 조건이 같고, 값은 모두 2026-12-25 에 같은 도구로 잰 것입니다. START m20900 은 복원 지도를 썼습니다. 모터 설정은 각 정책이 학습 때 쓴 것이고, 출발 방향은 같은 범위에서 뽑지만 START m20900 에서 뽑힌 값은 나머지 둘과 다릅니다.",
             "이 셋은 넘어야 하는 값이 9 월부터 정해져 있어 시나리오마다 적었습니다. 막대의 굵은 세로 선이 그 값입니다. 이 화면에서는 합격 · 불합격을 붙이지 않습니다."]},
         {"id": "ext", "label": "9 월 시험: 자가 아직 없는 여섯 (기록만)", "note": "", "about": [
             "조건은 위 셋과 같습니다. 넘어야 하는 값을 정한 적이 없어 기록만 남깁니다. 저속 넷의 추종비는 실제 전진 속도를 명령 속도로 나눈 값이고 1 이면 명령대로입니다."]},

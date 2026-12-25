@@ -3,21 +3,17 @@
  "version": "v3",
  "axis": "command",
  "label": "축 2 · 명령 응답",
- "built_at": "2026-12-25T16:44:31",
+ "built_at": "2026-12-25T17:31:20",
  "evaluated_at": "2026-12-24T11:33:08+00:00",
  "judged": true,
  "badge": "시뮬레이션 · 시드 42",
- "title": "명령 13 종을 세 정책에 똑같이 준다",
+ "title": "같은 명령에 세 정책이 어떻게 움직이나",
  "about": [
-  "명령 13 종마다 세 정책이 같은 명령을 받고 6 초 동안 걷는 모습입니다. 지형은 계단 · 상자 · 경사 · 거친 땅 (레벨 0 ~ 2) 이고 시드는 42 입니다. 모든 값은 시뮬레이션에서 잰 것입니다.",
-  "칸의 수치는 2026-12-24 에 명령마다 64 대로 잰 값입니다. 「끝까지 선 수」 는 6 초 동안 넘어지거나 발이 땅 밑으로 빠지지 않은 대수이고, 「속도 비」 는 명령한 방향으로 낸 속도를 명령값으로 나눈 것의 중앙값입니다 (1 이면 명령대로). 정지 명령은 2 ~ 4 초에 멈춰 있던 로봇의 몫입니다.",
-  "합격선은 START 의 11 월 26 일 단계 성적에서 정한 것입니다. 끝까지 선 수가 그 기록보다 6 대 넘게 줄지 않고, 속도 오차 중앙값이 그 기록보다 0.05125 m/s (회전은 0.05 rad/s) 넘게 나빠지지 않으면 합격입니다. 합격 수는 START m20900 13, NVIDIA 공개 정책 11, MVP v2 3 이고 시드 43 에서도 같습니다. MVP v2 는 전진 (0.4 ~ 1.5 m/s) 과 회전만 배웠고 후진과 옆걸음은 배우지 않았습니다.",
-  "같게 두지 못한 것이 있습니다. 출발 위치와 방향은 세 정책이 같은 범위에서 뽑지만, START m20900 에서 뽑힌 값은 나머지 두 정책과 다릅니다. 모터 설정은 각 정책이 학습 때 쓴 것입니다.",
-  "영상은 64 대 가운데 결과를 보기 전에 정한 규칙으로 고른 한 대이고, 12 월 24 일 시험을 다시 돌리며 찍은 것으로 64 대의 움직임이 그때와 같습니다. 한 대를 찍은 것이라 칸의 수치와 다르게 보일 수 있습니다."
+  "시뮬레이션에서 로봇에게 명령을 주고 움직임을 찍은 영상과, 여러 대로 잰 값입니다. 명령 13 종과 9 월 시험은 MVP v2 · NVIDIA 공개 정책 · START m20900 에 똑같이 걸었고, 마지막 묶음은 START m20900 만 찍었습니다. 잰 날짜와 조건은 묶음마다 다르므로 묶음 사이의 값을 견주지 마십시오."
  ],
  "clip_note": [
-  "칸의 수치는 2026-12-24 에 잰 값입니다. ",
-  "컷은 64 대 가운데 한 대입니다."
+  "칸의 수치는 여러 대를 잰 값입니다. ",
+  "영상은 그 가운데 한 대이고, START 만의 시험은 네 대입니다. 영상 한 편을 전체 성적으로 읽지 마십시오."
  ],
  "protocol": {
   "harness": "foothold_s2/eval/eval_map_modes.py · cmd13_isaaclab.py",
@@ -41,6 +37,56 @@
   }
  },
  "metrics": {
+  "fell_ratio": {
+   "label": "넘어진 비율",
+   "unit": "",
+   "what": "넘어진 env / 전체 env. 낮을수록 좋다"
+  },
+  "tracking_ratio": {
+   "label": "추종비",
+   "unit": "",
+   "what": "실제 전진 속도 / 명령 속도. **1.00 이 딱 맞는 것**이고 1 보다 크면 넘어선 것, 작으면 못 미친 것이다"
+  },
+  "residual_speed_mps": {
+   "label": "끝 1 초 속도",
+   "unit": "m/s",
+   "what": "끝 1 초의 평균 속도. 명령이 0 인 칸에서만 «낮을수록 좋다» 이다. 명령이 0 이 아니면 「안 움직였다」는 뜻이다"
+  },
+  "joint_target_delta_tail": {
+   "label": "끝 구간 관절 떨림",
+   "unit": "",
+   "what": "끝 구간 관절 목표값의 변화량. 선 뒤에 떨지 않는가"
+  },
+  "tracked_vx_mps": {
+   "label": "실제 전진 속도",
+   "unit": "m/s",
+   "what": "측정 구간의 평균 전진 속도"
+  },
+  "stop_time_s": {
+   "label": "서는 데 걸린 시간",
+   "unit": "초",
+   "what": "명령이 0 이 된 뒤 «1 초 연속» 정지 문턱을 만족한 첫 시점. 문턱을 만족한 창이 없는 env 는 이 평균에서 빠진다"
+  },
+  "yaw -1.00": {
+   "label": "회전 비 (명령 -1.00 rad/s)",
+   "unit": "",
+   "what": "실제 회전 속도 / 명령"
+  },
+  "yaw -0.50": {
+   "label": "회전 비 (명령 -0.50 rad/s)",
+   "unit": "",
+   "what": "실제 회전 속도 / 명령"
+  },
+  "yaw +0.50": {
+   "label": "회전 비 (명령 +0.50 rad/s)",
+   "unit": "",
+   "what": "실제 회전 속도 / 명령"
+  },
+  "yaw +1.00": {
+   "label": "회전 비 (명령 +1.00 rad/s)",
+   "unit": "",
+   "what": "실제 회전 속도 / 명령"
+  },
   "speed_ratio": {
    "label": "속도 비",
    "unit": "",
@@ -56,7 +102,44 @@
   {
    "id": "cmd13",
    "label": "명령 13 종",
-   "note": ""
+   "note": "",
+   "about": [
+    "명령 13 종마다 세 정책이 같은 명령을 받고 6 초 동안 걷는 모습입니다. 지형은 계단 · 상자 · 경사 · 거친 땅 (레벨 0 ~ 2) 이고 시드는 42 입니다. 모든 값은 시뮬레이션에서 잰 것입니다.",
+    "칸의 수치는 2026-12-24 에 명령마다 64 대로 잰 값입니다. 「끝까지 선 수」 는 6 초 동안 넘어지거나 발이 땅 밑으로 빠지지 않은 대수이고, 「속도 비」 는 명령한 방향으로 낸 속도를 명령값으로 나눈 것의 중앙값입니다 (1 이면 명령대로). 정지 명령은 2 ~ 4 초에 멈춰 있던 로봇의 몫입니다.",
+    "합격선은 START 의 11 월 26 일 단계 성적에서 정한 것입니다. 끝까지 선 수가 그 기록보다 6 대 넘게 줄지 않고, 속도 오차 중앙값이 그 기록보다 0.05125 m/s (회전은 0.05 rad/s) 넘게 나빠지지 않으면 합격입니다. 합격 수는 START m20900 13, NVIDIA 공개 정책 11, MVP v2 3 이고 시드 43 에서도 같습니다. MVP v2 는 전진 (0.4 ~ 1.5 m/s) 과 회전만 배웠고 후진과 옆걸음은 배우지 않았습니다.",
+    "같게 두지 못한 것이 있습니다. 출발 위치와 방향은 세 정책이 같은 범위에서 뽑지만, START m20900 에서 뽑힌 값은 나머지 두 정책과 다릅니다. 모터 설정은 각 정책이 학습 때 쓴 것입니다.",
+    "영상은 64 대 가운데 결과를 보기 전에 정한 규칙으로 고른 한 대이고, 12 월 24 일 시험을 다시 돌리며 찍은 것으로 64 대의 움직임이 그때와 같습니다. 한 대를 찍은 것이라 칸의 수치와 다르게 보일 수 있습니다."
+   ]
+  },
+  {
+   "id": "gate9",
+   "label": "9 월 시험: 자가 있는 셋",
+   "note": "",
+   "about": [
+    "9 월에 MVP v2 를 고를 때 쓴 시험을 세 정책에 다시 걸었습니다. 평지, 64 대, 시드 42 로 9 월과 조건이 같고, 값은 모두 2026-12-25 에 같은 도구로 잰 것입니다. START m20900 은 복원 지도를 썼습니다. 모터 설정은 각 정책이 학습 때 쓴 것이고, 출발 방향은 같은 범위에서 뽑지만 START m20900 에서 뽑힌 값은 나머지 둘과 다릅니다.",
+    "이 셋은 넘어야 하는 값이 9 월부터 정해져 있어 시나리오마다 적었습니다. 막대의 굵은 세로 선이 그 값입니다. 이 화면에서는 합격 · 불합격을 붙이지 않습니다."
+   ]
+  },
+  {
+   "id": "ext",
+   "label": "9 월 시험: 자가 아직 없는 여섯 (기록만)",
+   "note": "",
+   "about": [
+    "조건은 위 셋과 같습니다. 넘어야 하는 값을 정한 적이 없어 기록만 남깁니다. 저속 넷의 추종비는 실제 전진 속도를 명령 속도로 나눈 값이고 1 이면 명령대로입니다."
+   ]
+  },
+  {
+   "id": "start-only",
+   "label": "START 만의 시험",
+   "note": "",
+   "models": [
+    "start-m20900"
+   ],
+   "about": [
+    "9 월 시험에는 없고 START 를 만들면서 따로 잰 시험입니다. 밀기와 빔 위 지도 전환은 11 월 실험 기록의 값이고, 계단 옆걸음과 계단 위 회전은 2026-12-25 에 처음 잰 값입니다. START m20900 만 찍었습니다. 지도를 켜고 끄는 빔 시험은 지도를 쓰지 않는 MVP v2 와 NVIDIA 공개 정책에는 성립하지 않습니다.",
+    "밀기 · 빔 영상은 11 월 시험의 시드 42 판을 똑같이 다시 돌려 찍었습니다. 로봇의 움직임이 기록과 같습니다. 밀기의 방향은 카메라에서 본 방향이고, 세기의 단위는 순간에 더한 속도 (m/s) 입니다.",
+    "영상 하나에 네 대를 함께 담았습니다. 찍을 로봇과 카메라는 결과를 보기 전에 정했습니다. 넘어지거나 떨어진 로봇은 처음 자리에서 다시 시작하는 모습까지 그대로 나옵니다."
+   ]
   }
  ],
  "scenarios": [
@@ -383,6 +466,392 @@
     "min": 0.0,
     "max": 1.0
    }
+  },
+  {
+   "id": "sep-stop",
+   "label": "정지",
+   "group": "gate9",
+   "duration_s": 10.0,
+   "skip_s": null,
+   "what": "평지 · 64 대 · 시드 42",
+   "watch": "4 초에 명령이 0 이 됩니다. 그 뒤에 서는지, 넘어지는지를 봅니다. 「서는 데 걸린 시간」 은 속도가 1 초 동안 이어서 0.05 m/s 아래였던 첫 시점까지입니다.",
+   "headline_metric": "fell_ratio",
+   "good": "low",
+   "thresholds": [
+    {
+     "metric": "fell_ratio",
+     "op": "<=",
+     "limit": 0.03,
+     "label": "넘어진 비율"
+    }
+   ],
+   "headline_threshold": {
+    "metric": "fell_ratio",
+    "op": "<=",
+    "limit": 0.03,
+    "label": "넘어진 비율"
+   },
+   "bar": {
+    "kind": "ratio0",
+    "min": 0.0,
+    "max": 1.0
+   },
+   "badge": "2026-12-25 측정"
+  },
+  {
+   "id": "sep-hold",
+   "label": "정지 유지",
+   "group": "gate9",
+   "duration_s": 20.0,
+   "skip_s": null,
+   "what": "평지 · 64 대 · 시드 42",
+   "watch": "20 초 내내 명령이 0 입니다. 서 있는 동안 흔들리거나 미끄러지는지를 봅니다.",
+   "headline_metric": "fell_ratio",
+   "good": "low",
+   "thresholds": [
+    {
+     "metric": "fell_ratio",
+     "op": "<=",
+     "limit": 0.03,
+     "label": "넘어진 비율"
+    },
+    {
+     "metric": "joint_target_delta_tail",
+     "op": "<=",
+     "limit": 0.01,
+     "label": "끝 구간 관절 떨림"
+    },
+    {
+     "metric": "residual_speed_mps",
+     "op": "<=",
+     "limit": 0.005,
+     "label": "끝 1 초 속도"
+    }
+   ],
+   "headline_threshold": {
+    "metric": "fell_ratio",
+    "op": "<=",
+    "limit": 0.03,
+    "label": "넘어진 비율"
+   },
+   "bar": {
+    "kind": "ratio0",
+    "min": 0.0,
+    "max": 1.0
+   },
+   "badge": "2026-12-25 측정"
+  },
+  {
+   "id": "sep-turn",
+   "label": "제자리 회전",
+   "group": "gate9",
+   "duration_s": 18.0,
+   "skip_s": null,
+   "what": "평지 · 64 대 · 시드 42",
+   "watch": "회전 명령이 -1.0, -0.5, 0, +0.5, +1.0 rad/s 순서로 3 초마다 바뀝니다. 따라 도는지, 도는 중에 넘어지는지를 봅니다.",
+   "headline_metric": "fell_ratio",
+   "good": "low",
+   "thresholds": [
+    {
+     "metric": "fell_ratio",
+     "op": "<=",
+     "limit": 0.1,
+     "label": "넘어진 비율"
+    },
+    {
+     "metric": "yaw_follow_ratio",
+     "op": ">=",
+     "limit": 0.4,
+     "per_step": true,
+     "label": "회전 비"
+    }
+   ],
+   "headline_threshold": {
+    "metric": "fell_ratio",
+    "op": "<=",
+    "limit": 0.1,
+    "label": "넘어진 비율"
+   },
+   "bar": {
+    "kind": "ratio0",
+    "min": 0.0,
+    "max": 1.0
+   },
+   "badge": "2026-12-25 측정"
+  },
+  {
+   "id": "sep-slow010",
+   "label": "저속 0.10",
+   "group": "ext",
+   "duration_s": 20.0,
+   "skip_s": 5,
+   "what": "평지 · 64 대 · 시드 42",
+   "watch": "전진 명령 0.10 m/s 를 20 초 동안 줍니다. 명령과 실제 속도의 차이를 봅니다.",
+   "headline_metric": "tracking_ratio",
+   "good": "one",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   },
+   "badge": "2026-12-25 측정 · 자 없음"
+  },
+  {
+   "id": "sep-slow020",
+   "label": "저속 0.20",
+   "group": "ext",
+   "duration_s": 20.0,
+   "skip_s": 5,
+   "what": "평지 · 64 대 · 시드 42",
+   "watch": "전진 명령 0.20 m/s 를 20 초 동안 줍니다. 명령과 실제 속도의 차이를 봅니다.",
+   "headline_metric": "tracking_ratio",
+   "good": "one",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   },
+   "badge": "2026-12-25 측정 · 자 없음"
+  },
+  {
+   "id": "sep-slow030",
+   "label": "저속 0.30",
+   "group": "ext",
+   "duration_s": 20.0,
+   "skip_s": 5,
+   "what": "평지 · 64 대 · 시드 42",
+   "watch": "전진 명령 0.30 m/s 를 20 초 동안 줍니다. 명령과 실제 속도의 차이를 봅니다.",
+   "headline_metric": "tracking_ratio",
+   "good": "one",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   },
+   "badge": "2026-12-25 측정 · 자 없음"
+  },
+  {
+   "id": "sep-slow040",
+   "label": "저속 0.40",
+   "group": "ext",
+   "duration_s": 20.0,
+   "skip_s": 5,
+   "what": "평지 · 64 대 · 시드 42",
+   "watch": "전진 명령 0.40 m/s 를 20 초 동안 줍니다. 명령과 실제 속도의 차이를 봅니다.",
+   "headline_metric": "tracking_ratio",
+   "good": "one",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": {
+    "kind": "around1",
+    "min": 0.0,
+    "max": 2.0,
+    "mid": 1.0
+   },
+   "badge": "2026-12-25 측정 · 자 없음"
+  },
+  {
+   "id": "sep-turn_rest",
+   "label": "회전 · 쉼 넣기",
+   "group": "ext",
+   "duration_s": 25.0,
+   "skip_s": null,
+   "what": "평지 · 64 대 · 시드 42",
+   "watch": "회전 명령 사이에 1.5 초씩 쉽니다. 쉬면 덜 넘어지는지를 봅니다.",
+   "headline_metric": "fell_ratio",
+   "good": "low",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": {
+    "kind": "ratio0",
+    "min": 0.0,
+    "max": 1.0
+   },
+   "badge": "2026-12-25 측정 · 자 없음"
+  },
+  {
+   "id": "sep-turn_rev",
+   "label": "회전 · 순서 뒤집기",
+   "group": "ext",
+   "duration_s": 18.0,
+   "skip_s": null,
+   "what": "평지 · 64 대 · 시드 42",
+   "watch": "회전 순서를 뒤집어 +1.0 rad/s 가 먼저 나옵니다. 순서가 바뀌면 달라지는지를 봅니다.",
+   "headline_metric": "fell_ratio",
+   "good": "low",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": {
+    "kind": "ratio0",
+    "min": 0.0,
+    "max": 1.0
+   },
+   "badge": "2026-12-25 측정 · 자 없음"
+  },
+  {
+   "id": "push-stand-2.5",
+   "label": "서서 2.5 m/s 로 밀리기",
+   "group": "start-only",
+   "duration_s": 7.0,
+   "skip_s": null,
+   "what": "2 초에 네 방향으로 몸통 속도를 2.5 m/s 만큼 한 번에 더합니다. 7 초 동안 봅니다",
+   "watch": "한 화면의 네 대가 서로 다른 방향으로 밀립니다. 밀린 뒤 다시 서는지를 봅니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "정답 지도 · 평지 · 2026-11-27 기록"
+  },
+  {
+   "id": "push-stand-3.0",
+   "label": "서서 3.0 m/s 로 밀리기",
+   "group": "start-only",
+   "duration_s": 7.0,
+   "skip_s": null,
+   "what": "2 초에 네 방향으로 몸통 속도를 3.0 m/s 만큼 한 번에 더합니다. 7 초 동안 봅니다",
+   "watch": "한 화면의 네 대가 서로 다른 방향으로 밀립니다. 밀린 뒤 다시 서는지를 봅니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "정답 지도 · 평지 · 2026-11-27 기록"
+  },
+  {
+   "id": "push-walk-2.5",
+   "label": "걸으며 (전진 0.5 m/s) 2.5 m/s 로 밀리기",
+   "group": "start-only",
+   "duration_s": 7.0,
+   "skip_s": null,
+   "what": "2 초에 네 방향으로 몸통 속도를 2.5 m/s 만큼 한 번에 더합니다. 7 초 동안 봅니다",
+   "watch": "한 화면의 네 대가 걷다가 서로 다른 방향으로 밀립니다. 밀린 뒤 계속 걷는지를 봅니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "정답 지도 · 평지 · 2026-11-27 기록"
+  },
+  {
+   "id": "push-walk-3.0",
+   "label": "걸으며 (전진 0.5 m/s) 3.0 m/s 로 밀리기",
+   "group": "start-only",
+   "duration_s": 7.0,
+   "skip_s": null,
+   "what": "2 초에 네 방향으로 몸통 속도를 3.0 m/s 만큼 한 번에 더합니다. 7 초 동안 봅니다",
+   "watch": "한 화면의 네 대가 걷다가 서로 다른 방향으로 밀립니다. 밀린 뒤 계속 걷는지를 봅니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "정답 지도 · 평지 · 2026-11-27 기록"
+  },
+  {
+   "id": "stairs-side-left",
+   "label": "계단 옆걸음 (왼쪽)",
+   "group": "start-only",
+   "duration_s": 6.0,
+   "skip_s": null,
+   "what": "왼쪽 옆걸음 0.5 m/s 를 6 초 동안 줍니다 · 복원 지도 · 계단 레벨 5 (단 높이 14 ~ 16 cm) · 시드 42",
+   "watch": "옆으로 계단을 오르고 내리는지를 봅니다. 위 두 대는 바깥이 낮은 계단, 아래 두 대는 바깥이 높은 계단입니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "2026-12-25 처음 잼 · 합격선 없음"
+  },
+  {
+   "id": "stairs-side-right",
+   "label": "계단 옆걸음 (오른쪽)",
+   "group": "start-only",
+   "duration_s": 6.0,
+   "skip_s": null,
+   "what": "오른쪽 옆걸음 0.5 m/s 를 6 초 동안 줍니다 · 복원 지도 · 계단 레벨 5 (단 높이 14 ~ 16 cm) · 시드 42",
+   "watch": "옆으로 계단을 오르고 내리는지를 봅니다. 위 두 대는 바깥이 낮은 계단, 아래 두 대는 바깥이 높은 계단입니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "2026-12-25 처음 잼 · 합격선 없음"
+  },
+  {
+   "id": "stairs-fwd-turn-return",
+   "label": "계단에서 돌아 되돌아오기",
+   "group": "start-only",
+   "duration_s": 10.6,
+   "skip_s": null,
+   "what": "전진 0.5 m/s 4 초, 왼쪽 회전 1.2 rad/s 2.6 초, 전진 0.5 m/s 4 초 · 복원 지도 · 계단 레벨 5 (단 높이 14 ~ 16 cm) · 시드 42",
+   "watch": "아래 두 대는 올라갔다가 계단 위에서 돌아 내려오고, 위 두 대는 내려갔다가 돌아 올라옵니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "2026-12-25 처음 잼 · 합격선 없음"
+  },
+  {
+   "id": "stairs-fwd-back-return",
+   "label": "계단에서 뒷걸음으로 되돌아오기",
+   "group": "start-only",
+   "duration_s": 8.0,
+   "skip_s": null,
+   "what": "전진 0.5 m/s 4 초, 후진 0.5 m/s 4 초 · 복원 지도 · 계단 레벨 5 (단 높이 14 ~ 16 cm) · 시드 42",
+   "watch": "아래 두 대는 올라갔다가 뒷걸음으로 내려오고, 위 두 대는 내려갔다가 뒷걸음으로 올라옵니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "2026-12-25 처음 잼 · 합격선 없음"
+  },
+  {
+   "id": "beam-none",
+   "label": "빔 위에서 지도를 내내 켬",
+   "group": "start-only",
+   "duration_s": 12.0,
+   "skip_s": null,
+   "what": "빔 레벨 5 · 전진 0.7 m/s · 12 초 · 복원 지도",
+   "watch": "발 놓을 자리를 지도로 보며 건넙니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "EX-42 · 2026-11-30 기록"
+  },
+  {
+   "id": "beam-p2off",
+   "label": "빔 위에서 2.4 초에 지도가 꺼짐",
+   "group": "start-only",
+   "duration_s": 12.0,
+   "skip_s": null,
+   "what": "빔 레벨 5 · 전진 0.7 m/s · 12 초 · 복원 지도",
+   "watch": "2.4 초부터 지도 없이 걷습니다. 그 뒤 빔에서 떨어지는지를 봅니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "EX-42 · 2026-11-30 기록"
+  },
+  {
+   "id": "beam-off2p",
+   "label": "빔 위에서 2.4 초에 지도가 켜짐",
+   "group": "start-only",
+   "duration_s": 12.0,
+   "skip_s": null,
+   "what": "빔 레벨 5 · 전진 0.7 m/s · 12 초 · 복원 지도",
+   "watch": "지도 없이 출발해 2.4 초부터 지도를 씁니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "EX-42 · 2026-11-30 기록"
+  },
+  {
+   "id": "beam-alloff",
+   "label": "빔 위에서 지도를 내내 끔",
+   "group": "start-only",
+   "duration_s": 12.0,
+   "skip_s": null,
+   "what": "빔 레벨 5 · 전진 0.7 m/s · 12 초 · 복원 지도",
+   "watch": "처음부터 끝까지 지도 없이 걷습니다.",
+   "thresholds": [],
+   "headline_threshold": null,
+   "bar": null,
+   "badge": "EX-42 · 2026-11-30 기록"
   }
  ],
  "cells": [
@@ -1828,13 +2297,1197 @@
     "reset_frames": []
    },
    "source": "reeval/runs/c13_m20900 (eval_pred)"
+  },
+  {
+   "id": "sep-stop|baseline",
+   "scenario": "sep-stop",
+   "group": "gate9",
+   "model": "baseline",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.0,
+    "good": "low"
+   },
+   "extra": {
+    "stop_time_s": 0.755,
+    "residual_speed_mps": 0.002093,
+    "joint_target_delta_tail": 0.002033
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "1 초 동안 이어서 멈춘 로봇 64 / 64"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-stop-baseline.mp4",
+    "poster": "axis2/posters/sep-stop-baseline.jpg",
+    "bytes": 1411300,
+    "sha256": "99948ef0e29305ff51823df13770570210724d2e011a041cf22143be7943f7be",
+    "seconds": 10.0,
+    "reset_frames": []
+   },
+   "source": "runs2/nvidia-gate"
+  },
+  {
+   "id": "sep-stop|foothold-v2",
+   "scenario": "sep-stop",
+   "group": "gate9",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.015625,
+    "good": "low"
+   },
+   "extra": {
+    "stop_time_s": 2.214,
+    "residual_speed_mps": 0.051185,
+    "joint_target_delta_tail": 0.125326
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "1 초 동안 이어서 멈춘 로봇 50 / 64"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-stop-foothold-v2.mp4",
+    "poster": "axis2/posters/sep-stop-foothold-v2.jpg",
+    "bytes": 1433383,
+    "sha256": "76d85baa9b52d7448a94bdf780a8f17096e26e39266547fa7438b4343328eff4",
+    "seconds": 10.0,
+    "reset_frames": []
+   },
+   "source": "runs2/v2-gate"
+  },
+  {
+   "id": "sep-stop|start-m20900",
+   "scenario": "sep-stop",
+   "group": "gate9",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.0,
+    "good": "low"
+   },
+   "extra": {
+    "stop_time_s": 4.56,
+    "residual_speed_mps": 0.004394,
+    "joint_target_delta_tail": 0.001316
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "1 초 동안 이어서 멈춘 로봇 64 / 64"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-stop-start-m20900.mp4",
+    "poster": "axis2/posters/sep-stop-start-m20900.jpg",
+    "bytes": 1281184,
+    "sha256": "90112872db2b71209ee5590994a920a685659cc7f898fcfa18ba234e66c5e982",
+    "seconds": 10.0,
+    "reset_frames": []
+   },
+   "source": "runs2/start-gate"
+  },
+  {
+   "id": "sep-hold|baseline",
+   "scenario": "sep-hold",
+   "group": "gate9",
+   "model": "baseline",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.0,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.001021,
+    "joint_target_delta_tail": 0.001626
+   },
+   "yaw_follow_ratio": {},
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-hold-baseline.mp4",
+    "poster": "axis2/posters/sep-hold-baseline.jpg",
+    "bytes": 1108205,
+    "sha256": "f4566acea353bc4eeec25e26ad6a3d474bbf6b9080a061609f67dba7b6d761d9",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/nvidia-gate"
+  },
+  {
+   "id": "sep-hold|foothold-v2",
+   "scenario": "sep-hold",
+   "group": "gate9",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.0,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.000528,
+    "joint_target_delta_tail": 0.000248
+   },
+   "yaw_follow_ratio": {},
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-hold-foothold-v2.mp4",
+    "poster": "axis2/posters/sep-hold-foothold-v2.jpg",
+    "bytes": 853944,
+    "sha256": "3b5bec77ecb73607859db287eeee8e948f0495a51988759b96fb19f7a98b9bd3",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/v2-gate"
+  },
+  {
+   "id": "sep-hold|start-m20900",
+   "scenario": "sep-hold",
+   "group": "gate9",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.0,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.000223,
+    "joint_target_delta_tail": 0.000183
+   },
+   "yaw_follow_ratio": {},
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-hold-start-m20900.mp4",
+    "poster": "axis2/posters/sep-hold-start-m20900.jpg",
+    "bytes": 1099321,
+    "sha256": "2b433a24aa5c64048c141fe565bdc6f88761d3e462ec567d4fd17af9d3704a9d",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/start-gate"
+  },
+  {
+   "id": "sep-turn|baseline",
+   "scenario": "sep-turn",
+   "group": "gate9",
+   "model": "baseline",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.078125,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.059482,
+    "yaw -1.00": 0.793354,
+    "yaw -0.50": 0.620853,
+    "yaw +0.50": 0.552941,
+    "yaw +1.00": 0.57028
+   },
+   "yaw_follow_ratio": {
+    "+0.50": 0.5529408075610023,
+    "+1.00": 0.5702802506418572,
+    "-0.50": 0.6208525967010065,
+    "-1.00": 0.7933535864596098
+   },
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-turn-baseline.mp4",
+    "poster": "axis2/posters/sep-turn-baseline.jpg",
+    "bytes": 1946924,
+    "sha256": "83fdd22b607738c4b0ac13b231b2b3612458f528ec293a1b13db16df4c5516a0",
+    "seconds": 18.0,
+    "reset_frames": []
+   },
+   "source": "runs2/nvidia-gate"
+  },
+  {
+   "id": "sep-turn|foothold-v2",
+   "scenario": "sep-turn",
+   "group": "gate9",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.078125,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.093038,
+    "yaw -1.00": 0.753861,
+    "yaw -0.50": 0.390856,
+    "yaw +0.50": 0.541669,
+    "yaw +1.00": 0.464079
+   },
+   "yaw_follow_ratio": {
+    "+0.50": 0.5416694327657186,
+    "+1.00": 0.46407887914046686,
+    "-0.50": 0.390856073815515,
+    "-1.00": 0.7538613301616474
+   },
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-turn-foothold-v2.mp4",
+    "poster": "axis2/posters/sep-turn-foothold-v2.jpg",
+    "bytes": 2084871,
+    "sha256": "a09191da3ce791fc76f48a393f4fa4553ac5d7a2a9d13a9d887cd4e8bd5aa008",
+    "seconds": 18.0,
+    "reset_frames": []
+   },
+   "source": "runs2/v2-gate"
+  },
+  {
+   "id": "sep-turn|start-m20900",
+   "scenario": "sep-turn",
+   "group": "gate9",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.0,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.017915,
+    "yaw -1.00": 1.015452,
+    "yaw -0.50": 0.954245,
+    "yaw +0.50": 0.83446,
+    "yaw +1.00": 0.994372
+   },
+   "yaw_follow_ratio": {
+    "+0.50": 0.8344602033620081,
+    "+1.00": 0.9943715920920174,
+    "-0.50": 0.9542454807460308,
+    "-1.00": 1.0154519981021681
+   },
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-turn-start-m20900.mp4",
+    "poster": "axis2/posters/sep-turn-start-m20900.jpg",
+    "bytes": 2066671,
+    "sha256": "1618ff963132f497cfafd3364535b7ac9ade092656facc1af3a5514dc06d5383",
+    "seconds": 18.0,
+    "reset_frames": []
+   },
+   "source": "runs2/start-gate"
+  },
+  {
+   "id": "sep-slow010|baseline",
+   "scenario": "sep-slow010",
+   "group": "ext",
+   "model": "baseline",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 0.073885,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.007389
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 0"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow010-baseline.mp4",
+    "poster": "axis2/posters/sep-slow010-baseline.jpg",
+    "bytes": 927886,
+    "sha256": "e88d40012edc5e52ea626740e69daba9012e3eed4ad34aabfcb500ee60144386",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/nvidia-ext"
+  },
+  {
+   "id": "sep-slow010|foothold-v2",
+   "scenario": "sep-slow010",
+   "group": "ext",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 1.467745,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.146775
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 4"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow010-foothold-v2.mp4",
+    "poster": "axis2/posters/sep-slow010-foothold-v2.jpg",
+    "bytes": 2992286,
+    "sha256": "a45a211659f850646a0d790892fc794badd14c97a7c9f206ae432f2ad1c83ea7",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/v2-ext"
+  },
+  {
+   "id": "sep-slow010|start-m20900",
+   "scenario": "sep-slow010",
+   "group": "ext",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 0.989218,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.098922
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 0"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow010-start-m20900.mp4",
+    "poster": "axis2/posters/sep-slow010-start-m20900.jpg",
+    "bytes": 2234859,
+    "sha256": "35f0c14532fde96b886ca3935edf16860d02ea22981f438ec87e9eb480c7d6c5",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/start-ext"
+  },
+  {
+   "id": "sep-slow020|baseline",
+   "scenario": "sep-slow020",
+   "group": "ext",
+   "model": "baseline",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 0.298011,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.059602
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 0"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow020-baseline.mp4",
+    "poster": "axis2/posters/sep-slow020-baseline.jpg",
+    "bytes": 810459,
+    "sha256": "ad14294bb2736dc107e938ba8e18474e29d0155e74d32794f2ccd4263165c273",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/nvidia-ext"
+  },
+  {
+   "id": "sep-slow020|foothold-v2",
+   "scenario": "sep-slow020",
+   "group": "ext",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 1.294808,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.258962
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 0"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow020-foothold-v2.mp4",
+    "poster": "axis2/posters/sep-slow020-foothold-v2.jpg",
+    "bytes": 2685692,
+    "sha256": "5fd8ac9ac0b22dc42cd5507c2634d647e3c51271a54dba409de7b735b7e00a42",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/v2-ext"
+  },
+  {
+   "id": "sep-slow020|start-m20900",
+   "scenario": "sep-slow020",
+   "group": "ext",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 1.017309,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.203462
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 0"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow020-start-m20900.mp4",
+    "poster": "axis2/posters/sep-slow020-start-m20900.jpg",
+    "bytes": 2844906,
+    "sha256": "6f05191cfee882120fb0f311152ab7e77b2a242e108451a7f0c02e3b5f4f688d",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/start-ext"
+  },
+  {
+   "id": "sep-slow030|baseline",
+   "scenario": "sep-slow030",
+   "group": "ext",
+   "model": "baseline",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 0.726863,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.218059
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 0"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow030-baseline.mp4",
+    "poster": "axis2/posters/sep-slow030-baseline.jpg",
+    "bytes": 2842894,
+    "sha256": "38da197e14d63399652a3e5013761eb705ed84c821e2082a2273f5691ad3976a",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/nvidia-ext"
+  },
+  {
+   "id": "sep-slow030|foothold-v2",
+   "scenario": "sep-slow030",
+   "group": "ext",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 1.038585,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.311576
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 0"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow030-foothold-v2.mp4",
+    "poster": "axis2/posters/sep-slow030-foothold-v2.jpg",
+    "bytes": 2892851,
+    "sha256": "fbc681a3a987a0c1fc940b32335a5e70fd93ea40214ffae51f3ac7b5c81bc0d3",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/v2-ext"
+  },
+  {
+   "id": "sep-slow030|start-m20900",
+   "scenario": "sep-slow030",
+   "group": "ext",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 1.007736,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.302321
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 0"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow030-start-m20900.mp4",
+    "poster": "axis2/posters/sep-slow030-start-m20900.jpg",
+    "bytes": 3033876,
+    "sha256": "a26c2681e57168df7797fe13bab2bdc3771dfbddc66fe8ed4500cd5b3d2fa6a3",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/start-ext"
+  },
+  {
+   "id": "sep-slow040|baseline",
+   "scenario": "sep-slow040",
+   "group": "ext",
+   "model": "baseline",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 0.870869,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.348348
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 0"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow040-baseline.mp4",
+    "poster": "axis2/posters/sep-slow040-baseline.jpg",
+    "bytes": 3366085,
+    "sha256": "b2a7e9ca75a05e08c2d8287bdf571bf79498d3b56f0b4fa8806c431e83752c0a",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/nvidia-ext"
+  },
+  {
+   "id": "sep-slow040|foothold-v2",
+   "scenario": "sep-slow040",
+   "group": "ext",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 0.939356,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.375742
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 0"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow040-foothold-v2.mp4",
+    "poster": "axis2/posters/sep-slow040-foothold-v2.jpg",
+    "bytes": 3349181,
+    "sha256": "b62eccf8bbc18d1d05b5c9fd9826abd9dd7089dbbb4ffeaa419aaf2dbe94ffd8",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/v2-ext"
+  },
+  {
+   "id": "sep-slow040|start-m20900",
+   "scenario": "sep-slow040",
+   "group": "ext",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "tracking_ratio",
+    "value": 1.006629,
+    "good": "one"
+   },
+   "extra": {
+    "tracked_vx_mps": 0.402651
+   },
+   "yaw_follow_ratio": {},
+   "lines": [
+    "64 대 가운데 넘어진 로봇 0"
+   ],
+   "clip": {
+    "file": "axis2/clips/sep-slow040-start-m20900.mp4",
+    "poster": "axis2/posters/sep-slow040-start-m20900.jpg",
+    "bytes": 3419413,
+    "sha256": "4c7ba34f0934525a4e47e64c1a565d1f7388602d7dca2da8039bbbd9df03c286",
+    "seconds": 20.0,
+    "reset_frames": []
+   },
+   "source": "runs2/start-ext"
+  },
+  {
+   "id": "sep-turn_rest|baseline",
+   "scenario": "sep-turn_rest",
+   "group": "ext",
+   "model": "baseline",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.03125,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.02358,
+    "yaw -1.00": 0.804881,
+    "yaw -0.50": 0.666876,
+    "yaw +0.50": 0.471608,
+    "yaw +1.00": 0.539563
+   },
+   "yaw_follow_ratio": {
+    "+0.50": 0.47160760222175313,
+    "+1.00": 0.5395631667312293,
+    "-0.50": 0.666875782394076,
+    "-1.00": 0.8048810425583114
+   },
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-turn_rest-baseline.mp4",
+    "poster": "axis2/posters/sep-turn_rest-baseline.jpg",
+    "bytes": 2572170,
+    "sha256": "c780bede421d0a4c69da2ec7bf929d8feaf57748ec0073a42088d9b267bd8451",
+    "seconds": 25.0,
+    "reset_frames": []
+   },
+   "source": "runs2/nvidia-ext"
+  },
+  {
+   "id": "sep-turn_rest|foothold-v2",
+   "scenario": "sep-turn_rest",
+   "group": "ext",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.1875,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.106265,
+    "yaw -1.00": 0.756822,
+    "yaw -0.50": 0.531252,
+    "yaw +0.50": 0.59355,
+    "yaw +1.00": 0.487342
+   },
+   "yaw_follow_ratio": {
+    "+0.50": 0.5935504807934081,
+    "+1.00": 0.48734243050838794,
+    "-0.50": 0.5312517026148709,
+    "-1.00": 0.7568216106000666
+   },
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-turn_rest-foothold-v2.mp4",
+    "poster": "axis2/posters/sep-turn_rest-foothold-v2.jpg",
+    "bytes": 2473763,
+    "sha256": "4592312f8f8fa3b6e95a0176068387b227c246f6e24caed7ef4ff5a89d560767",
+    "seconds": 25.0,
+    "reset_frames": []
+   },
+   "source": "runs2/v2-ext"
+  },
+  {
+   "id": "sep-turn_rest|start-m20900",
+   "scenario": "sep-turn_rest",
+   "group": "ext",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.0,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.009822,
+    "yaw -1.00": 1.015787,
+    "yaw -0.50": 0.949764,
+    "yaw +0.50": 0.817779,
+    "yaw +1.00": 0.990725
+   },
+   "yaw_follow_ratio": {
+    "+0.50": 0.8177787044147652,
+    "+1.00": 0.9907248292118309,
+    "-0.50": 0.9497643764068682,
+    "-1.00": 1.0157872912908597
+   },
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-turn_rest-start-m20900.mp4",
+    "poster": "axis2/posters/sep-turn_rest-start-m20900.jpg",
+    "bytes": 2730572,
+    "sha256": "ab1d2c55e2b4d82ac64c69a8d59343aaa9d9d3216bfb34d86a5fd44728472d10",
+    "seconds": 25.0,
+    "reset_frames": []
+   },
+   "source": "runs2/start-ext"
+  },
+  {
+   "id": "sep-turn_rev|baseline",
+   "scenario": "sep-turn_rev",
+   "group": "ext",
+   "model": "baseline",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.0625,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.053315,
+    "yaw -1.00": 0.799774,
+    "yaw -0.50": 0.428434,
+    "yaw +0.50": 0.397769,
+    "yaw +1.00": 0.638134
+   },
+   "yaw_follow_ratio": {
+    "+0.50": 0.39776870284158056,
+    "+1.00": 0.6381341803128209,
+    "-0.50": 0.42843354974898795,
+    "-1.00": 0.7997742030778068
+   },
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-turn_rev-baseline.mp4",
+    "poster": "axis2/posters/sep-turn_rev-baseline.jpg",
+    "bytes": 2013748,
+    "sha256": "71b560f73751eadd1fc28e3ecc34df5f80539837ea05ca5e37a801a54042fef3",
+    "seconds": 18.0,
+    "reset_frames": []
+   },
+   "source": "runs2/nvidia-ext"
+  },
+  {
+   "id": "sep-turn_rev|foothold-v2",
+   "scenario": "sep-turn_rev",
+   "group": "ext",
+   "model": "foothold-v2",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.140625,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.118477,
+    "yaw -1.00": 0.67277,
+    "yaw -0.50": 0.495996,
+    "yaw +0.50": 0.009046,
+    "yaw +1.00": 0.050414
+   },
+   "yaw_follow_ratio": {
+    "+0.50": 0.009046497698733827,
+    "+1.00": 0.050413663163975206,
+    "-0.50": 0.49599626825938087,
+    "-1.00": 0.6727702486612457
+   },
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-turn_rev-foothold-v2.mp4",
+    "poster": "axis2/posters/sep-turn_rev-foothold-v2.jpg",
+    "bytes": 1809582,
+    "sha256": "84c8c4852806ac4181e00ea73ef94c6f2a7f3da5bf357066beef5fead28f2222",
+    "seconds": 18.0,
+    "reset_frames": []
+   },
+   "source": "runs2/v2-ext"
+  },
+  {
+   "id": "sep-turn_rev|start-m20900",
+   "scenario": "sep-turn_rev",
+   "group": "ext",
+   "model": "start-m20900",
+   "envs": 64,
+   "judged": false,
+   "headline": {
+    "metric": "fell_ratio",
+    "value": 0.0,
+    "good": "low"
+   },
+   "extra": {
+    "residual_speed_mps": 0.015787,
+    "yaw -1.00": 1.01625,
+    "yaw -0.50": 0.938281,
+    "yaw +0.50": 0.818723,
+    "yaw +1.00": 0.990434
+   },
+   "yaw_follow_ratio": {
+    "+0.50": 0.8187229104464251,
+    "+1.00": 0.9904342938587074,
+    "-0.50": 0.9382811905567847,
+    "-1.00": 1.0162501881271604
+   },
+   "lines": [],
+   "clip": {
+    "file": "axis2/clips/sep-turn_rev-start-m20900.mp4",
+    "poster": "axis2/posters/sep-turn_rev-start-m20900.jpg",
+    "bytes": 2129991,
+    "sha256": "3e2e0d89de7c76cd17f6c00db20dd2eb564eaecf096290ed5f800dd721ae9470",
+    "seconds": 18.0,
+    "reset_frames": []
+   },
+   "source": "runs2/start-ext"
+  },
+  {
+   "id": "push-stand-2.5|start-m20900",
+   "scenario": "push-stand-2.5",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 768,
+   "judged": false,
+   "big": {
+    "label": "끝까지 선 수 (시드 42 · 43 · 44)",
+    "text": "734 / 768"
+   },
+   "lines": [
+    "시드마다 246 · 247 · 241 / 256",
+    "방향 넷에 시드마다 64 대씩",
+    "네 방향 모두 열에 아홉 이상 버틴 가장 센 밀기: 시드마다 2.5 · 2.5 · 2.5 m/s",
+    "찍은 네 대: 모두 끝까지 섬"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/push-stand-25-start-m20900.mp4",
+    "poster": "axis2/posters/push-stand-25-start-m20900.jpg",
+    "bytes": 1014325,
+    "sha256": "74c734edf20d08de0e90e4e8189de518db856a0e7ded2901e741cebbab427f6e",
+    "seconds": 7.0,
+    "reset_frames": []
+   },
+   "source": "lead_axes_1127/push/cand1_stand"
+  },
+  {
+   "id": "push-stand-3.0|start-m20900",
+   "scenario": "push-stand-3.0",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 768,
+   "judged": false,
+   "big": {
+    "label": "끝까지 선 수 (시드 42 · 43 · 44)",
+    "text": "612 / 768"
+   },
+   "lines": [
+    "시드마다 207 · 200 · 205 / 256",
+    "방향 넷에 시드마다 64 대씩",
+    "네 방향 모두 열에 아홉 이상 버틴 가장 센 밀기: 시드마다 2.5 · 2.5 · 2.5 m/s",
+    "찍은 네 대: 1 대 넘어짐 (2.42 초)"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/push-stand-30-start-m20900.mp4",
+    "poster": "axis2/posters/push-stand-30-start-m20900.jpg",
+    "bytes": 1029461,
+    "sha256": "fd5aa31c35b50a8ca1dd39a844533c993861c3a69f589dd7c57e148698c3fe36",
+    "seconds": 7.0,
+    "reset_frames": [
+     121
+    ]
+   },
+   "source": "lead_axes_1127/push/cand1_stand"
+  },
+  {
+   "id": "push-walk-2.5|start-m20900",
+   "scenario": "push-walk-2.5",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 768,
+   "judged": false,
+   "big": {
+    "label": "끝까지 선 수 (시드 42 · 43 · 44)",
+    "text": "757 / 768"
+   },
+   "lines": [
+    "시드마다 253 · 255 · 249 / 256",
+    "방향 넷에 시드마다 64 대씩",
+    "네 방향 모두 열에 아홉 이상 버틴 가장 센 밀기: 시드마다 2.5 · 3.0 · 2.5 m/s",
+    "찍은 네 대: 모두 끝까지 섬"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/push-walk-25-start-m20900.mp4",
+    "poster": "axis2/posters/push-walk-25-start-m20900.jpg",
+    "bytes": 1474126,
+    "sha256": "fc70880ceac87344b35217101480b2ec8a60cf6ec62a9e83c93e26ec0f82439e",
+    "seconds": 7.0,
+    "reset_frames": []
+   },
+   "source": "lead_axes_1127/push/cand1_walk_0.5"
+  },
+  {
+   "id": "push-walk-3.0|start-m20900",
+   "scenario": "push-walk-3.0",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 768,
+   "judged": false,
+   "big": {
+    "label": "끝까지 선 수 (시드 42 · 43 · 44)",
+    "text": "706 / 768"
+   },
+   "lines": [
+    "시드마다 232 · 240 · 234 / 256",
+    "방향 넷에 시드마다 64 대씩",
+    "네 방향 모두 열에 아홉 이상 버틴 가장 센 밀기: 시드마다 2.5 · 3.0 · 2.5 m/s",
+    "찍은 네 대: 모두 끝까지 섬"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/push-walk-30-start-m20900.mp4",
+    "poster": "axis2/posters/push-walk-30-start-m20900.jpg",
+    "bytes": 1516624,
+    "sha256": "6ac79ede6ac1ff2e696f1621b780b748f83fb10b51066fffed4bacc40cc34207",
+    "seconds": 7.0,
+    "reset_frames": []
+   },
+   "source": "lead_axes_1127/push/cand1_walk_0.5"
+  },
+  {
+   "id": "stairs-side-left|start-m20900",
+   "scenario": "stairs-side-left",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 30,
+   "judged": false,
+   "big": {
+    "label": "끝까지 선 수",
+    "text": "30 / 30"
+   },
+   "lines": [
+    "계단에 선 로봇만 셌습니다 (64 대 가운데 30 대)",
+    "속도 비: 오르는 쪽 0.64, 내려가는 쪽 0.93",
+    "찍은 네 대: 모두 끝까지 섬"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/stairssideleft-start-m20900.mp4",
+    "poster": "axis2/posters/stairssideleft-start-m20900.jpg",
+    "bytes": 1533813,
+    "sha256": "daccd17b4a27483b4ea44ca9c290a441424a91fe52a9050913ba3a1b456a8fdb",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "runs3/stairs/terrain_skill_eval_pred_stairs_side_left.npz"
+  },
+  {
+   "id": "stairs-side-right|start-m20900",
+   "scenario": "stairs-side-right",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 30,
+   "judged": false,
+   "big": {
+    "label": "끝까지 선 수",
+    "text": "30 / 30"
+   },
+   "lines": [
+    "계단에 선 로봇만 셌습니다 (64 대 가운데 30 대)",
+    "속도 비: 오르는 쪽 0.73, 내려가는 쪽 0.91",
+    "찍은 네 대: 모두 끝까지 섬"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/stairssideright-start-m20900.mp4",
+    "poster": "axis2/posters/stairssideright-start-m20900.jpg",
+    "bytes": 1510888,
+    "sha256": "eab8e0731597e8d60a8f176101a926c13a381ec7ca67751b94938548a0118cdb",
+    "seconds": 6.0,
+    "reset_frames": []
+   },
+   "source": "runs3/stairs/terrain_skill_eval_pred_stairs_side_right.npz"
+  },
+  {
+   "id": "stairs-fwd-turn-return|start-m20900",
+   "scenario": "stairs-fwd-turn-return",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 30,
+   "judged": false,
+   "big": {
+    "label": "끝까지 선 수",
+    "text": "30 / 30"
+   },
+   "lines": [
+    "계단에 선 로봇만 셌습니다 (64 대 가운데 30 대)",
+    "올라갔다가 돌아서 처음 높이 (±10 cm) 로 내려온 로봇 15 / 15",
+    "내려갔다가 돌아서 처음 높이 (±10 cm) 로 올라온 로봇 8 / 15",
+    "되돌아올 때 속도 비: 내려오기 0.93, 올라오기 0.98",
+    "도는 동안 회전 비: 올라간 쪽 0.88, 내려간 쪽 0.85",
+    "찍은 네 대: 모두 끝까지 섬"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/stairsfwdturnreturn-start-m20900.mp4",
+    "poster": "axis2/posters/stairsfwdturnreturn-start-m20900.jpg",
+    "bytes": 2582992,
+    "sha256": "9f69b65b851db1d1479ecd9b3783228bb77769fafb8175518c45ead791f7a5ad",
+    "seconds": 10.6,
+    "reset_frames": []
+   },
+   "source": "runs3/stairs/terrain_skill_eval_pred_stairs_fwd_turn_return.npz"
+  },
+  {
+   "id": "stairs-fwd-back-return|start-m20900",
+   "scenario": "stairs-fwd-back-return",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 30,
+   "judged": false,
+   "big": {
+    "label": "끝까지 선 수",
+    "text": "30 / 30"
+   },
+   "lines": [
+    "계단에 선 로봇만 셌습니다 (64 대 가운데 30 대)",
+    "올라갔다가 뒷걸음으로 처음 높이 (±10 cm) 로 내려온 로봇 15 / 15",
+    "내려갔다가 뒷걸음으로 처음 높이 (±10 cm) 로 올라온 로봇 4 / 15",
+    "되돌아올 때 속도 비: 내려오기 0.79, 올라오기 0.05",
+    "찍은 네 대: 모두 끝까지 섬"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/stairsfwdbackreturn-start-m20900.mp4",
+    "poster": "axis2/posters/stairsfwdbackreturn-start-m20900.jpg",
+    "bytes": 1932692,
+    "sha256": "be33534268a99662d3fd8aedfee677661c0970c00bc4d7f4d3ff7ee8d3b75d92",
+    "seconds": 8.0,
+    "reset_frames": []
+   },
+   "source": "runs3/stairs/terrain_skill_eval_pred_stairs_fwd_back_return.npz"
+  },
+  {
+   "id": "beam-none|start-m20900",
+   "scenario": "beam-none",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 128,
+   "judged": false,
+   "big": {
+    "label": "2.4 초 뒤에 떨어진 로봇 (시드 42 · 43)",
+    "text": "1 / 128"
+   },
+   "lines": [
+    "끝까지 떨어지지 않은 로봇 127 / 128",
+    "찍은 네 대: 모두 끝까지 섬"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/beam-none-start-m20900.mp4",
+    "poster": "axis2/posters/beam-none-start-m20900.jpg",
+    "bytes": 2761356,
+    "sha256": "f2672fe7e7e74d2b3facafc1edfd8ac2688bf5880eb6bc1c14926c26156db851",
+    "seconds": 12.0,
+    "reset_frames": []
+   },
+   "source": "planner_night_eval_1125/noise_ns/tmsw_none_bbeam_s42 · s43"
+  },
+  {
+   "id": "beam-p2off|start-m20900",
+   "scenario": "beam-p2off",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 128,
+   "judged": false,
+   "big": {
+    "label": "2.4 초 뒤에 떨어진 로봇 (시드 42 · 43)",
+    "text": "59 / 128"
+   },
+   "lines": [
+    "끝까지 떨어지지 않은 로봇 69 / 128",
+    "찍은 네 대: 1 대 떨어짐 (3.24 초)"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/beam-p2off-start-m20900.mp4",
+    "poster": "axis2/posters/beam-p2off-start-m20900.jpg",
+    "bytes": 2783571,
+    "sha256": "d77372ebaa81bd40f69e61b335836674a7236724491f4fdebee1052838ec155d",
+    "seconds": 12.0,
+    "reset_frames": [
+     162
+    ]
+   },
+   "source": "planner_night_eval_1125/noise_ns/bmsw120_p2off_bbeam_s42 · s43"
+  },
+  {
+   "id": "beam-off2p|start-m20900",
+   "scenario": "beam-off2p",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 128,
+   "judged": false,
+   "big": {
+    "label": "2.4 초 뒤에 떨어진 로봇 (시드 42 · 43)",
+    "text": "2 / 128"
+   },
+   "lines": [
+    "끝까지 떨어지지 않은 로봇 126 / 128",
+    "찍은 네 대: 모두 끝까지 섬"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/beam-off2p-start-m20900.mp4",
+    "poster": "axis2/posters/beam-off2p-start-m20900.jpg",
+    "bytes": 2750530,
+    "sha256": "a58053970088700e01e43d4e9722cea968e22f11adff4833ee83afcc22433490",
+    "seconds": 12.0,
+    "reset_frames": []
+   },
+   "source": "planner_night_eval_1125/noise_ns/bmsw120_off2p_bbeam_s42 · s43"
+  },
+  {
+   "id": "beam-alloff|start-m20900",
+   "scenario": "beam-alloff",
+   "group": "start-only",
+   "model": "start-m20900",
+   "envs": 128,
+   "judged": false,
+   "big": {
+    "label": "2.4 초 뒤에 떨어진 로봇 (시드 42 · 43)",
+    "text": "94 / 128"
+   },
+   "lines": [
+    "끝까지 떨어지지 않은 로봇 34 / 128",
+    "찍은 네 대: 1 대 떨어짐 (2.80 초)"
+   ],
+   "extra": {},
+   "clip": {
+    "file": "axis2/clips/beam-alloff-start-m20900.mp4",
+    "poster": "axis2/posters/beam-alloff-start-m20900.jpg",
+    "bytes": 2773187,
+    "sha256": "db419f4e537c60f354e40c4ed7923bcd77b1aa21a89e7d064b55011178d9754c",
+    "seconds": 12.0,
+    "reset_frames": [
+     140
+    ]
+   },
+   "source": "planner_night_eval_1125/noise_ns/tmsw_alloff_bbeam_s42 · s43"
   }
  ],
  "counts": {
-  "cells": 39,
-  "scenarios": 13,
+  "cells": 78,
+  "scenarios": 34,
   "models": 3,
-  "clips": 39
+  "clips": 78
  },
  "facets": {
   "scenario": [
@@ -1850,15 +3503,40 @@
    "diag-back+side-",
    "spin+1.2",
    "spin-1.2",
-   "stop"
+   "stop",
+   "sep-stop",
+   "sep-hold",
+   "sep-turn",
+   "sep-slow010",
+   "sep-slow020",
+   "sep-slow030",
+   "sep-slow040",
+   "sep-turn_rest",
+   "sep-turn_rev",
+   "push-stand-2.5",
+   "push-stand-3.0",
+   "push-walk-2.5",
+   "push-walk-3.0",
+   "stairs-side-left",
+   "stairs-side-right",
+   "stairs-fwd-turn-return",
+   "stairs-fwd-back-return",
+   "beam-none",
+   "beam-p2off",
+   "beam-off2p",
+   "beam-alloff"
   ],
   "group": [
-   "cmd13"
+   "cmd13",
+   "gate9",
+   "ext",
+   "start-only"
   ],
   "model": [
    "baseline",
    "foothold-v2",
    "start-m20900"
   ]
- }
+ },
+ "foot": "시뮬레이션 (Isaac Lab) · 명령 13 종 2026-12-24 측정 · 9 월 시험과 계단 2026-12-25 측정 · 밀기 2026-11-27 기록 · 빔 2026-11-30 기록"
 }
