@@ -138,6 +138,16 @@ def stairs(work):
             lines += ["올라갔다가 %s 처음 높이 (±10 cm) 로 내려온 로봇 %d / %d" % (way, back[up], seen[up][1]),
                       "내려갔다가 %s 처음 높이 (±10 cm) 로 올라온 로봇 %d / %d" % (way, back[down], seen[down][1]),
                       "되돌아올 때 속도 비: 내려오기 %.2f, 올라오기 %.2f" % (ratio[up][-1], ratio[down][-1])]
+            m = z["terrain_kind"] == down
+            ends = np.cumsum(z["phase_steps"]) - 1
+            far, end = (float(np.median(z["z"][i][m] - z["z0"][m])) for i in (ends[0], ends[-1]))
+            if len(ends) == 3:
+                yaw = np.degrees(np.unwrap(z["yaw"][:, m], axis=0))
+                turned = yaw[ends[1]] - yaw[ends[0]]
+                lines.append("내려간 쪽 중앙값: %.2f m 내려갔다가 처음 높이보다 %.2f m 아래까지 올라옴. 도는 구간에 돈 각도는 %.0f ~ %.0f 도 (명령은 %.0f 도)" % (
+                    -far, -end, turned.min(), turned.max(), np.degrees(1.2 * 2.6)))
+            else:
+                lines.append("내려간 쪽 중앙값: %.2f m 내려갔다가 처음 높이보다 %.2f m 아래에서 끝남" % (-far, -end))
             if len(ratio[up]) == 3:
                 lines.append("도는 동안 회전 비: 올라간 쪽 %.2f, 내려간 쪽 %.2f" % (ratio[up][1], ratio[down][1]))
         out.append({"id": name.replace("_", "-"), "film": name, "label": label, "badge": "2026-12-25 처음 잼 · 합격선 없음", "envs": sum(n for _, n in seen.values()),
@@ -202,6 +212,8 @@ def main():
     first = next(g for g in doc["groups"] if g["id"] == "cmd13")
     if "about" not in first:
         first["about"] = doc["about"]
+    old_v2 = json.load(open(os.path.join(a.gallery, "..", "v2", "axis2.json")))["cells"]
+    rest = tuple(round(next(c for c in group if c["id"] == name)["headline"]["value"] * 64) for group, name in ((old_v2, "turn_rest|foothold-v2"), (cells, "sep-turn_rest|foothold-v2")))
     doc["title"] = "같은 명령에 세 정책이 어떻게 움직이나"
     doc["about"] = ["시뮬레이션에서 로봇에게 명령을 주고 움직임을 찍은 영상과, 여러 대로 잰 값입니다. 명령 13 종과 9 월 시험은 MVP v2 · NVIDIA 공개 정책 · START m20900 에 똑같이 걸었고, 마지막 묶음은 START m20900 만 찍었습니다. 잰 날짜와 조건은 묶음마다 다르므로 묶음 사이의 값을 견주지 마십시오."]
     doc["clip_note"] = ["칸의 수치는 여러 대를 잰 값입니다. ", "영상은 그 가운데 한 대이고, START 만의 시험은 네 대입니다. 영상 한 편을 전체 성적으로 읽지 마십시오."]
@@ -210,7 +222,8 @@ def main():
     doc["groups"] = [first,
         {"id": "gate9", "label": "9 월 시험: 자가 있는 셋", "note": "", "about": [
             "9 월에 MVP v2 를 고를 때 쓴 시험을 세 정책에 다시 걸었습니다. 평지, 64 대, 시드 42 로 9 월과 조건이 같고, 값은 모두 2026-12-25 에 같은 도구로 잰 것입니다. START m20900 은 복원 지도를 썼습니다. 모터 설정은 각 정책이 학습 때 쓴 것이고, 출발 방향은 같은 범위에서 뽑지만 START m20900 에서 뽑힌 값은 나머지 둘과 다릅니다.",
-            "이 셋은 넘어야 하는 값이 9 월부터 정해져 있어 시나리오마다 적었습니다. 막대의 굵은 세로 선이 그 값입니다. 이 화면에서는 합격 · 불합격을 붙이지 않습니다."]},
+            "이 셋은 넘어야 하는 값이 9 월부터 정해져 있어 시나리오마다 적었습니다. 막대의 굵은 세로 선이 그 값입니다. 이 화면에서는 합격 · 불합격을 붙이지 않습니다.",
+            "MVP v2 와 NVIDIA 공개 정책의 9 월 기록은 gallery-v2 에 있습니다. 2026-12-25 에는 9 월과 다른 도구로 쟀습니다. 이날 다시 잰 값은 그 기록과 몇 칸이 다릅니다. 가장 큰 차이는 MVP v2 의 회전 · 쉼 넣기에서 넘어진 로봇이 64 대 가운데 %d 대에서 %d 대로 늘어난 것이고, 까닭은 확인하지 못했습니다." % rest]},
         {"id": "ext", "label": "9 월 시험: 자가 아직 없는 여섯 (기록만)", "note": "", "about": [
             "조건은 위 셋과 같습니다. 넘어야 하는 값을 정한 적이 없어 기록만 남깁니다. 저속 넷의 추종비는 실제 전진 속도를 명령 속도로 나눈 값이고 1 이면 명령대로입니다."]},
         {"id": "start-only", "label": "START 만의 시험", "note": "", "models": [START], "about": [
